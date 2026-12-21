@@ -1,0 +1,10 @@
+export function createPreferences({renderer,scene}){
+ const storageKey='coastal-preferences-v1';let photoTree=true,shadows=true,look=2;
+ try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){if(typeof saved.photoTree==='boolean')photoTree=saved.photoTree;if(typeof saved.shadows==='boolean')shadows=saved.shadows;if([1,2,3,4].includes(saved.look))look=saved.look}}catch{}
+ const area=document.createElement('div');area.style.cssText='border-top:1px solid #ffffff25;padding-top:12px;margin-top:15px';area.innerHTML='<h3>View & controls</h3><label style="display:block;margin:12px 0"><input id="photo-tree-setting" type="checkbox"> Detailed trees in exterior view</label><label style="display:block;margin:12px 0"><input id="shadow-setting" type="checkbox"> Soft shadows</label><label for="look-setting">Mouse look speed</label><input id="look-setting" type="range" min="1" max="4" step="1" style="display:block;width:100%;margin:12px 0"><small id="look-label"></small><p class="muted">Lower view detail can help on slower computers. These choices stay in this browser.</p>';document.querySelector('#garage-panel').append(area);
+ function save(){try{localStorage.setItem(storageKey,JSON.stringify({photoTree,shadows,look}))}catch{}}
+ function apply(){renderer.shadowMap.enabled=shadows;scene.traverse(o=>{if(o.material){for(let m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true}});area.querySelector('#look-label').textContent=['','Slow','Normal','Quick','Fast'][look]}
+ area.querySelector('#photo-tree-setting').checked=photoTree;area.querySelector('#shadow-setting').checked=shadows;area.querySelector('#look-setting').value=look;
+ area.querySelector('#photo-tree-setting').onchange=e=>{photoTree=e.target.checked;save()};area.querySelector('#shadow-setting').onchange=e=>{shadows=e.target.checked;apply();save()};area.querySelector('#look-setting').oninput=e=>{look=+e.target.value;area.querySelector('#look-label').textContent=['','Slow','Normal','Quick','Fast'][look];save()};apply();
+ return {photoTree:()=>photoTree,lookRate:()=>look*.0015,snapshot:()=>({photoTree,shadows,look})};
+}

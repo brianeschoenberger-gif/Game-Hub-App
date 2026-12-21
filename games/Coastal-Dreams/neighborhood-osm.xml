@@ -1,0 +1,280 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" attribution="OpenStreetMap contributors" license="ODbL 1.0"><way id="5962704" visible="true" version="8" changeset="160228744" timestamp="2024-12-13T08:06:29Z" user="TeeEn" uid="22137982">
+  <nd ref="49116647" />
+  <nd ref="8826418901" />
+  <nd ref="49116648" />
+  <nd ref="49116649" />
+  <nd ref="49116650" />
+  <nd ref="49116651" />
+  <nd ref="49116652" />
+  <nd ref="831701243" />
+  <nd ref="49116653" />
+  <tag k="highway" v="residential" />
+  <tag k="lanes" v="2" />
+  <tag k="name" v="Golden Road" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Golden" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="6006090" visible="true" version="18" changeset="188076782" timestamp="2026-08-27T05:11:12Z" user="2wheelsarebest" uid="23774397">
+  <nd ref="49482713" />
+  <nd ref="7278253782" />
+  <nd ref="49116647" />
+  <nd ref="49053443" />
+  <nd ref="49482716" />
+  <nd ref="3641295577" />
+  <nd ref="7253618884" />
+  <nd ref="49482717" />
+  <tag k="highway" v="tertiary" />
+  <tag k="maxspeed" v="20 mph" />
+  <tag k="name" v="Melba Road" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Melba" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="6006095" visible="true" version="4" changeset="176034875" timestamp="2025-12-17T06:32:55Z" user="Yushclay" uid="23131980">
+  <nd ref="49322126" />
+  <nd ref="49048569" />
+  <nd ref="49482763" />
+  <nd ref="49349105" />
+  <nd ref="49449936" />
+  <nd ref="49218063" />
+  <tag k="highway" v="tertiary" />
+  <tag k="name" v="Melba Road" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Melba" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="6046802" visible="true" version="20" changeset="184077847" timestamp="2026-06-14T02:32:46Z" user="2wheelsarebest" uid="23774397">
+  <nd ref="49066277" />
+  <nd ref="13937601253" />
+  <nd ref="49672162" />
+  <nd ref="48948419" />
+  <nd ref="7079112508" />
+  <nd ref="7079112519" />
+  <nd ref="367742673" />
+  <nd ref="7624771931" />
+  <nd ref="5564738229" />
+  <nd ref="2888410551" />
+  <nd ref="49482713" />
+  <nd ref="5564738225" />
+  <nd ref="5564738228" />
+  <nd ref="5564738223" />
+  <nd ref="2888410547" />
+  <nd ref="2888410544" />
+  <nd ref="12419036292" />
+  <tag k="highway" v="tertiary" />
+  <tag k="lanes" v="2" />
+  <tag k="maxspeed" v="25 mph" />
+  <tag k="name" v="Regal Road" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Regal" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="838919372" visible="true" version="7" changeset="174923846" timestamp="2025-11-20T20:39:51Z" user="Yushclay" uid="23131980">
+  <nd ref="49116654" />
+  <nd ref="3367308443" />
+  <nd ref="49672168" />
+  <nd ref="831700833" />
+  <nd ref="49672169" />
+  <nd ref="7278253888" />
+  <tag k="highway" v="tertiary" />
+  <tag k="lanes" v="2" />
+  <tag k="maxspeed" v="25 mph" />
+  <tag k="name" v="Regal Road" />
+  <tag k="sidewalk:both" v="separate" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Regal" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="844392314" visible="true" version="4" changeset="184028969" timestamp="2026-06-12T18:28:50Z" user="2wheelsarebest" uid="23774397">
+  <nd ref="49482717" />
+  <nd ref="7253618879" />
+  <nd ref="49482719" />
+  <nd ref="7876589709" />
+  <nd ref="49482720" />
+  <nd ref="49386937" />
+  <tag k="cycleway" v="shared_lane" />
+  <tag k="highway" v="tertiary" />
+  <tag k="maxspeed" v="20 mph" />
+  <tag k="name" v="Melba Road" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Melba" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="1342369806" visible="true" version="1" changeset="160228744" timestamp="2024-12-13T07:58:26Z" user="TeeEn" uid="22137982">
+  <nd ref="7278253888" />
+  <nd ref="49114789" />
+  <tag k="highway" v="residential" />
+  <tag k="lanes" v="2" />
+  <tag k="maxspeed" v="25 mph" />
+  <tag k="name" v="Regal Road" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Regal" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="1342369807" visible="true" version="3" changeset="174923846" timestamp="2025-11-20T20:39:51Z" user="Yushclay" uid="23131980">
+  <nd ref="49672166" />
+  <nd ref="831701242" />
+  <nd ref="49116654" />
+  <tag k="highway" v="tertiary" />
+  <tag k="lanes" v="2" />
+  <tag k="maxspeed" v="25 mph" />
+  <tag k="name" v="Regal Road" />
+  <tag k="sidewalk:right" v="separate" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Regal" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="1342369817" visible="true" version="3" changeset="174923846" timestamp="2025-11-20T20:39:51Z" user="Yushclay" uid="23131980">
+  <nd ref="12419036292" />
+  <nd ref="2888410541" />
+  <nd ref="3367316918" />
+  <nd ref="9178555972" />
+  <nd ref="49672166" />
+  <tag k="highway" v="tertiary" />
+  <tag k="lanes" v="2" />
+  <tag k="maxspeed" v="25 mph" />
+  <tag k="name" v="Regal Road" />
+  <tag k="sidewalk:right" v="separate" />
+  <tag k="source:maxspeed" v="sign" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Regal" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <way id="1342370808" visible="true" version="2" changeset="160228744" timestamp="2024-12-13T08:06:33Z" user="TeeEn" uid="22137982">
+  <nd ref="49116653" />
+  <nd ref="3367308444" />
+  <nd ref="49116654" />
+  <tag k="highway" v="residential" />
+  <tag k="lanes" v="2" />
+  <tag k="name" v="Golden Road" />
+  <tag k="sidewalk:left" v="separate" />
+  <tag k="surface" v="asphalt" />
+  <tag k="tiger:cfcc" v="A41" />
+  <tag k="tiger:county" v="San Diego, CA" />
+  <tag k="tiger:name_base" v="Golden" />
+  <tag k="tiger:name_type" v="Rd" />
+  <tag k="tiger:reviewed" v="no" />
+ </way>
+ <node id="48948419" visible="true" version="4" changeset="29035277" timestamp="2015-02-23T03:09:50Z" user="Zian Choy" uid="296869" lat="33.0420095" lon="-117.2814908" />
+ <node id="49048569" visible="true" version="3" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0397870" lon="-117.2892070">
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49053443" visible="true" version="3" changeset="52522579" timestamp="2017-09-30T21:45:48Z" user="Zian Choy" uid="296869" lat="33.0398542" lon="-117.2793116" />
+ <node id="49066277" visible="true" version="5" changeset="163076480" timestamp="2025-03-01T05:24:27Z" user="CurlingMan13" uid="6641970" lat="33.0434689" lon="-117.2814553">
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49114789" visible="true" version="5" changeset="3371211" timestamp="2009-12-14T13:09:37Z" user="woodpeck_fixbot" uid="147510" lat="33.0362350" lon="-117.2804050">
+  <tag k="highway" v="traffic_signals" />
+ </node>
+ <node id="49116647" visible="true" version="3" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0398542" lon="-117.2803912" />
+ <node id="49116648" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0384600" lon="-117.2804410" />
+ <node id="49116649" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0381580" lon="-117.2804340" />
+ <node id="49116650" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0377810" lon="-117.2804570" />
+ <node id="49116651" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0372390" lon="-117.2804570" />
+ <node id="49116652" visible="true" version="2" changeset="2534473" timestamp="2009-09-19T14:24:47Z" user="woodpeck_fixbot" uid="147510" lat="33.0371060" lon="-117.2804870" />
+ <node id="49116653" visible="true" version="4" changeset="36751275" timestamp="2016-01-23T01:49:41Z" user="Zian Choy" uid="296869" lat="33.0370051" lon="-117.2805528" />
+ <node id="49116654" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0368160" lon="-117.2807310" />
+ <node id="49218063" visible="true" version="5" changeset="3429564" timestamp="2009-12-22T19:38:51Z" user="woodpeck_fixbot" uid="147510" lat="33.0398597" lon="-117.2859534" />
+ <node id="49322126" visible="true" version="3" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0396840" lon="-117.2902600">
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49349105" visible="true" version="3" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0398520" lon="-117.2881160">
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49386937" visible="true" version="3" changeset="176034875" timestamp="2025-12-17T06:32:55Z" user="Yushclay" uid="23131980" lat="33.0398549" lon="-117.2727727" />
+ <node id="49449936" visible="true" version="3" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0398560" lon="-117.2870480">
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49482713" visible="true" version="4" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0398615" lon="-117.2815472" />
+ <node id="49482716" visible="true" version="3" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0398542" lon="-117.2782280" />
+ <node id="49482717" visible="true" version="4" changeset="79941618" timestamp="2020-01-22T23:29:01Z" user="CSanders0" uid="10430344" lat="33.0398570" lon="-117.2771621">
+  <tag k="direction" v="both" />
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="49482719" visible="true" version="3" changeset="79941498" timestamp="2020-01-22T23:22:01Z" user="CSanders0" uid="10430344" lat="33.0398529" lon="-117.2763116" />
+ <node id="49482720" visible="true" version="2" changeset="3377316" timestamp="2009-12-15T08:26:37Z" user="woodpeck_fixbot" uid="147510" lat="33.0398410" lon="-117.2749630" />
+ <node id="49482763" visible="true" version="2" changeset="3377316" timestamp="2009-12-15T08:26:38Z" user="woodpeck_fixbot" uid="147510" lat="33.0398410" lon="-117.2886280" />
+ <node id="49672162" visible="true" version="3" changeset="29035277" timestamp="2015-02-23T03:09:50Z" user="Zian Choy" uid="296869" lat="33.0429803" lon="-117.2814637" />
+ <node id="49672166" visible="true" version="3" changeset="29035256" timestamp="2015-02-23T03:06:25Z" user="Zian Choy" uid="296869" lat="33.0374232" lon="-117.2815463" />
+ <node id="49672168" visible="true" version="3" changeset="29035256" timestamp="2015-02-23T03:06:25Z" user="Zian Choy" uid="296869" lat="33.0366306" lon="-117.2805292" />
+ <node id="49672169" visible="true" version="3" changeset="29035256" timestamp="2015-02-23T03:06:25Z" user="Zian Choy" uid="296869" lat="33.0363927" lon="-117.2804634" />
+ <node id="367742673" visible="true" version="4" changeset="29035277" timestamp="2015-02-23T03:09:50Z" user="Zian Choy" uid="296869" lat="33.0411166" lon="-117.2815076" />
+ <node id="831700833" visible="true" version="2" changeset="29035256" timestamp="2015-02-23T03:06:25Z" user="Zian Choy" uid="296869" lat="33.0366000" lon="-117.2805121" />
+ <node id="831701242" visible="true" version="2" changeset="29035256" timestamp="2015-02-23T03:06:25Z" user="Zian Choy" uid="296869" lat="33.0372543" lon="-117.2813285" />
+ <node id="831701243" visible="true" version="1" changeset="5305974" timestamp="2010-07-24T18:31:07Z" user="SatGarcia" uid="48060" lat="33.0370254" lon="-117.2805378" />
+ <node id="2888410541" visible="true" version="2" changeset="29035273" timestamp="2015-02-23T03:09:09Z" user="Zian Choy" uid="296869" lat="33.0385651" lon="-117.2815862" />
+ <node id="2888410544" visible="true" version="2" changeset="29035273" timestamp="2015-02-23T03:09:09Z" user="Zian Choy" uid="296869" lat="33.0387325" lon="-117.2815813" />
+ <node id="2888410547" visible="true" version="2" changeset="29035273" timestamp="2015-02-23T03:09:09Z" user="Zian Choy" uid="296869" lat="33.0394021" lon="-117.2815619" />
+ <node id="2888410551" visible="true" version="2" changeset="29035273" timestamp="2015-02-23T03:09:09Z" user="Zian Choy" uid="296869" lat="33.0399033" lon="-117.2815472" />
+ <node id="3367308443" visible="true" version="1" changeset="29035256" timestamp="2015-02-23T03:06:24Z" user="Zian Choy" uid="296869" lat="33.0367308" lon="-117.2806229" />
+ <node id="3367308444" visible="true" version="2" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0369050" lon="-117.2806422">
+  <tag k="direction" v="forward" />
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="3367316918" visible="true" version="1" changeset="29035273" timestamp="2015-02-23T03:09:09Z" user="Zian Choy" uid="296869" lat="33.0376474" lon="-117.2816199" />
+ <node id="3641295577" visible="true" version="2" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0398581" lon="-117.2777619" />
+ <node id="5564738223" visible="true" version="1" changeset="58239340" timestamp="2018-04-19T17:07:02Z" user="Elizaveta Bugaichuk" uid="5689995" lat="33.0394685" lon="-117.2815598" />
+ <node id="5564738225" visible="true" version="1" changeset="58239340" timestamp="2018-04-19T17:07:02Z" user="Elizaveta Bugaichuk" uid="5689995" lat="33.0397664" lon="-117.2815502" />
+ <node id="5564738228" visible="true" version="1" changeset="58239340" timestamp="2018-04-19T17:07:03Z" user="Elizaveta Bugaichuk" uid="5689995" lat="33.0396225" lon="-117.2815548" />
+ <node id="5564738229" visible="true" version="1" changeset="58239340" timestamp="2018-04-19T17:07:03Z" user="Elizaveta Bugaichuk" uid="5689995" lat="33.0404780" lon="-117.2815284" />
+ <node id="7079112508" visible="true" version="1" changeset="78754437" timestamp="2019-12-23T05:42:26Z" user="abvincen" uid="10086294" lat="33.0416292" lon="-117.2814980" />
+ <node id="7079112519" visible="true" version="1" changeset="78754437" timestamp="2019-12-23T05:42:26Z" user="abvincen" uid="10086294" lat="33.0413089" lon="-117.2815040" />
+ <node id="7253618879" visible="true" version="1" changeset="81628650" timestamp="2020-02-29T19:59:21Z" user="christiandflores" uid="2892974" lat="33.0398566" lon="-117.2770815">
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="7253618884" visible="true" version="1" changeset="81628650" timestamp="2020-02-29T19:59:21Z" user="christiandflores" uid="2892974" lat="33.0398572" lon="-117.2772526">
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="7278253782" visible="true" version="1" changeset="81933954" timestamp="2020-03-08T21:24:45Z" user="christiandflores" uid="2892974" lat="33.0398611" lon="-117.2814908">
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="7278253888" visible="true" version="2" changeset="146926259" timestamp="2024-02-01T00:48:41Z" user="CRCulver" uid="340741" lat="33.0363771" lon="-117.2804551">
+  <tag k="crossing" v="traffic_signals" />
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="7624771931" visible="true" version="1" changeset="86700307" timestamp="2020-06-16T06:08:05Z" user="shushmit" uid="8683370" lat="33.0408873" lon="-117.2815151" />
+ <node id="7876589709" visible="true" version="1" changeset="90432340" timestamp="2020-09-04T20:34:38Z" user="cafipi5688" uid="11618041" lat="33.0398467" lon="-117.2756125" />
+ <node id="8826418901" visible="true" version="1" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0398086" lon="-117.2803928">
+  <tag k="direction" v="backward" />
+  <tag k="highway" v="stop" />
+ </node>
+ <node id="9178555972" visible="true" version="1" changeset="112624435" timestamp="2021-10-17T19:15:12Z" user="quiet7" uid="7285263" lat="33.0375416" lon="-117.2816049" />
+ <node id="12419036292" visible="true" version="1" changeset="160228744" timestamp="2024-12-13T07:59:02Z" user="TeeEn" uid="22137982" lat="33.0386347" lon="-117.2815842" />
+ <node id="13937601253" visible="true" version="1" changeset="184077847" timestamp="2026-06-14T02:32:46Z" user="2wheelsarebest" uid="23774397" lat="33.0433854" lon="-117.2814567">
+  <tag k="crossing" v="uncontrolled" />
+  <tag k="crossing:markings" v="yes" />
+  <tag k="highway" v="crossing" />
+ </node>
+ </osm>

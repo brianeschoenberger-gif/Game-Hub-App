@@ -1,0 +1,18 @@
+// Small original ambient simulation. No real people, traffic schedules or identities.
+export function createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district}){
+ const nodes=district.roads.filter(r=>r.name==='Santa Fe Drive').flatMap(r=>r.points).sort((a,b)=>a.x-b.x);
+ function roadZ(x){for(let i=1;i<nodes.length;i++)if(x<=nodes[i].x){let a=nodes[i-1],b=nodes[i];return T.MathUtils.lerp(a.z,b.z,(x-a.x)/Math.max(.001,b.x-a.x))}return nodes.at(-1).z}
+ function batch(model){model.updateMatrixWorld(true);const groups=new Map(),remove=[];model.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.clone();if(g.index)g=g.toNonIndexed();if(!g.hasAttribute("uv"))g.setAttribute("uv",new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.applyMatrix4(o.matrixWorld);if(!groups.has(o.material.uuid))groups.set(o.material.uuid,{material:o.material,geos:[]});groups.get(o.material.uuid).geos.push(g);remove.push(o)});for(let mesh of remove)mesh.parent.remove(mesh);for(let group of groups.values()){let geo=mergeGeometries(group.geos,false),mesh=new T.Mesh(geo,group.material);mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh);for(let g of group.geos)g.dispose()}}
+ const traffic=Array.from({length:5},(_,id)=>{let model=car(['#bbbcaf','#9b5a48','#7f9a9b','#455773','#d9cbae'][id]);batch(model);return {id,model,x:-260+id*200,direction:id%2?1:-1,speed:6+id*.45,waiting:false}});
+ const walkers=[
+  {a:{x:40,z:390},b:{x:95,z:390},name:'Shop neighbor',line:'Blue postcards are hidden along the roadside. Every one adds to your game cash.'},
+  {a:{x:474,z:388},b:{x:550,z:388},name:'Campus neighbor',line:'Stop in the gold ring, then press E to finish a delivery. A clean drive earns a bonus.'},
+  {a:{x:-263,z:429},b:{x:-205,z:429},name:'Plaza neighbor',line:'Open J to choose a job or upgrade your car. The dream fund grows one deposit at a time.'}
+ ].map((data,id)=>({...data,id,model:person(['#986c53','#6b7970','#88837d'][id]),phase:id*.9}));
+ function update(dt){for(let item of traffic){const z=roadZ(item.x)+(item.direction>0?3.5:-3.5),dx=state.x-item.x,nearPlayer=Math.abs(state.z-z)<3.3&&dx*item.direction>0&&dx*item.direction<11;let nearCar=traffic.some(other=>other!==item&&other.direction===item.direction&&(other.x-item.x)*item.direction>0&&(other.x-item.x)*item.direction<12);item.waiting=nearPlayer||nearCar;if(!item.waiting)item.x+=item.direction*item.speed*dt;if(item.x>775)item.x=-330;if(item.x<-330)item.x=775;item.model.position.set(item.x,heightAt(item.x,z)+.08,z);item.model.rotation.y=item.direction>0?-Math.PI/2:Math.PI/2;item.model.visible=Math.hypot(state.x-item.x,state.z-z)<280}
+  for(let walker of walkers){walker.phase+=dt*.045;let t=(Math.sin(walker.phase)+1)/2,x=T.MathUtils.lerp(walker.a.x,walker.b.x,t),z=T.MathUtils.lerp(walker.a.z,walker.b.z,t);walker.model.position.set(x,heightAt(x,z),z);walker.model.rotation.y=Math.cos(walker.phase)>0?-Math.PI/2:Math.PI/2;walker.model.userData.limbs.forEach((limb,i)=>limb.rotation.x=Math.sin(state.time*5+i*Math.PI)*.25);walker.model.visible=!state.photo&&Math.hypot(state.x-x,state.z-z)<100}
+ }
+ function blocked(x,z,r){return traffic.some(item=>Math.hypot(x-item.model.position.x,z-item.model.position.z)<r+1.35)}
+ function interact(){if(state.driving)return false;const person=walkers.find(w=>Math.hypot(state.x-w.model.position.x,state.z-w.model.position.z)<3);if(!person)return false;state.message=person.name+': '+person.line;return true}
+ return {update,blocked,interact,snapshot:()=>({traffic:traffic.filter(t=>t.model.visible).map(t=>({x:t.model.position.x,z:t.model.position.z,waiting:t.waiting})),neighbors:walkers.filter(w=>w.model.visible).map(w=>({name:w.name,x:w.model.position.x,z:w.model.position.z}))})};
+}

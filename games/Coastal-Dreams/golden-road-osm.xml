@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.0 (1292 spike-08.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+ <node id="49116647" visible="true" version="3" changeset="52522579" timestamp="2017-09-30T21:45:49Z" user="Zian Choy" uid="296869" lat="33.0398542" lon="-117.2803912"/>
+ <node id="49116648" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0384600" lon="-117.2804410"/>
+ <node id="49116649" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0381580" lon="-117.2804340"/>
+ <node id="49116650" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0377810" lon="-117.2804570"/>
+ <node id="49116651" visible="true" version="2" changeset="3371211" timestamp="2009-12-14T13:11:12Z" user="woodpeck_fixbot" uid="147510" lat="33.0372390" lon="-117.2804570"/>
+ <node id="49116652" visible="true" version="2" changeset="2534473" timestamp="2009-09-19T14:24:47Z" user="woodpeck_fixbot" uid="147510" lat="33.0371060" lon="-117.2804870"/>
+ <node id="49116653" visible="true" version="4" changeset="36751275" timestamp="2016-01-23T01:49:41Z" user="Zian Choy" uid="296869" lat="33.0370051" lon="-117.2805528"/>
+ <node id="831701243" visible="true" version="1" changeset="5305974" timestamp="2010-07-24T18:31:07Z" user="SatGarcia" uid="48060" lat="33.0370254" lon="-117.2805378"/>
+ <node id="8826418901" visible="true" version="1" changeset="106237956" timestamp="2021-06-12T02:57:34Z" user="daniel_solow" uid="1954307" lat="33.0398086" lon="-117.2803928">
+  <tag k="direction" v="backward"/>
+  <tag k="highway" v="stop"/>
+ </node>
+ <way id="5962704" visible="true" version="8" changeset="160228744" timestamp="2024-12-13T08:06:29Z" user="TeeEn" uid="22137982">
+  <nd ref="49116647"/>
+  <nd ref="8826418901"/>
+  <nd ref="49116648"/>
+  <nd ref="49116649"/>
+  <nd ref="49116650"/>
+  <nd ref="49116651"/>
+  <nd ref="49116652"/>
+  <nd ref="831701243"/>
+  <nd ref="49116653"/>
+  <tag k="highway" v="residential"/>
+  <tag k="lanes" v="2"/>
+  <tag k="name" v="Golden Road"/>
+  <tag k="surface" v="asphalt"/>
+  <tag k="tiger:cfcc" v="A41"/>
+  <tag k="tiger:county" v="San Diego, CA"/>
+  <tag k="tiger:name_base" v="Golden"/>
+  <tag k="tiger:name_type" v="Rd"/>
+  <tag k="tiger:reviewed" v="no"/>
+ </way>
+</osm>

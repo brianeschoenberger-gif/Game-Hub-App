@@ -1,0 +1,114 @@
+[
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\island_tree_01.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_nor_gl_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_diff_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_arm_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_leaves_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_nor_gl_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_leaves_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_leaves_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_arm_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_branches_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_nor_gl_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_branches_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_diff_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\textures\\island_tree_01_branches_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_arm_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "island_tree_01",
+    "file": "island_tree_01\\island_tree_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_01/island_tree_01.bin",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/island_tree_01"
+  },
+  {
+    "asset": "painted_wooden_bench",
+    "file": "painted_wooden_bench\\painted_wooden_bench.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  },
+  {
+    "asset": "painted_wooden_bench",
+    "file": "painted_wooden_bench\\textures\\painted_wooden_bench_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  },
+  {
+    "asset": "painted_wooden_bench",
+    "file": "painted_wooden_bench\\textures\\painted_wooden_bench_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  },
+  {
+    "asset": "painted_wooden_bench",
+    "file": "painted_wooden_bench\\textures\\painted_wooden_bench_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  },
+  {
+    "asset": "painted_wooden_bench",
+    "file": "painted_wooden_bench\\painted_wooden_bench.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  }
+]

@@ -1,0 +1,5324 @@
+{
+  "source": "USGS Elevation Point Query Service / 3DEP",
+  "sourceUrl": "https://epqs.nationalmap.gov/v1/docs",
+  "retrieved": "2026-10-11",
+  "units": "meters",
+  "origin": [
+    -117.2803912,
+    33.0398542
+  ],
+  "bounds": {
+    "minX": -367.5,
+    "maxX": 812.5,
+    "minZ": -180,
+    "maxZ": 686.6666666666667
+  },
+  "nx": 17,
+  "nz": 13,
+  "samples": [
+    {
+      "i": 0,
+      "j": 0,
+      "x": -367.5,
+      "z": -180.0,
+      "longitude": -117.28432932114809,
+      "latitude": 33.04147116011499,
+      "height": 44.687744141,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "44.687744141",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 0,
+      "x": -293.75,
+      "z": -180.0,
+      "longitude": -117.2835390179245,
+      "latitude": 33.04147116011499,
+      "height": 54.551437378,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.551437378",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "x": -220.0,
+      "z": -180.0,
+      "longitude": -117.2827487147009,
+      "latitude": 33.04147116011499,
+      "height": 56.62947464,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.629474640",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "x": -146.25,
+      "z": -180.0,
+      "longitude": -117.2819584114773,
+      "latitude": 33.04147116011499,
+      "height": 58.292346954,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.292346954",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 0,
+      "x": -72.5,
+      "z": -180.0,
+      "longitude": -117.28116810825371,
+      "latitude": 33.04147116011499,
+      "height": 57.650299072,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.650299072",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 0,
+      "x": 1.25,
+      "z": -180.0,
+      "longitude": -117.2803778050301,
+      "latitude": 33.04147116011499,
+      "height": 62.895778656,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.895778656",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 0,
+      "x": 75.0,
+      "z": -180.0,
+      "longitude": -117.2795875018065,
+      "latitude": 33.04147116011499,
+      "height": 66.958251953,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "66.958251953",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 0,
+      "x": 148.75,
+      "z": -180.0,
+      "longitude": -117.27879719858291,
+      "latitude": 33.04147116011499,
+      "height": 73.354942322,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.354942322",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "x": 222.5,
+      "z": -180.0,
+      "longitude": -117.27800689535931,
+      "latitude": 33.04147116011499,
+      "height": 76.994407654,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "76.994407654",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 0,
+      "x": 296.25,
+      "z": -180.0,
+      "longitude": -117.27721659213572,
+      "latitude": 33.04147116011499,
+      "height": 78.800178528,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.800178528",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 0,
+      "x": 370.0,
+      "z": -180.0,
+      "longitude": -117.27642628891212,
+      "latitude": 33.04147116011499,
+      "height": 81.179496765,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.179496765",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 0,
+      "x": 443.75,
+      "z": -180.0,
+      "longitude": -117.27563598568851,
+      "latitude": 33.04147116011499,
+      "height": 84.338516235,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "84.338516235",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 0,
+      "x": 517.5,
+      "z": -180.0,
+      "longitude": -117.27484568246491,
+      "latitude": 33.04147116011499,
+      "height": 88.689247131,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "88.689247131",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 0,
+      "x": 591.25,
+      "z": -180.0,
+      "longitude": -117.27405537924132,
+      "latitude": 33.04147116011499,
+      "height": 93.410926819,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "93.410926819",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 0,
+      "x": 665.0,
+      "z": -180.0,
+      "longitude": -117.27326507601772,
+      "latitude": 33.04147116011499,
+      "height": 95.259544373,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "95.259544373",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 0,
+      "x": 738.75,
+      "z": -180.0,
+      "longitude": -117.27247477279413,
+      "latitude": 33.04147116011499,
+      "height": 98.148887634,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "98.148887634",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 0,
+      "x": 812.5,
+      "z": -180.0,
+      "longitude": -117.27168446957052,
+      "latitude": 33.04147116011499,
+      "height": 96.758331299,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.04147116011499,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "96.758331299",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.04147116011499&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 1,
+      "x": -367.5,
+      "z": -107.77777777777777,
+      "longitude": -117.28432932114809,
+      "latitude": 33.04082237982193,
+      "height": 50.300052643,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "50.300052643",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "x": -293.75,
+      "z": -107.77777777777777,
+      "longitude": -117.2835390179245,
+      "latitude": 33.04082237982193,
+      "height": 52.5676651,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "52.567665100",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 1,
+      "x": -220.0,
+      "z": -107.77777777777777,
+      "longitude": -117.2827487147009,
+      "latitude": 33.04082237982193,
+      "height": 55.344863892,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.344863892",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 1,
+      "x": -146.25,
+      "z": -107.77777777777777,
+      "longitude": -117.2819584114773,
+      "latitude": 33.04082237982193,
+      "height": 57.279556274,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.279556274",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 1,
+      "x": -72.5,
+      "z": -107.77777777777777,
+      "longitude": -117.28116810825371,
+      "latitude": 33.04082237982193,
+      "height": 59.882686615,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.882686615",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 1,
+      "x": 1.25,
+      "z": -107.77777777777777,
+      "longitude": -117.2803778050301,
+      "latitude": 33.04082237982193,
+      "height": 62.74066925,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.740669250",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 1,
+      "x": 75.0,
+      "z": -107.77777777777777,
+      "longitude": -117.2795875018065,
+      "latitude": 33.04082237982193,
+      "height": 66.728553772,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "66.728553772",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 1,
+      "x": 148.75,
+      "z": -107.77777777777777,
+      "longitude": -117.27879719858291,
+      "latitude": 33.04082237982193,
+      "height": 73.90561676,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.905616760",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 1,
+      "x": 222.5,
+      "z": -107.77777777777777,
+      "longitude": -117.27800689535931,
+      "latitude": 33.04082237982193,
+      "height": 79.791564941,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "79.791564941",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 1,
+      "x": 296.25,
+      "z": -107.77777777777777,
+      "longitude": -117.27721659213572,
+      "latitude": 33.04082237982193,
+      "height": 78.044555664,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.044555664",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 1,
+      "x": 370.0,
+      "z": -107.77777777777777,
+      "longitude": -117.27642628891212,
+      "latitude": 33.04082237982193,
+      "height": 79.858810425,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "79.858810425",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 1,
+      "x": 443.75,
+      "z": -107.77777777777777,
+      "longitude": -117.27563598568851,
+      "latitude": 33.04082237982193,
+      "height": 83.48324585,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "83.483245850",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 1,
+      "x": 517.5,
+      "z": -107.77777777777777,
+      "longitude": -117.27484568246491,
+      "latitude": 33.04082237982193,
+      "height": 87.086250305,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "87.086250305",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 1,
+      "x": 591.25,
+      "z": -107.77777777777777,
+      "longitude": -117.27405537924132,
+      "latitude": 33.04082237982193,
+      "height": 91.923110962,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "91.923110962",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 1,
+      "x": 665.0,
+      "z": -107.77777777777777,
+      "longitude": -117.27326507601772,
+      "latitude": 33.04082237982193,
+      "height": 95.024513245,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "95.024513245",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 1,
+      "x": 738.75,
+      "z": -107.77777777777777,
+      "longitude": -117.27247477279413,
+      "latitude": 33.04082237982193,
+      "height": 97.624168396,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "97.624168396",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 1,
+      "x": 812.5,
+      "z": -107.77777777777777,
+      "longitude": -117.27168446957052,
+      "latitude": 33.04082237982193,
+      "height": 97.4740448,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.04082237982193,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "97.474044800",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.04082237982193&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 2,
+      "x": -367.5,
+      "z": -35.55555555555554,
+      "longitude": -117.28432932114809,
+      "latitude": 33.040173599528885,
+      "height": 51.68605423,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "51.686054230",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "x": -293.75,
+      "z": -35.55555555555554,
+      "longitude": -117.2835390179245,
+      "latitude": 33.040173599528885,
+      "height": 48.124923706,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "48.124923706",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 2,
+      "x": -220.0,
+      "z": -35.55555555555554,
+      "longitude": -117.2827487147009,
+      "latitude": 33.040173599528885,
+      "height": 54.75163269,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.751632690",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 2,
+      "x": -146.25,
+      "z": -35.55555555555554,
+      "longitude": -117.2819584114773,
+      "latitude": 33.040173599528885,
+      "height": 57.799388885,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.799388885",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 2,
+      "x": -72.5,
+      "z": -35.55555555555554,
+      "longitude": -117.28116810825371,
+      "latitude": 33.040173599528885,
+      "height": 58.458744049,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.458744049",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 2,
+      "x": 1.25,
+      "z": -35.55555555555554,
+      "longitude": -117.2803778050301,
+      "latitude": 33.040173599528885,
+      "height": 60.9585495,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.958549500",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 2,
+      "x": 75.0,
+      "z": -35.55555555555554,
+      "longitude": -117.2795875018065,
+      "latitude": 33.040173599528885,
+      "height": 68.808944702,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.808944702",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 2,
+      "x": 148.75,
+      "z": -35.55555555555554,
+      "longitude": -117.27879719858291,
+      "latitude": 33.040173599528885,
+      "height": 71.86164093,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "71.861640930",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 2,
+      "x": 222.5,
+      "z": -35.55555555555554,
+      "longitude": -117.27800689535931,
+      "latitude": 33.040173599528885,
+      "height": 78.069351196,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.069351196",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 2,
+      "x": 296.25,
+      "z": -35.55555555555554,
+      "longitude": -117.27721659213572,
+      "latitude": 33.040173599528885,
+      "height": 77.506263733,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "77.506263733",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 2,
+      "x": 370.0,
+      "z": -35.55555555555554,
+      "longitude": -117.27642628891212,
+      "latitude": 33.040173599528885,
+      "height": 78.594917297,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.594917297",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 2,
+      "x": 443.75,
+      "z": -35.55555555555554,
+      "longitude": -117.27563598568851,
+      "latitude": 33.040173599528885,
+      "height": 81.014877319,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.014877319",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 2,
+      "x": 517.5,
+      "z": -35.55555555555554,
+      "longitude": -117.27484568246491,
+      "latitude": 33.040173599528885,
+      "height": 85.434776306,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "85.434776306",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 2,
+      "x": 591.25,
+      "z": -35.55555555555554,
+      "longitude": -117.27405537924132,
+      "latitude": 33.040173599528885,
+      "height": 89.433273315,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "89.433273315",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 2,
+      "x": 665.0,
+      "z": -35.55555555555554,
+      "longitude": -117.27326507601772,
+      "latitude": 33.040173599528885,
+      "height": 94.121841431,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "94.121841431",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 2,
+      "x": 738.75,
+      "z": -35.55555555555554,
+      "longitude": -117.27247477279413,
+      "latitude": 33.040173599528885,
+      "height": 97.022819519,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "97.022819519",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 2,
+      "x": 812.5,
+      "z": -35.55555555555554,
+      "longitude": -117.27168446957052,
+      "latitude": 33.040173599528885,
+      "height": 98.054115295,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.040173599528885,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "98.054115295",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.040173599528885&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 3,
+      "x": -367.5,
+      "z": 36.666666666666686,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03952481923584,
+      "height": 48.718772888,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "48.718772888",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "x": -293.75,
+      "z": 36.666666666666686,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03952481923584,
+      "height": 53.749729156,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.749729156",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "x": -220.0,
+      "z": 36.66666666666666,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03952481923584,
+      "height": 54.227153778,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.227153778",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 3,
+      "x": -146.25,
+      "z": 36.66666666666666,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03952481923584,
+      "height": 55.423103333,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.423103333",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 3,
+      "x": -72.5,
+      "z": 36.66666666666666,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03952481923584,
+      "height": 57.574661255,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.574661255",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 3,
+      "x": 1.25,
+      "z": 36.66666666666666,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03952481923584,
+      "height": 60.029312134,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.029312134",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 3,
+      "x": 75.0,
+      "z": 36.66666666666666,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03952481923584,
+      "height": 65.04649353,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "65.046493530",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 3,
+      "x": 148.75,
+      "z": 36.66666666666666,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03952481923584,
+      "height": 71.09954071,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "71.099540710",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 3,
+      "x": 222.5,
+      "z": 36.66666666666666,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03952481923584,
+      "height": 75.496231079,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.496231079",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 3,
+      "x": 296.25,
+      "z": 36.66666666666666,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03952481923584,
+      "height": 76.445236206,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "76.445236206",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 3,
+      "x": 370.0,
+      "z": 36.66666666666666,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03952481923584,
+      "height": 76.727340698,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "76.727340698",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 3,
+      "x": 443.75,
+      "z": 36.666666666666686,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03952481923584,
+      "height": 77.703536987,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "77.703536987",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 3,
+      "x": 517.5,
+      "z": 36.666666666666686,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03952481923584,
+      "height": 83.590995789,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "83.590995789",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 3,
+      "x": 591.25,
+      "z": 36.666666666666686,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03952481923584,
+      "height": 83.940383911,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "83.940383911",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 3,
+      "x": 665.0,
+      "z": 36.666666666666686,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03952481923584,
+      "height": 91.824279785,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "91.824279785",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 3,
+      "x": 738.75,
+      "z": 36.666666666666686,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03952481923584,
+      "height": 95.907424927,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "95.907424927",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 3,
+      "x": 812.5,
+      "z": 36.666666666666686,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03952481923584,
+      "height": 99.163619995,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03952481923584,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "99.163619995",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03952481923584&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 4,
+      "x": -367.5,
+      "z": 108.88888888888891,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03887603894279,
+      "height": 49.153835297,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "49.153835297",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "x": -293.75,
+      "z": 108.88888888888891,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03887603894279,
+      "height": 54.673866272,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.673866272",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "x": -220.0,
+      "z": 108.88888888888891,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03887603894279,
+      "height": 55.358840942,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.358840942",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "x": -146.25,
+      "z": 108.88888888888891,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03887603894279,
+      "height": 56.260807037,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.260807037",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 4,
+      "x": -72.5,
+      "z": 108.88888888888891,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03887603894279,
+      "height": 56.951107025,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.951107025",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 4,
+      "x": 1.25,
+      "z": 108.88888888888891,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03887603894279,
+      "height": 59.144065857,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.144065857",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 4,
+      "x": 75.0,
+      "z": 108.88888888888891,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03887603894279,
+      "height": 63.113426208,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "63.113426208",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 4,
+      "x": 148.75,
+      "z": 108.88888888888891,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03887603894279,
+      "height": 68.755157471,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.755157471",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 4,
+      "x": 222.5,
+      "z": 108.88888888888891,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03887603894279,
+      "height": 75.501274109,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.501274109",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 4,
+      "x": 296.25,
+      "z": 108.88888888888891,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03887603894279,
+      "height": 72.503852844,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "72.503852844",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 4,
+      "x": 370.0,
+      "z": 108.88888888888891,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03887603894279,
+      "height": 73.036369324,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.036369324",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "x": 443.75,
+      "z": 108.88888888888891,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03887603894279,
+      "height": 77.176193237,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "77.176193237",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 4,
+      "x": 517.5,
+      "z": 108.88888888888891,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03887603894279,
+      "height": 81.598930359,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.598930359",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 4,
+      "x": 591.25,
+      "z": 108.88888888888891,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03887603894279,
+      "height": 84.314292908,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "84.314292908",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 4,
+      "x": 665.0,
+      "z": 108.88888888888891,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03887603894279,
+      "height": 89.956062317,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "89.956062317",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 4,
+      "x": 738.75,
+      "z": 108.88888888888891,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03887603894279,
+      "height": 95.178665161,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "95.178665161",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 4,
+      "x": 812.5,
+      "z": 108.88888888888891,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03887603894279,
+      "height": 99.096183777,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03887603894279,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "99.096183777",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03887603894279&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 5,
+      "x": -367.5,
+      "z": 181.11111111111114,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03822725864974,
+      "height": 50.862781525,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "50.862781525",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 5,
+      "x": -293.75,
+      "z": 181.11111111111114,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03822725864974,
+      "height": 51.72800827,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "51.728008270",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 5,
+      "x": -220.0,
+      "z": 181.1111111111111,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03822725864974,
+      "height": 57.056278229,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.056278229",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "x": -146.25,
+      "z": 181.1111111111111,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03822725864974,
+      "height": 57.39692688,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.396926880",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "x": -72.5,
+      "z": 181.1111111111111,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03822725864974,
+      "height": 57.53560257,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.535602570",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 5,
+      "x": 1.25,
+      "z": 181.1111111111111,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03822725864974,
+      "height": 59.0858078,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.085807800",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 5,
+      "x": 75.0,
+      "z": 181.1111111111111,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03822725864974,
+      "height": 61.989025116,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.989025116",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 5,
+      "x": 148.75,
+      "z": 181.1111111111111,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03822725864974,
+      "height": 67.124610901,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "67.124610901",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 5,
+      "x": 222.5,
+      "z": 181.1111111111111,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03822725864974,
+      "height": 69.838653564,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "69.838653564",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 5,
+      "x": 296.25,
+      "z": 181.1111111111111,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03822725864974,
+      "height": 68.788665771,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.788665771",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 5,
+      "x": 370.0,
+      "z": 181.1111111111111,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03822725864974,
+      "height": 70.677474976,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "70.677474976",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 5,
+      "x": 443.75,
+      "z": 181.11111111111114,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03822725864974,
+      "height": 74.539039612,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "74.539039612",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 5,
+      "x": 517.5,
+      "z": 181.11111111111114,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03822725864974,
+      "height": 75.698425293,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.698425293",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 5,
+      "x": 591.25,
+      "z": 181.11111111111114,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03822725864974,
+      "height": 81.102416992,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.102416992",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 5,
+      "x": 665.0,
+      "z": 181.11111111111114,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03822725864974,
+      "height": 85.840438843,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "85.840438843",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 5,
+      "x": 738.75,
+      "z": 181.11111111111114,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03822725864974,
+      "height": 93.79309082,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "93.793090820",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 5,
+      "x": 812.5,
+      "z": 181.11111111111114,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03822725864974,
+      "height": 99.387153625,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03822725864974,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "99.387153625",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03822725864974&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 6,
+      "x": -367.5,
+      "z": 253.33333333333337,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03757847835669,
+      "height": 52.657142639,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "52.657142639",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "x": -293.75,
+      "z": 253.33333333333337,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03757847835669,
+      "height": 52.875972748,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "52.875972748",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 6,
+      "x": -220.0,
+      "z": 253.33333333333331,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03757847835669,
+      "height": 57.132335663,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.132335663",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 6,
+      "x": -146.25,
+      "z": 253.33333333333331,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03757847835669,
+      "height": 58.001369476,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.001369476",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 6,
+      "x": -72.5,
+      "z": 253.33333333333331,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03757847835669,
+      "height": 58.469432831,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.469432831",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "x": 1.25,
+      "z": 253.33333333333331,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03757847835669,
+      "height": 60.177864075,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.177864075",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 6,
+      "x": 75.0,
+      "z": 253.33333333333331,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03757847835669,
+      "height": 61.820102692,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.820102692",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 6,
+      "x": 148.75,
+      "z": 253.33333333333331,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03757847835669,
+      "height": 63.341510773,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "63.341510773",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 6,
+      "x": 222.5,
+      "z": 253.33333333333331,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03757847835669,
+      "height": 64.795890808,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.795890808",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 6,
+      "x": 296.25,
+      "z": 253.33333333333331,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03757847835669,
+      "height": 68.034126282,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.034126282",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 6,
+      "x": 370.0,
+      "z": 253.33333333333331,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03757847835669,
+      "height": 68.818603516,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.818603516",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 6,
+      "x": 443.75,
+      "z": 253.33333333333337,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03757847835669,
+      "height": 73.326858521,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.326858521",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 6,
+      "x": 517.5,
+      "z": 253.33333333333337,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03757847835669,
+      "height": 75.550094604,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.550094604",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 6,
+      "x": 591.25,
+      "z": 253.33333333333337,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03757847835669,
+      "height": 79.124275208,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "79.124275208",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 6,
+      "x": 665.0,
+      "z": 253.33333333333337,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03757847835669,
+      "height": 84.686912537,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "84.686912537",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 6,
+      "x": 738.75,
+      "z": 253.33333333333337,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03757847835669,
+      "height": 92.958496094,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "92.958496094",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 6,
+      "x": 812.5,
+      "z": 253.33333333333337,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03757847835669,
+      "height": 98.681793213,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03757847835669,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "98.681793213",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03757847835669&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 7,
+      "x": -367.5,
+      "z": 325.5555555555556,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03692969806364,
+      "height": 53.057342529,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.057342529",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "x": -293.75,
+      "z": 325.5555555555556,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03692969806364,
+      "height": 52.776676178,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "52.776676178",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 7,
+      "x": -220.0,
+      "z": 325.55555555555554,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03692969806364,
+      "height": 53.835384369,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.835384369",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 7,
+      "x": -146.25,
+      "z": 325.55555555555554,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03692969806364,
+      "height": 60.27432251,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.274322510",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 7,
+      "x": -72.5,
+      "z": 325.55555555555554,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03692969806364,
+      "height": 56.336853027,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.336853027",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 7,
+      "x": 1.25,
+      "z": 325.55555555555554,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03692969806364,
+      "height": 58.735225677,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.735225677",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 7,
+      "x": 75.0,
+      "z": 325.55555555555554,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03692969806364,
+      "height": 60.277767181,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.277767181",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 7,
+      "x": 148.75,
+      "z": 325.55555555555554,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03692969806364,
+      "height": 62.235706329,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.235706329",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 7,
+      "x": 222.5,
+      "z": 325.55555555555554,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03692969806364,
+      "height": 64.891815186,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.891815186",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 7,
+      "x": 296.25,
+      "z": 325.55555555555554,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03692969806364,
+      "height": 67.682556152,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "67.682556152",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 7,
+      "x": 370.0,
+      "z": 325.55555555555554,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03692969806364,
+      "height": 68.824111938,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.824111938",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 7,
+      "x": 443.75,
+      "z": 325.5555555555556,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03692969806364,
+      "height": 71.731758118,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "71.731758118",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 7,
+      "x": 517.5,
+      "z": 325.5555555555556,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03692969806364,
+      "height": 74.866340637,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "74.866340637",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 7,
+      "x": 591.25,
+      "z": 325.5555555555556,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03692969806364,
+      "height": 78.569915771,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.569915771",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 7,
+      "x": 665.0,
+      "z": 325.5555555555556,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03692969806364,
+      "height": 83.445732117,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "83.445732117",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 7,
+      "x": 738.75,
+      "z": 325.5555555555556,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03692969806364,
+      "height": 91.952941895,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "91.952941895",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 7,
+      "x": 812.5,
+      "z": 325.5555555555556,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03692969806364,
+      "height": 94.938987732,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03692969806364,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "94.938987732",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03692969806364&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 8,
+      "x": -367.5,
+      "z": 397.7777777777778,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03628091777059,
+      "height": 53.156536102,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.156536102",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 8,
+      "x": -293.75,
+      "z": 397.7777777777778,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03628091777059,
+      "height": 52.926330566,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "52.926330566",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 8,
+      "x": -220.0,
+      "z": 397.7777777777778,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03628091777059,
+      "height": 53.237518311,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.237518311",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 8,
+      "x": -146.25,
+      "z": 397.7777777777778,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03628091777059,
+      "height": 53.985153198,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.985153198",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 8,
+      "x": -72.5,
+      "z": 397.7777777777778,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03628091777059,
+      "height": 55.244228363,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.244228363",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 8,
+      "x": 1.25,
+      "z": 397.7777777777778,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03628091777059,
+      "height": 58.505363464,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.505363464",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 8,
+      "x": 75.0,
+      "z": 397.7777777777778,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03628091777059,
+      "height": 61.97077179,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.970771790",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 8,
+      "x": 148.75,
+      "z": 397.7777777777778,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03628091777059,
+      "height": 64.262756348,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.262756348",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 8,
+      "x": 222.5,
+      "z": 397.7777777777778,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03628091777059,
+      "height": 65.875518799,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "65.875518799",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 8,
+      "x": 296.25,
+      "z": 397.7777777777778,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03628091777059,
+      "height": 66.960624695,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "66.960624695",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 8,
+      "x": 370.0,
+      "z": 397.7777777777778,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03628091777059,
+      "height": 67.744194031,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "67.744194031",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 8,
+      "x": 443.75,
+      "z": 397.7777777777778,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03628091777059,
+      "height": 69.756828308,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "69.756828308",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 8,
+      "x": 517.5,
+      "z": 397.7777777777778,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03628091777059,
+      "height": 73.713401794,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.713401794",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 8,
+      "x": 591.25,
+      "z": 397.7777777777778,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03628091777059,
+      "height": 77.686935425,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "77.686935425",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 8,
+      "x": 665.0,
+      "z": 397.7777777777778,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03628091777059,
+      "height": 81.698616028,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.698616028",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 8,
+      "x": 738.75,
+      "z": 397.7777777777778,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03628091777059,
+      "height": 86.399276733,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "86.399276733",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 8,
+      "x": 812.5,
+      "z": 397.7777777777778,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03628091777059,
+      "height": 91.895355225,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03628091777059,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "91.895355225",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03628091777059&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 9,
+      "x": -367.5,
+      "z": 470.0,
+      "longitude": -117.28432932114809,
+      "latitude": 33.03563213747754,
+      "height": 53.776660919,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "53.776660919",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 9,
+      "x": -293.75,
+      "z": 470.0,
+      "longitude": -117.2835390179245,
+      "latitude": 33.03563213747754,
+      "height": 54.596378326,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.596378326",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 9,
+      "x": -220.0,
+      "z": 470.0,
+      "longitude": -117.2827487147009,
+      "latitude": 33.03563213747754,
+      "height": 55.034446716,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.034446716",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 9,
+      "x": -146.25,
+      "z": 470.0,
+      "longitude": -117.2819584114773,
+      "latitude": 33.03563213747754,
+      "height": 57.138347626,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.138347626",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 9,
+      "x": -72.5,
+      "z": 470.0,
+      "longitude": -117.28116810825371,
+      "latitude": 33.03563213747754,
+      "height": 62.690254211,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.690254211",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 9,
+      "x": 1.25,
+      "z": 470.0,
+      "longitude": -117.2803778050301,
+      "latitude": 33.03563213747754,
+      "height": 59.333015442,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.333015442",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 9,
+      "x": 75.0,
+      "z": 470.0,
+      "longitude": -117.2795875018065,
+      "latitude": 33.03563213747754,
+      "height": 61.622459412,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.622459412",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 9,
+      "x": 148.75,
+      "z": 470.0,
+      "longitude": -117.27879719858291,
+      "latitude": 33.03563213747754,
+      "height": 62.697330475,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.697330475",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 9,
+      "x": 222.5,
+      "z": 470.0,
+      "longitude": -117.27800689535931,
+      "latitude": 33.03563213747754,
+      "height": 64.421096802,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.421096802",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 9,
+      "x": 296.25,
+      "z": 470.0,
+      "longitude": -117.27721659213572,
+      "latitude": 33.03563213747754,
+      "height": 64.465675354,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.465675354",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 9,
+      "x": 370.0,
+      "z": 470.0,
+      "longitude": -117.27642628891212,
+      "latitude": 33.03563213747754,
+      "height": 65.158859253,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "65.158859253",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 9,
+      "x": 443.75,
+      "z": 470.0,
+      "longitude": -117.27563598568851,
+      "latitude": 33.03563213747754,
+      "height": 68.874519348,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "68.874519348",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 9,
+      "x": 517.5,
+      "z": 470.0,
+      "longitude": -117.27484568246491,
+      "latitude": 33.03563213747754,
+      "height": 72.623695374,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "72.623695374",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 9,
+      "x": 591.25,
+      "z": 470.0,
+      "longitude": -117.27405537924132,
+      "latitude": 33.03563213747754,
+      "height": 75.673171997,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.673171997",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 9,
+      "x": 665.0,
+      "z": 470.0,
+      "longitude": -117.27326507601772,
+      "latitude": 33.03563213747754,
+      "height": 80.233360291,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "80.233360291",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 9,
+      "x": 738.75,
+      "z": 470.0,
+      "longitude": -117.27247477279413,
+      "latitude": 33.03563213747754,
+      "height": 84.179512024,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "84.179512024",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 9,
+      "x": 812.5,
+      "z": 470.0,
+      "longitude": -117.27168446957052,
+      "latitude": 33.03563213747754,
+      "height": 90.352340698,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.03563213747754,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "90.352340698",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.03563213747754&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 10,
+      "x": -367.5,
+      "z": 542.2222222222223,
+      "longitude": -117.28432932114809,
+      "latitude": 33.034983357184494,
+      "height": 55.128772736,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.128772736",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 10,
+      "x": -293.75,
+      "z": 542.2222222222223,
+      "longitude": -117.2835390179245,
+      "latitude": 33.034983357184494,
+      "height": 55.942432404,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.942432404",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 10,
+      "x": -220.0,
+      "z": 542.2222222222223,
+      "longitude": -117.2827487147009,
+      "latitude": 33.034983357184494,
+      "height": 56.286247253,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.286247253",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 10,
+      "x": -146.25,
+      "z": 542.2222222222223,
+      "longitude": -117.2819584114773,
+      "latitude": 33.034983357184494,
+      "height": 56.782608032,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.782608032",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 10,
+      "x": -72.5,
+      "z": 542.2222222222223,
+      "longitude": -117.28116810825371,
+      "latitude": 33.034983357184494,
+      "height": 60.529098511,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.529098511",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 10,
+      "x": 1.25,
+      "z": 542.2222222222223,
+      "longitude": -117.2803778050301,
+      "latitude": 33.034983357184494,
+      "height": 63.589111328,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "63.589111328",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 10,
+      "x": 75.0,
+      "z": 542.2222222222223,
+      "longitude": -117.2795875018065,
+      "latitude": 33.034983357184494,
+      "height": 60.700271606,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.700271606",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 10,
+      "x": 148.75,
+      "z": 542.2222222222223,
+      "longitude": -117.27879719858291,
+      "latitude": 33.034983357184494,
+      "height": 60.688899994,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "60.688899994",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 10,
+      "x": 222.5,
+      "z": 542.2222222222223,
+      "longitude": -117.27800689535931,
+      "latitude": 33.034983357184494,
+      "height": 61.590263367,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.590263367",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 10,
+      "x": 296.25,
+      "z": 542.2222222222223,
+      "longitude": -117.27721659213572,
+      "latitude": 33.034983357184494,
+      "height": 62.987030029,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "62.987030029",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 10,
+      "x": 370.0,
+      "z": 542.2222222222223,
+      "longitude": -117.27642628891212,
+      "latitude": 33.034983357184494,
+      "height": 66.048576355,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "66.048576355",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 10,
+      "x": 443.75,
+      "z": 542.2222222222223,
+      "longitude": -117.27563598568851,
+      "latitude": 33.034983357184494,
+      "height": 69.413986206,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "69.413986206",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 10,
+      "x": 517.5,
+      "z": 542.2222222222223,
+      "longitude": -117.27484568246491,
+      "latitude": 33.034983357184494,
+      "height": 71.460533142,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "71.460533142",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 10,
+      "x": 591.25,
+      "z": 542.2222222222223,
+      "longitude": -117.27405537924132,
+      "latitude": 33.034983357184494,
+      "height": 75.345161438,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "75.345161438",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 10,
+      "x": 665.0,
+      "z": 542.2222222222223,
+      "longitude": -117.27326507601772,
+      "latitude": 33.034983357184494,
+      "height": 80.513511658,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "80.513511658",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 10,
+      "x": 738.75,
+      "z": 542.2222222222223,
+      "longitude": -117.27247477279413,
+      "latitude": 33.034983357184494,
+      "height": 84.19896698,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "84.198966980",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 10,
+      "x": 812.5,
+      "z": 542.2222222222223,
+      "longitude": -117.27168446957052,
+      "latitude": 33.034983357184494,
+      "height": 90.651367188,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.034983357184494,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "90.651367188",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.034983357184494&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 11,
+      "x": -367.5,
+      "z": 614.4444444444446,
+      "longitude": -117.28432932114809,
+      "latitude": 33.034334576891446,
+      "height": 56.098854065,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.098854065",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 11,
+      "x": -293.75,
+      "z": 614.4444444444446,
+      "longitude": -117.2835390179245,
+      "latitude": 33.034334576891446,
+      "height": 56.021492004,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.021492004",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 11,
+      "x": -220.0,
+      "z": 614.4444444444446,
+      "longitude": -117.2827487147009,
+      "latitude": 33.034334576891446,
+      "height": 55.631702423,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.631702423",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 11,
+      "x": -146.25,
+      "z": 614.4444444444446,
+      "longitude": -117.2819584114773,
+      "latitude": 33.034334576891446,
+      "height": 54.944286346,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.944286346",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 11,
+      "x": -72.5,
+      "z": 614.4444444444446,
+      "longitude": -117.28116810825371,
+      "latitude": 33.034334576891446,
+      "height": 56.837703705,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "56.837703705",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 11,
+      "x": 1.25,
+      "z": 614.4444444444446,
+      "longitude": -117.2803778050301,
+      "latitude": 33.034334576891446,
+      "height": 64.057167053,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.057167053",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 11,
+      "x": 75.0,
+      "z": 614.4444444444446,
+      "longitude": -117.2795875018065,
+      "latitude": 33.034334576891446,
+      "height": 58.487442017,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.487442017",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 11,
+      "x": 148.75,
+      "z": 614.4444444444446,
+      "longitude": -117.27879719858291,
+      "latitude": 33.034334576891446,
+      "height": 58.336788177,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "58.336788177",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 11,
+      "x": 222.5,
+      "z": 614.4444444444446,
+      "longitude": -117.27800689535931,
+      "latitude": 33.034334576891446,
+      "height": 59.348072052,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.348072052",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 11,
+      "x": 296.25,
+      "z": 614.4444444444446,
+      "longitude": -117.27721659213572,
+      "latitude": 33.034334576891446,
+      "height": 61.728069305,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.728069305",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 11,
+      "x": 370.0,
+      "z": 614.4444444444446,
+      "longitude": -117.27642628891212,
+      "latitude": 33.034334576891446,
+      "height": 65.223937988,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "65.223937988",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 11,
+      "x": 443.75,
+      "z": 614.4444444444446,
+      "longitude": -117.27563598568851,
+      "latitude": 33.034334576891446,
+      "height": 67.917877197,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "67.917877197",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 11,
+      "x": 517.5,
+      "z": 614.4444444444446,
+      "longitude": -117.27484568246491,
+      "latitude": 33.034334576891446,
+      "height": 69.376708984,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "69.376708984",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 11,
+      "x": 591.25,
+      "z": 614.4444444444446,
+      "longitude": -117.27405537924132,
+      "latitude": 33.034334576891446,
+      "height": 73.159011841,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.159011841",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 11,
+      "x": 665.0,
+      "z": 614.4444444444446,
+      "longitude": -117.27326507601772,
+      "latitude": 33.034334576891446,
+      "height": 79.718017578,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "79.718017578",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 11,
+      "x": 738.75,
+      "z": 614.4444444444446,
+      "longitude": -117.27247477279413,
+      "latitude": 33.034334576891446,
+      "height": 83.514450073,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "83.514450073",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 11,
+      "x": 812.5,
+      "z": 614.4444444444446,
+      "longitude": -117.27168446957052,
+      "latitude": 33.034334576891446,
+      "height": 88.18347168,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.034334576891446,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "88.183471680",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.034334576891446&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 0,
+      "j": 12,
+      "x": -367.5,
+      "z": 686.6666666666667,
+      "longitude": -117.28432932114809,
+      "latitude": 33.0336857965984,
+      "height": 55.98639679,
+      "response": {
+        "location": {
+          "x": -117.28432932114809,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.986396790",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28432932114809&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 1,
+      "j": 12,
+      "x": -293.75,
+      "z": 686.6666666666667,
+      "longitude": -117.2835390179245,
+      "latitude": 33.0336857965984,
+      "height": 55.794345856,
+      "response": {
+        "location": {
+          "x": -117.2835390179245,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.794345856",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2835390179245&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 2,
+      "j": 12,
+      "x": -220.0,
+      "z": 686.6666666666667,
+      "longitude": -117.2827487147009,
+      "latitude": 33.0336857965984,
+      "height": 55.658111572,
+      "response": {
+        "location": {
+          "x": -117.2827487147009,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.658111572",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2827487147009&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 3,
+      "j": 12,
+      "x": -146.25,
+      "z": 686.6666666666667,
+      "longitude": -117.2819584114773,
+      "latitude": 33.0336857965984,
+      "height": 54.53320694,
+      "response": {
+        "location": {
+          "x": -117.2819584114773,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.533206940",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2819584114773&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 4,
+      "j": 12,
+      "x": -72.5,
+      "z": 686.6666666666667,
+      "longitude": -117.28116810825371,
+      "latitude": 33.0336857965984,
+      "height": 54.878242493,
+      "response": {
+        "location": {
+          "x": -117.28116810825371,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "54.878242493",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.28116810825371&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 5,
+      "j": 12,
+      "x": 1.25,
+      "z": 686.6666666666667,
+      "longitude": -117.2803778050301,
+      "latitude": 33.0336857965984,
+      "height": 55.616928101,
+      "response": {
+        "location": {
+          "x": -117.2803778050301,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "55.616928101",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2803778050301&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 6,
+      "j": 12,
+      "x": 75.0,
+      "z": 686.6666666666667,
+      "longitude": -117.2795875018065,
+      "latitude": 33.0336857965984,
+      "height": 64.500770569,
+      "response": {
+        "location": {
+          "x": -117.2795875018065,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "64.500770569",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.2795875018065&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 7,
+      "j": 12,
+      "x": 148.75,
+      "z": 686.6666666666667,
+      "longitude": -117.27879719858291,
+      "latitude": 33.0336857965984,
+      "height": 57.842269897,
+      "response": {
+        "location": {
+          "x": -117.27879719858291,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "57.842269897",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27879719858291&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 8,
+      "j": 12,
+      "x": 222.5,
+      "z": 686.6666666666667,
+      "longitude": -117.27800689535931,
+      "latitude": 33.0336857965984,
+      "height": 59.403579712,
+      "response": {
+        "location": {
+          "x": -117.27800689535931,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "59.403579712",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27800689535931&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 9,
+      "j": 12,
+      "x": 296.25,
+      "z": 686.6666666666667,
+      "longitude": -117.27721659213572,
+      "latitude": 33.0336857965984,
+      "height": 61.452869415,
+      "response": {
+        "location": {
+          "x": -117.27721659213572,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "61.452869415",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27721659213572&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 10,
+      "j": 12,
+      "x": 370.0,
+      "z": 686.6666666666667,
+      "longitude": -117.27642628891212,
+      "latitude": 33.0336857965984,
+      "height": 63.450393677,
+      "response": {
+        "location": {
+          "x": -117.27642628891212,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "63.450393677",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27642628891212&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 11,
+      "j": 12,
+      "x": 443.75,
+      "z": 686.6666666666667,
+      "longitude": -117.27563598568851,
+      "latitude": 33.0336857965984,
+      "height": 65.45778656,
+      "response": {
+        "location": {
+          "x": -117.27563598568851,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "65.457786560",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27563598568851&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 12,
+      "j": 12,
+      "x": 517.5,
+      "z": 686.6666666666667,
+      "longitude": -117.27484568246491,
+      "latitude": 33.0336857965984,
+      "height": 67.800376892,
+      "response": {
+        "location": {
+          "x": -117.27484568246491,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "67.800376892",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27484568246491&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 13,
+      "j": 12,
+      "x": 591.25,
+      "z": 686.6666666666667,
+      "longitude": -117.27405537924132,
+      "latitude": 33.0336857965984,
+      "height": 73.011154175,
+      "response": {
+        "location": {
+          "x": -117.27405537924132,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "73.011154175",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27405537924132&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 14,
+      "j": 12,
+      "x": 665.0,
+      "z": 686.6666666666667,
+      "longitude": -117.27326507601772,
+      "latitude": 33.0336857965984,
+      "height": 78.394416809,
+      "response": {
+        "location": {
+          "x": -117.27326507601772,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "78.394416809",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27326507601772&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 15,
+      "j": 12,
+      "x": 738.75,
+      "z": 686.6666666666667,
+      "longitude": -117.27247477279413,
+      "latitude": 33.0336857965984,
+      "height": 81.087722778,
+      "response": {
+        "location": {
+          "x": -117.27247477279413,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "81.087722778",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27247477279413&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    },
+    {
+      "i": 16,
+      "j": 12,
+      "x": 812.5,
+      "z": 686.6666666666667,
+      "longitude": -117.27168446957052,
+      "latitude": 33.0336857965984,
+      "height": 87.093139648,
+      "response": {
+        "location": {
+          "x": -117.27168446957052,
+          "y": 33.0336857965984,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "87.093139648",
+        "rasterId": 28686,
+        "resolution": 1
+      },
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-117.27168446957052&y=33.0336857965984&units=Meters&wkid=4326&includeDate=false"
+    }
+  ]
+}

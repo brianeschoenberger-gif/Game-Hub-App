@@ -1,5 +1,24 @@
 [
   {
+    "id": "coastal-dreams-2026-12-21",
+    "slug": "coastal-dreams",
+    "title": "Coastal Dreams: Encinitas",
+    "releaseDate": "2026-12-21",
+    "description": "Drive a mapped Encinitas neighborhood, race a five-checkpoint loop, and try surfing and sailing challenges.",
+    "newsTopic": "Original Encinitas neighborhood game",
+    "tags": [
+      "3D",
+      "Driving",
+      "Exploration"
+    ],
+    "thumbnailUrl": "/assets/thumbnails/coastal-dreams.svg",
+    "bannerUrl": "",
+    "gamePath": "/games/Coastal-Dreams/index.html",
+    "featured": false,
+    "status": "published",
+    "durationEstimate": "5–15 min"
+  },
+  {
     "id": "combat-lab-2026-08-27",
     "slug": "combat-lab",
     "title": "Combat Lab",
