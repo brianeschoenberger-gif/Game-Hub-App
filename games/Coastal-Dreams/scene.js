@@ -1,15 +1,16 @@
-import {makeLots,blockElevation,districtGround} from './block-layout.js?v=block1';
-import {buildBlockHouses} from './block-houses.js?v=coast2';
-import {createGlazing} from './block-glass.js?v=coast2';
-import {buildBlockRoad} from './block-road.js?v=coast2';
-import {plantVerges} from './block-verges.js?v=coast2';
-import {buildBlockGardens} from './block-gardens.js?v=coast2';
+import {makeLots,blockElevation,districtGround} from './block-layout.js?v=duplex1';
+import {buildBlockHouses} from './block-houses.js?v=duplex1';
+import {createGlazing} from './block-glass.js?v=duplex1';
+import {buildBlockRoad} from './block-road.js?v=duplex1';
+import {plantVerges} from './block-verges.js?v=duplex1';
+import {buildBlockGardens} from './block-gardens.js?v=duplex1';
 import {createParkedCar} from './parked-cars.js?v=coast2';
-import {buildBlockHome} from './block-home.js?v=block1';
-import {buildFrontages} from './block-frontages.js?v=coast2';
+import {buildDuplexYard} from './duplex-yard.js?v=duplex1';
+import {buildBlockHome} from './block-home.js?v=duplex1';
+import {buildFrontages} from './block-frontages.js?v=duplex1';
 import {createDriving} from './driving.js?v=coast2';
 import {createInterface} from './interface.js?v=golden1';
-import {buildStreetscape} from './streetscape.js?v=block1';
+import {buildStreetscape} from './streetscape.js?v=duplex1';
 import {createRouteGuide} from './route-guide.js?v=golden1';
 import {createCoastalAudio} from './coastal-audio.js?v=golden1';
 import {createPreferences} from './preferences.js?v=golden1';
@@ -18,7 +19,7 @@ import {createNeighborhoodMap} from './neighborhood-map.js?v=golden1';
 import {createSurfPractice} from './surf-practice.js?v=golden1';
 import {createStreetLife} from './street-life.js?v=golden1';
 import {createGameplay} from './gameplay.js?v=golden1';
-import * as T from './vendor/three.module.js';import {mergeGeometries} from './vendor/BufferGeometryUtils.js';import {street} from './street-data.js?v=golden1';import {terrain} from './terrain-data.js?v=golden1';import {district} from './district-data.js?v=golden1';import {createArchitecture} from './architecture.js?v=coast2';import {HDRLoader} from './vendor/HDRLoader.js';import {GLTFLoader} from './vendor/GLTFLoader.js';
+import * as T from './vendor/three.module.js';import {mergeGeometries} from './vendor/BufferGeometryUtils.js';import {street} from './street-data.js?v=golden1';import {terrain} from './terrain-data.js?v=golden1';import {district} from './district-data.js?v=golden1';import {createArchitecture} from './architecture.js?v=duplex1';import {HDRLoader} from './vendor/HDRLoader.js';import {GLTFLoader} from './vendor/GLTFLoader.js';
 const $=s=>document.querySelector(s),canvas=$('#game');let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true});}catch(e){$('#error').style.display='block';$('#error').textContent='This browser needs WebGL 2 graphics support. Try Chrome or Edge with hardware acceleration enabled.';throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
 const detailModels=[];const assetStatus={foliage:'loading',sky:'loading',dusk:'loading',tree:'deferred',bench:'loading'};const scene=new T.Scene();scene.background=new T.Color('#c2d7e4');const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1350);const hemisphere=new T.HemisphereLight('#d5e9ff','#b99c73',.65);scene.add(hemisphere);const sun=new T.DirectionalLight('#ffe3b6',3.5);sun.position.set(-75,105,-80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:215});sun.shadow.bias=-.00016;sun.shadow.normalBias=.024;sun.target.position.set(0,0,130);scene.add(sun,sun.target);
@@ -124,11 +125,13 @@ function tree(x,z,palm=false){let h=palm?9:5.5;branch(new T.Vector3(x,0,z),new T
 
 const lots=makeLots(center);
 const glazing=createGlazing(T,lots,glass);
-const architecture=createArchitecture({T,scene,box,cylinder,mat,homeGlass:glazing.bungalow,plaster,roofMat,concrete,glass,wood,black,pads,rawHeight,obstacles,foliage,tree,scan,car,asphalt});function house(x,z,index,side){return architecture.home(x,z,side*Math.PI/2,index)}
+const architecture=createArchitecture({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,wood,black,pads,rawHeight,obstacles,foliage,tree,scan,car,asphalt});function house(x,z,index,side){return architecture.home(x,z,side*Math.PI/2,index)}
 function reserved(x,z){return (x>295&&x<720&&z>0&&z<396)||(x>-10&&x<145&&z>285&&z<402)||(x>-335&&x<-135&&z>430&&z<650)}
 const lightNeighbors=buildBlockHouses({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,black,
   pads,rawHeight,center,obstacles,scan,glazing,lots:lots.filter(lot=>!lot.player)});
-for(const lot of lots)if(lot.player)house(lot.x,lot.z,4,lot.side);
+const duplexLot=lots.find(l=>l.player);
+// One level slab for the two wings, court and passage. Blend to the street.
+pads.push({x:26.6,z:129.65,rx:15.1,rz:9.4,h:rawHeight(15,130),blend:4,approach:9.2,side:1});
 for(let i=0,z=22;z<310;z+=27,i++)for(const side of [-1,1]){
   if(z>55 && z<205)continue;
   const pz=z===49 && side<0?45:z;
@@ -191,13 +194,6 @@ for(const [variant,z] of [112,216,280].entries()){
   obstacles.push({minX:x-1.3,maxX:x+1.3,minZ:z-2.5,maxZ:z+2.5});
 }
 const headlights=new T.Group();vehicle.add(headlights);for(let side of [-1,1]){let light=new T.SpotLight('#fff0c9',240,48,Math.PI/7,.5,1.5);light.position.set(side*.65,.82,-2.13);let aim=new T.Object3D();aim.position.set(side*.65,-.6,-28);vehicle.add(aim);light.target=aim;headlights.add(light)}headlights.visible=false;headlightGroups.push(headlights);const sceneryLights=[];for(let p of [{x:20,z:345,y:4.1},{x:70,z:378,y:3.2},{x:517,z:382,y:3}]){let light=new T.PointLight('#ffe6b9',18,23,2);light.position.set(p.x,heightAt(p.x,p.z)+p.y,p.z);light.visible=false;scene.add(light);sceneryLights.push(light)}
-// Porch sconce faces west. Its short range keeps the nearby siding and
-// steps warm after sunset without lighting the lawn or the street.
-const bungalow=lots.find(l=>l.player);
-const porchLight=new T.PointLight('#ffba70',5.2,3.9,1.85);
-porchLight.position.set(bungalow.x-5.5,heightAt(bungalow.x,bungalow.z)+2.04,bungalow.z-2.43);
-scene.add(porchLight);
-sceneryLights.push(porchLight);
 const contact=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:'#1c211b',transparent:true,opacity:.22,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.scale.y=.7;scene.add(contact);
 const fetchBall=new T.Mesh(new T.SphereGeometry(.12,16,12),mat('#6faec7',{emissive:'#345667',emissiveIntensity:.15}));fetchBall.visible=false;scene.add(fetchBall);
 const keyCanvas=document.createElement('canvas');keyCanvas.width=256;keyCanvas.height=128;let keyCtx=keyCanvas.getContext('2d');keyCtx.fillStyle='#193630';keyCtx.fillRect(10,10,236,108);keyCtx.strokeStyle='#e9ce91';keyCtx.lineWidth=6;keyCtx.strokeRect(10,10,236,108);keyCtx.fillStyle='#f5ead2';keyCtx.font='bold 76px Arial';keyCtx.textAlign='center';keyCtx.fillText('E',128,92);const keyTexture=new T.CanvasTexture(keyCanvas);keyTexture.colorSpace=T.SRGBColorSpace;const keyHint=new T.Mesh(new T.PlaneGeometry(.8,.4),new T.MeshBasicMaterial({map:keyTexture,transparent:true,depthWrite:false,toneMapped:false}));scene.add(keyHint);
@@ -209,7 +205,9 @@ buildBlockRoad({T,scene,center,heightAt,asphalt,concrete,lots});
 buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles});
 buildBlockGardens({T,scene,center,heightAt,lots,leafMap,obstacles,grass});
 plantVerges({T,scene,center,heightAt,lots});
-const blockHome=buildBlockHome({T,scene,center,heightAt,leafMap,plaster,roofMat,glass});
+const homeSite={T,scene,center,heightAt,concrete,grass,obstacles,lot:duplexLot};
+const blockHome=buildBlockHome({...homeSite,plaster,glazing,sceneryLights});
+const yard=buildDuplexYard(homeSite);
 const life = createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district});
 const audio = createCoastalAudio({state,keys});
 const gameplay = createGameplay({T,scene,state,vehicle,avatar,heightAt,keys,landmarks,center,requestMouse,hud,
@@ -236,7 +234,8 @@ function syncHome(){
   currentFund=gameplay.fund();
   lastLight=lightingMode;
   lightNeighbors(lightingMode==='dusk');
-  blockHome.update(currentFund);
+  blockHome.update(currentFund,lightingMode==='dusk');
+  yard.update(currentFund,lightingMode==='dusk');
   streetscape.update(currentFund,lightingMode==='dusk');
 }
 window.addEventListener('coastal-progress-change',syncHome);
@@ -305,9 +304,13 @@ function travel(id){
   if(state.driving){vehicle.position.set(x,heightAt(x,z)+.08,z);driving.reset()}
   state.message='Arrived at '+p.name;
 }
-function obstacleBlocks(o,x,z,r){if(!(x>o.minX-r&&x<o.maxX+r&&z>o.minZ-r&&z<o.maxZ+r))return false;if(!o.polygon)return true;let inside=false;for(let i=0,j=o.polygon.length-1;i<o.polygon.length;j=i++){let a=o.polygon[i],b=o.polygon[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;if(pointDistance(x,z,a,b)<r)return true}return inside}
+function obstacleBlocks(o,x,z,r){if(o.mesh?.visible===false)return false;if(!(x>o.minX-r&&x<o.maxX+r&&z>o.minZ-r&&z<o.maxZ+r))return false;if(!o.polygon)return true;let inside=false;for(let i=0,j=o.polygon.length-1;i<o.polygon.length;j=i++){let a=o.polygon[i],b=o.polygon[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;if(pointDistance(x,z,a,b)<r)return true}return inside}
 function blocked(x,z,r=.4){return x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||life.blocked(x,z,r)||obstacles.some(o=>obstacleBlocks(o,x,z,r))}
 function fetchBlocked(x,z){let dx=x-vehicle.position.x,dz=z-vehicle.position.z,c=Math.cos(vehicle.rotation.y),s=Math.sin(vehicle.rotation.y),localX=dx*c-dz*s,localZ=dx*s+dz*c;return blocked(x,z,.22)||(Math.abs(localX)<1.2&&Math.abs(localZ)<2.35)}
+function nearHome(){
+  return Math.hypot(state.x-base.x,state.z-base.z)<12 ||
+    [20.2,30.6].some(x=>Math.hypot(state.x-x,state.z-127.5)<2.4);
+}
 function nearCar(){
   return Math.hypot(state.x-vehicle.position.x,state.z-vehicle.position.z)<4.5;
 }
@@ -328,7 +331,7 @@ function interact(){
     Object.assign(state,{driving:true,air:0,vy:0,x:vehicle.position.x,z:vehicle.position.z,heading:vehicle.rotation.y,
       yaw:vehicle.rotation.y,pitch:.267,speed:0,slip:0,lastLook:-10,message:'W accelerates. A / D steer. Space brakes.'});
     driving.reset();
-  }else if(gameplay.fund()>=2500 && Math.hypot(state.x-base.x,state.z-base.z)<12 && !gameplay.active()){
+  }else if(gameplay.fund()>=2500 && nearHome() && !gameplay.active()){
     $('#home-start').click();
   }else{
     state.message='Your dog gets a head scratch. Good crew!';
@@ -347,6 +350,7 @@ function objective(){
   return gameplay.objective() || (state.waypoint?'Explore '+state.waypoint.name:'Explore the neighborhood or choose a job with J.');
 }
 function hud(){
+  $('#view-hint').hidden=!canChangeView();
   gameplay.syncAudio();
   if(lastMode!==state.mode){lastMode=state.mode;document.body.dataset.mode=state.mode}
   if(lastVehicle!==state.driving){lastVehicle=state.driving;document.body.dataset.driving=String(state.driving)}
@@ -363,7 +367,7 @@ function hud(){
   if(hasDrinks)showText('trip-quality','Drinks '+trip.quality+'%');
   showText('speed',state.driving?Math.round(Math.abs(state.speed)*2.236936)+' MPH':'On foot');
   showText('toast',$('#reward-banner').style.display==='block'?'':state.message||'');
-  const atHome=gameplay.fund()>=2500 && Math.hypot(state.x-base.x,state.z-base.z)<12;
+  const atHome=gameplay.fund()>=2500 && nearHome();
   const prompt=state.time<revealUntil?'':gameplay.prompt() || (gameplay.active()?'E · Job / car':state.driving?'E · Step out':nearCar()?'E · Enter SUV':atHome?'E · Enter home':'E · Interact');
   showText('interact',prompt);
   $('#interact').disabled=!prompt.startsWith('E');
@@ -442,6 +446,7 @@ addEventListener('keydown',e=>{
   if(k==='Escape'&&document.pointerLockElement)document.exitPointerLock();
   if(k==='g'&&state.mode==='play'&&!state.driving&&!state.fetch){let length=9;for(let d=.5;d<=9;d+=.5)if(fetchBlocked(state.x-Math.sin(state.heading)*d,state.z-Math.cos(state.heading)*d)){length=d-.5;break}if(length<2)state.message='Find a little open space for your dog to fetch.';else{let x=state.x-Math.sin(state.heading)*length,z=state.z-Math.cos(state.heading)*length;state.fetch={phase:'flight',time:0,fromX:state.x,fromZ:state.z,x,z};fetchBall.visible=true;state.message='Fetch!'}}if(k===' '&&state.mode==='play'&&!state.driving&&state.air===0)state.vy=5.2;
   if(k==='o')togglePhoto();
+  if(k==='v'&&canChangeView())nextBlockView();
   if(k==='t')startTour();
   if(k==='e')interact();
   if(k==='h')reset();
@@ -459,6 +464,7 @@ function clipCamera(look,desired){
   let nearest=distance;
   ray.set(look,delta.normalize());
   for(const {bounds,mesh} of cameraObstacles){
+    if(mesh?.visible===false)continue;
     if(!ray.intersectBox(bounds,hit)||look.distanceTo(hit)>nearest)continue;
     if(mesh){
       caster.set(look,ray.direction);
@@ -490,10 +496,12 @@ function draw(){
     camera.position.set(base.x-5.45+Math.sin(a)*.68,ground+1.72+Math.cos(a)*.1,base.z+6.25+Math.sin(a)*.45);
     camera.lookAt(base.x,ground+1.24,base.z);
   }else if(reveal){
-    const y=heightAt(19.5,130);
-    camera.position.set(-5,y+4.5,124);
-    camera.fov=52;
-    camera.lookAt(10,y+1.6,130);
+    const y=heightAt(12,132);
+    const [x,z,tx,tz]=currentFund>=2500?[28.8,120.9,35.8,125]:
+      currentFund>=2000?[20,121,25.4,130.5]:[-1,126,11.5,132];
+    camera.position.set(x,y+3.25,z);
+    camera.fov=54;
+    camera.lookAt(tx,y+1.52,tz);
   }else if(state.photo){
     camera.fov=61;
     const a=state.driving&&keys.has('b')?state.heading+Math.PI:state.yaw;
@@ -530,6 +538,32 @@ function pause(open){
   if(!open)requestMouse();
   hud();
 }
+// Use the same walkable ground and eye height at every stop. The stops
+// stay local to Golden Road and cannot skip a job or move the car.
+const blockViews=[
+  [0,128.45,12,132.1,-.07],
+  [6.3,122.4,20,128.5,-.045],
+  [22.2,121.3,25.4,130.5,.01],
+  [30.6,121.2,35.4,126.4,.025],
+  [center(152)+.3,152,center(152)+2.7,142,-.065]
+];
+let viewIndex=0;
+function canChangeView(){
+  return state.photo&&!state.driving&&state.mode==='play'&&!gameplay.active()&&!state.tour&&
+    Math.hypot(state.x-base.x,state.z-base.z)<=48;
+}
+function nextBlockView(){
+  for(let i=0;i<blockViews.length;i++){
+    const [x,z,tx,tz,pitch]=blockViews[viewIndex];
+    viewIndex=(viewIndex+1)%blockViews.length;
+    if(fetchBlocked(x,z))continue;
+    const yaw=Math.atan2(x-tx,z-tz);
+    Object.assign(state,{x,z,yaw,heading:yaw,pitch,air:0,vy:0,fetch:null});
+    fetchBall.visible=false;
+    dog.position.set(x+1,heightAt(x+1,z+1.8)+.12,z+1.8);
+    return;
+  }
+}
 function togglePhoto(){
   state.photo=!state.photo;
   if(state.photo){state.lastPitch=state.pitch;state.pitch=.035}
@@ -552,6 +586,7 @@ function start(story){
 $('#start-btn').onclick=()=>start(true);
 $('#free-btn').onclick=()=>start(false);
 $('#walk-btn').onclick=()=>{
+  viewIndex=0;
   start(false);
   // Look north from the dip. Keep the street name out of the opening shot.
   const z=152;

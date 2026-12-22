@@ -24,61 +24,88 @@ export function plantVerges({T,scene,center,heightAt,lots}) {
     scene.add(mesh);
     p.length=colors.length=0;
   }
-  // Folded blades, warm straw tips and occasional flowering stalks.
-  function clump(x,z,size,bloom,n){
+  // Folded blades, warm straw tips and occasional flowering stalks. Two
+  // flower shapes share the same stems and shade as the leaves below.
+  const sage=['#52693d','#758d58','#799267'];
+  const straw=['#96864d','#b4a373','#808449'];
+  function clump(x,z,size,bloom,n,spikes=false){
     const y=ground(x,z);
     const leafy=bloom!==null;
-    const leaf=leafy?['#536638','#778b58','#799267']:['#99904e','#b2a560','#7f8648'];
+    const leaf=leafy?sage:straw;
     for(let i=0;i<n;i++){
       const angle=i*2.4+x, u=Math.cos(angle), v=Math.sin(angle);
-      const d=size*(.05+.36*random()), w=size*(leafy?.047:.019);
-      const h=size*(1.05-d/size)*(.62+.52*random());
-      const xx=x+u*d, zz=z+v*d, t=h*(.18+.61*random());
+      const d=size*(.04+.27*random()), w=size*(leafy?.061:.021);
+      const h=size*(1.05-d/size)*(.56+.52*random());
+      const xx=x+u*d, zz=z+v*d, t=h*(.19+.52*random());
       const green=leaf[i%3];
-      vertex(xx-v*w,y-.082,zz+u*w,green,.29);
-      vertex(xx+v*w,y-.082,zz-u*w,green,.31);
-      vertex(xx+u*t,y+h,zz+v*t,green,1.32);
-      if(leafy&&i%3===0){
-        const top=y+h*1.16, tx=xx+u*t*.66, tz=zz+v*t*.66;
+      if(leafy) {
+        const mx=xx+u*t*.37, mz=zz+v*t*.37, my=y+h*.58;
+        vertex(xx,y-.064,zz,green,.31);
+        vertex(mx-v*w,my,mz+u*w,green,.76);
+        vertex(mx+v*w,my,mz-u*w,green,1.02);
+        vertex(mx+v*w,my,mz-u*w,green,1.02);
+        vertex(mx-v*w,my,mz+u*w,green,.76);
+        vertex(xx+u*t,y+h*.85,zz+v*t,green,1.34);
+      } else {
+        vertex(xx-v*w,y-.061,zz+u*w,green,.29);
+        vertex(xx+v*w,y-.061,zz-u*w,green,.31);
+        vertex(xx+u*t,y+h,zz+v*t,green,1.28);
+      }
+      if(leafy&&i%4===0){
+        const top=y+size*(.83+random()*.44), tx=xx+u*t*.52, tz=zz+v*t*.52;
         vertex(xx-.008,y,zz,green,.52);
         vertex(xx+.008,y,zz+.009,green,.61);
         vertex(tx,top,tz,green,1.04);
-        const radius=Math.min(.072,size*.136);
+        const radius=Math.min(.062,size*.121);
         for(let j=0;j<5;j++){
           const a=j*circle/5+angle, dx=radius*Math.cos(a), dz=radius*Math.sin(a);
-          const lip=top+radius*(.2+.69*random());
-          vertex(tx,top,tz,bloom,.69);
-          vertex(tx+dx-.45*dz,lip,tz+dz+.45*dx,bloom,1.72);
-          vertex(tx+dx+.45*dz,lip,tz+dz-.45*dx,bloom,1.23);
+          if(spikes) {
+            // Tapered lavender spikes, with a paler sunlit tip.
+            vertex(tx+dx*.54,top,tz+dz*.54,bloom,.78);
+            vertex(tx-.43*dz,top,tz+.43*dx,bloom,1.16);
+            vertex(tx+u*.017,top+size*.31,tz+v*.017,bloom,1.61);
+          } else {
+            const lip=top+radius*(.22+.82*random());
+            vertex(tx,top,tz,'#f3a738',1);
+            vertex(tx+dx-.58*dz,lip,tz+dz+.58*dx,bloom,1.53);
+            vertex(tx+dx+.58*dz,lip,tz+dz-.58*dx,bloom,1.12);
+          }
         }
       }
     }
   }
-  const blooms=['#ce7643','#b2a1d4','#e6c988','#cf725f','#b39ac3'];
+  const blooms=['#e68b34','#917eae','#da7654','#ac89bd',
+    '#e6c988','#da7233','#8d7ab3','#9c86ca'];
   for(const side of [-1,1]){
     for(const lot of lots.filter(l=>l.side===side)){
-      const {z,width,garageZ}=lot;
+      if(lot.player)continue;
+      const {z,width,garageZ,style}=lot;
       const direction=garageZ<z?1:-1;
-      const start=lot.player?129.95:garageZ+direction*3.66;
-      const length=lot.player?10.1:Math.abs(z+direction*width*.5-start);
+      const start=garageZ+direction*3.67;
+      const length=Math.abs(z+direction*width*.47-start);
       const phase=random()*6.28;
-      for(let i=0;i<6*length;i++){
+      const spikes=style===1||style===3||style===6||style===7;
+      const fenced=style!==0 && style!==6;
+      const fence=7.03+.1*style;
+      // Keep short roadside flowers in front of slats and fill wider
+      // beds with repeating swathes of a single species.
+      for(let i=0;i<6.6*length;i++){
         const t=random(), pz=start+direction*t*length;
-        const wave=Math.sin(t*8+phase);
-        const x=center(pz)+side*(6.45+random()*1.81+.33*wave);
-        const size=(.18+random()*.38)*(1+.23*wave);
-        const cluster=lot.player?(t>.39&&t<.73||t<.16):wave>.16;
-        const tint=blooms[(Math.floor(t*2)+Math.floor(z/6))%blooms.length];
-        clump(x,pz,size,cluster&&random()<.74?tint:null,19);
+        const wave=Math.sin(t*9+phase);
+        const d=fenced ? 6.45+random()*(fence-6.98) : 6.71+random()*1.34+.19*wave;
+        const x=center(pz)+side*d;
+        const size=(.2+random()*(fenced?.26:.32))*(1+.18*wave);
+        const flower=wave>-.28 && random()<.78;
+        clump(x,pz,size,flower?blooms[style]:null,14,spikes);
       }
     }
     // Loose, low grasses along unpaved strips. Keep driveways and the
     // pedestrian approach open, with varied runs of bare soil between.
     for(let i=0;i<390;i++){
       const z=66+random()*128;
-      if(lots.some(l=>l.side===side&&Math.abs(z-l.garageZ)<2.85)||
-        (side>0&&Math.abs(z-128.35)<1.14))continue;
-      const x=center(z)+side*(6.4+random()**2*1.04);
+      if((side>0&&z>118.3&&z<139.8)||
+        lots.some(l=>l.side===side&&Math.abs(z-l.garageZ)<3.06))continue;
+      const x=center(z)+side*(6.35+random()**2*.46);
       clump(x,z,.072+random()**2*.18,null,8);
     }
     flush();

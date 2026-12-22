@@ -172,7 +172,6 @@ export function buildBlockRoad({T,scene,center,heightAt,asphalt,lots}) {
   const xyz=[], uv=[], colors=[], indices=[];
   for(const side of [-1,1]){
     const cuts=lots.filter(l=>l.side===side).map(l=>[l.garageZ,2.45]);
-    if(lots.some(l=>l.player && l.side===side)) cuts.push([128.35,.85]);
     let width=.55;
     for(let i=0;i<=span*6;i++){
       const z=start+i/6;

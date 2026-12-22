@@ -64,3 +64,11 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 - Added cooler sky fill, warm afternoon light, tighter shadows, coastal haze, a porch light, and window reflections with separate interior and street layers. Reflections use a simplified projection of the block to avoid extra scene renders.
 - Checked the menu, walk, front yard, opposite houses, dusk and return to driving at the Game Hub subpath. The new materials reuse local assets. Fences, plantings and individual house designs are illustrative.
 - Future checks: compare the block with resident feedback and profile older GPUs.
+
+## 2026-12-21 - Golden Road duplex walk
+
+- Replaced the starter house with two stucco wings, two single garages off a shared drive, a side passage and dual entries. The exterior is an interpretation. Finishes and landscaping are illustrative.
+- Retained all five home fund milestones. Paired mailboxes, porch lights, new plantings, shutters, cedar, paving and a shaded deck track the existing save. Either entrance can open the unlocked home.
+- Walk the block starts in the same street view. Press V on foot near home in photo mode to cycle the front yard, drive, garage court, rear garden and street. N changes the light and O returns to normal play.
+- Updated the 12 other central-block homes, trees, hedges and verges. Kept the existing roads, terrain, missions, sandbox and runtime assets.
+- Verified new and upgraded views in daylight and at dusk. Added browser coverage for view cycling, walking into the garage wall and entering the unlocked home, alongside the delivery, reload, free roam and activity checks.

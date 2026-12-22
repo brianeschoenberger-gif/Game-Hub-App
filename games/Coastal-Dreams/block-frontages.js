@@ -258,7 +258,7 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
   cart(-11.63,126.44,-1,'#3d728e');
   cart(-11.48,125.59,-1,'#486e4b');
   cart(10.52,101.76,1,'#414847');
-  // A cast hydrant at the outer edge of the bungalow's succulent bed.
+  // A cast hydrant at the outer edge of the duplex's succulent bed.
   {
     const z=141.1,x=center(z)+6.91,y=heightAt(x,z);
     const ochre='#d6983b',dark='#a77333';
@@ -276,18 +276,7 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
   for(const lot of lots) {
     const {x,z,side,width,depth,style,garageZ,player}=lot;
     const front=x-side*depth/2;
-    if(player){
-      ramp(garageZ,1,x-7.07,4.31,'#e8e3d9');
-      ramp(128.35,1,x-8.06,1.38,'#f1e8d9',true);
-      // Finish the existing green letterbox in streetscape.js.
-      const bx=x-14.7, by=heightAt(bx,127.2)+1.21;
-      box('#244640',bx,by+.149,127.2,.706,.039,.392);
-      box('#1d3534',bx-.33,by+.038,127.2,.026,.043,.246);
-      box('#b68c56',bx-.35,by+.062,127.2,.047,.022,.26);
-      box('#ba482a',bx-.08,by+.064,127.394,.036,.21,.024);
-      box('#ce5433',bx-.025,by+.16,127.394,.145,.073,.024);
-      continue;
-    }
+    if(player)continue; // Continuous approach and mailboxes in duplex-yard.js
     const driveWidth=Math.min(4.85,width-2*Math.abs(z-garageZ)-.1);
     ramp(garageZ,side,front+side*.07,driveWidth,style%3?'#ede2cd':'#c6c4bf');
     const dir=garageZ<z?1:-1, start=garageZ+dir*3.08, end=z+dir*width*.49;

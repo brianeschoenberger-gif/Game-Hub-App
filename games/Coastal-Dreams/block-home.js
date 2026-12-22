@@ -1,204 +1,372 @@
-// Original bungalow details. Offsets are relative to the same foundation as
-// architecture.home, with the driveway to the north and the street to the west.
-export function buildBlockHome({ T, scene, center, heightAt, leafMap, plaster, roofMat, glass }) {
-  const home = new T.Group();
-  home.name = 'Golden Road bungalow';
-  const hx = center(130) + 23.4, hy = heightAt(hx, 130);
-  home.position.set(hx, hy, 130);
-  scene.add(home);
-  const grade = (x,z) => heightAt(hx + x, 130 + z) - hy;
-  let seed = 1171;
-  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const choose = a => a[Math.floor(rand()*a.length)];
-  const chalk = '#eee7d7', sea = '#426563', dark = '#353c3c', cedar = '#925e40';
-  const timber = ['#855c46','#9b7253','#86583d','#a37a56','#996948'];
-  const paint = new T.MeshStandardMaterial({vertexColors:true,roughness:.83});
-  const stucco = plaster.clone();
-  stucco.map = null;
-  stucco.vertexColors = true;
-  const tile = roofMat.clone();
-  tile.vertexColors = true;
-  const batches = new Map();
-  const replaceable = [];
-  const cube = new T.BoxGeometry(), branch = new T.CylinderGeometry(.6,1,1,8);
-  const matrix = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion();
-  const rgb = new T.Color(), up = new T.Vector3(0,1,0);
-  // One draw per material and renovation stage. Store a small amount of
-  // ambient occlusion under boards and sills, even outside the shadow map.
-  function part(shape,color,x,y,z,w,h,d,rotation=0,material=paint,until=0) {
-    const key = material.id + '/' + until;
-    if (!batches.has(key)) batches.set(key,{material,until,pos:[],col:[],uv:[]});
-    const {pos,col,uv} = batches.get(key);
-    const spin = rotation.isQuaternion ? rotation : q.setFromAxisAngle(p.set(1,0,0),rotation);
-    matrix.compose(new T.Vector3(x,y,z),spin,new T.Vector3(w,h,d));
-    rgb.set(color);
-    const a = shape.attributes, index = shape.index;
-    for(let i = 0; i < index.count; i++){
-      const k = index.getX(i);
-      p.fromBufferAttribute(a.position,k).applyMatrix4(matrix);
-      pos.push(p.x,p.y,p.z);
-      const gain = .94 + .12*a.position.getY(k);
-      col.push(rgb.r*gain,rgb.g*gain,rgb.b*gain);
-      if (material===stucco) uv.push(p.z/3,p.y/3);
-      else uv.push(a.uv.getX(k),a.uv.getY(k));
+// A pair of low stucco wings, linked by two recessed single garages.
+// Coordinates are in metres from the street-facing corner of the front wing.
+export function buildBlockHome({T,scene,heightAt,lot,plaster,glazing,obstacles,sceneryLights}) {
+  const X=lot.front,Z=lot.z-lot.width/2,Y=heightAt(lot.x,lot.z);
+  const wing=10.36,bay=3.05,back=wing+2*bay,depth=lot.depth;
+  const cream='#f5eedc',shadow='#443e35',bronze='#433c34',sage='#45665e';
+  const painted=new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
+  const render=plaster.clone();
+  render.vertexColors=true;
+  // A thin coat of paint leaves the plaster relief and slight mottling.
+  render.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+      'diffuseColor.rgb *= mix(vec3(1.),texture2D(map,vMapUv).rgb*5.4,.29);');
+  };
+  render.roughnessMap=null;
+  render.roughness=.92;
+  const lamp=new T.MeshStandardMaterial({color:'#f3e3c2',emissive:'#ffb655',roughness:.43});
+  const tiles=new T.MeshStandardMaterial({map:shingles(T),roughness:.96});
+  tiles.bumpMap=tiles.map;
+  tiles.bumpScale=.006;
+
+  // Flatten each finish into one buffer per upgrade. Views can be changed
+  // without rebuilding the site or loading a second set of textures.
+  const batches=new Map(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,10);
+  const ball=new T.SphereGeometry(.5,8,5);
+  const vertex=new T.Vector3(),pose=new T.Object3D(),tint=new T.Color();
+  let tier=0;
+  function batch(m){
+    const key=m.id+'-'+tier;
+    if(!batches.has(key))batches.set(key,{m,tier,p:[],uv:[],c:[]});
+    return batches.get(key);
+  }
+  function part(shape,color,x,y,z,w,h,d,rx=0,ry=0,rz=0,m=painted){
+    const out=batch(m),a=shape.attributes,ids=shape.index;
+    pose.position.set(x,y,z);
+    pose.scale.set(w,h,d);
+    pose.rotation.set(rx,ry,rz,'YXZ');
+    pose.updateMatrix();
+    tint.set(color);
+    for(let i=0;i<(ids?ids.count:a.position.count);i++){
+      const j=ids?ids.getX(i):i;
+      vertex.fromBufferAttribute(a.position,j).applyMatrix4(pose.matrix);
+      out.p.push(vertex.x,vertex.y,vertex.z);
+      const u=a.uv.getX(j),v=a.uv.getY(j),nx=Math.abs(a.normal.getX(j))>.5;
+      if(m===render)out.uv.push(u*(nx?d:w)/5,v*h/5);
+      else if(m===tiles)out.uv.push(u*w/3.66,v*d/1.6);
+      else if(m!==painted&&m!==lamp)out.uv.push(u,v);
+      if(m.vertexColors){
+        const ao=m===render?(vertex.y<.4?.58:.89):(.94+.10*a.position.getY(j));
+        out.c.push(tint.r*ao,tint.g*ao,tint.b*ao);
+      }
     }
   }
-  const box = (...args) => part(cube,...args);
-  const face = (color,x,y,z,h,d) => box(color,x,y,z,.055,h,d,0,stucco);
-  function limb(a,b,r) {
-    const dir = b.clone().sub(a), mid = a.clone().lerp(b,.5);
-    const length = dir.length();
-    part(branch,choose(timber),mid.x,mid.y,mid.z,r,length,r,q.setFromUnitVectors(up,dir.normalize()));
+  const box=(...args)=>part(cube,...args);
+  const post=(color,x,y,z,d,h)=>part(round,color,x,y,z,d,h,d);
+  const solid=(x1,x2,z1,z2,height=4.6,mesh=null)=>
+    obstacles.push({minX:X+x1,maxX:X+x2,minZ:Z+z1,maxZ:Z+z2,height,mesh});
+  // Local facade coordinates: u runs along the wall and v projects out.
+  function facade(x,z,angle=0){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    return (tone,u,y,v,w,h,d,m=painted,roll=0)=>
+      box(tone,x+c*u-s*v,y,z-s*u-c*v,w,h,d,0,angle,roll,m);
   }
+  function windowUnit(face,u,w,base=.93,h=1.39,panes=2,lit=glazing.bungalow,shutters=false){
+    const y=base+h/2;
+    face(shadow,u,y,.015,w+.16,h+.15,.052);
+    face(cream,u,y,.052,w+.122,h+.12,.06);
+    face('#4f5049',u,y,.082,w+.024,h+.02,.02);
+    face('#ffffff',u,y,.096,w,h,.018,lit);
+    for(let j=1;j<panes;j++){
+      const center=u-w/2+j*w/panes;
+      face('#797870',center+.013,y,.107,.062,h,.026);
+      face(cream,center,y,.128,.042,h,.039);
+    }
+    for(const side of [-1,1]){
+      face(cream,u+side*w/2,y,.117,.044,h+.05,.065);
+      face(cream,u,y+side*h/2,.118,w+.075,.043,.06);
+    }
+    face('#b8ac95',u,base-.077,.09,w+.24,.09,.209);
+    face(cream,u,base-.043,.112,w+.26,.061,.23);
+    face('#f7f2e4',u,base+h+.086,.085,w+.21,.064,.147);
+    if(shutters){
+      tier=3;
+      for(const side of [-1,1]){
+        const a=u+side*(w/2+.285);
+        face(sage,a,y,.066,.365,h+.105,.095);
+        for(let i=-1;i<=1;i++)face('#59796b',a+.117*i,y,.127,.108,h+.065,.042);
+        for(const b of [-1,1])face(sage,a,y+b*h*.34,.163,.36,.108,.052);
+      }
+      tier=0;
+    }
+  }
+  function sconce(x,z,y){
+    box(bronze,x,y,z-.086,.159,.32,.15);
+    box('#fff8df',x,y,z-.181,.154,.236,.147,0,0,0,lamp);
+    for(const s of [-1,1]){
+      box(bronze,x,y+s*.15,z-.17,.216,.068,.222);
+      box(bronze,x+s*.076,y,z-.255,.018,.27,.02);
+    }
+    const light=new T.PointLight('#ffbd7b',4.8,4.5,1.86);
+    light.position.set(X+x,Y+y,Z+z-.42);
+    light.visible=false;
+    scene.add(light);
+    sceneryLights.push(light);
+  }
+  function entrance(x,sign){
+    const f=facade(x,0);
+    box('#aaa08f',x,.127,-.51,1.89,.21,1.09);
+    box('#c7baa4',x,.228,-.51,1.91,.042,1.11);
+    box('#684733',x,.258,-.413,.803,.023,.44);
+    for(let i=-6;i<=6;i++)box('#ad8056',x+i*.059,.271,-.413,.031,.006,.393);
+    f(cream,0,1.303,.064,1.2,2.19,.146);
+    f(shadow,0,1.294,.139,1.014,2.093,.014);
+    for(const renovated of [false,true]){
+      tier=renovated?3:-3;
+      const coat=renovated?sage:'#864e34',recess=renovated?'#264137':'#563523';
+      f(coat,0,1.294,.163,.954,2.035,.036);
+      for(const side of [-1,1]){
+        f(recess,side*.207,.986,.186,.353,1.182,.012);
+        f(coat,side*.207,.986,.199,.298,1.13,.038);
+      }
+      tier=0;
+    }
+    f(cream,0,1.94,.195,.738,.47,.04);
+    f('#ffffff',0,1.94,.218,.673,.405,.019,glazing.lit);
+    for(const s of [-1,1])f(cream,s*.116,1.94,.241,.028,.416,.026);
+    f(bronze,sign*.381,1.178,.227,.085,.275,.057);
+    part(ball,'#c89a58',x+sign*.381,1.11,-.285,.079,.079,.086);
+    sconce(x+sign*.73,0,2.01);
+    // Small rain hood and brackets. Renovation extends the shelter in cedar.
+    box('#695c50',x,2.57,-.46,1.96,.092,.991,-.12);
+    box(cream,x,2.477,-.933,1.98,.13,.089);
+    for(const s of [-1,1])box('#8d755d',x+s*.852,2.286,-.34,.091,.113,.858,.56);
+    tier=3;
+    for(const s of [-1,1]){
+      box('#92623f',x+s*1.087,1.31,-1.43,.119,2.46,.119);
+      box(cream,x+s*1.087,.36,-1.43,.197,.53,.197);
+    }
+    box('#86583a',x,2.47,-1.43,2.68,.169,.117);
+    for(let i=-4;i<=4;i++)box('#b08053',x+i*.275,2.61,-.91,.082,.133,1.84);
+    tier=0;
+  }
+  function gable(x,y,z,angle,half,rise){
+    const c=Math.cos(angle),s=Math.sin(angle),out=batch(painted);
+    tint.set('#dfd2b8');
+    for(const [a,b] of [[-half,0],[0,rise],[half,0]]){
+      out.p.push(x+c*a,y+b,z-s*a);
+      const shade=b?.63:.97;
+      out.c.push(tint.r*shade,tint.g*shade,tint.b*shade);
+    }
+    const face=facade(x,z,angle);
+    face('#8e806b',0,y+.026,.026,2*half,.083,.05);
+    face(cream,0,y+.057,.078,2*half+.063,.108,.097);
+    face(cream,0,y+rise*.45,.05,1.175,.46,.112);
+    face('#443f37',0,y+rise*.45,.114,1.064,.365,.031);
+    for(let i=-2;i<=2;i++)face('#958c7c',0,y+rise*.45+.069*i,.147,1.055,.036,.07);
+  }
+  function roof(x0,x1,z0,z1,eave,rise,garage=false){
+    const half=(z1-z0)/2,mid=z0+half,over=.51,angle=Math.atan2(rise,half);
+    const slope=(half+over)/Math.cos(angle),run=x1-x0+.86,x=(x0+x1)/2;
+    const y=eave+rise-slope*Math.sin(angle)/2;
+    for(const s of [-1,1]){
+      const z=mid+s*(half+over)/2;
+      box('#ac9984',x,y-.061,z,run,.126,slope,angle*s);
+      box('#ffffff',x,y+.021,z,run+.049,.062,slope+.063,angle*s,0,0,tiles);
+      for(const end of [x0-.423,x1+.423])
+        box(cream,end,y-.094,z,.118,.206,slope+.052,angle*s);
+      const edge=mid+s*(half+over);
+      box('#796f63',x,eave-.299,edge,run,.194,.09);
+      box(cream,x,eave-.252,edge+s*.061,run+.05,.109,.105);
+      box('#afa28f',x,eave-.326,edge+s*.05,run+.05,.048,.083);
+      box('#998573',x,eave-.18,mid+s*(half+.21),run-.51,.064,.59);
+      for(let a=x0+.22;a<x1;a+=.6)box('#b7aa91',a,eave-.251,mid+s*(half+.201),.072,.151,.51,s*angle);
+    }
+    box('#776a5c',x,eave+rise+.037,mid,run+.135,.112,.225);
+    gable(x0,eave-.06,mid,Math.PI/2,half,rise);
+    gable(x1,eave-.06,mid,-Math.PI/2,half,rise);
+    for(const a of [x0+.18,x1-.18]){
+      post('#d1c7b7',a,1.42,z0-.087,.082,2.66);
+      box('#cac1b3',a,2.735,z0-.334,.085,.084,.59,-.41);
+      for(const h of [.46,1.91])post('#736b5e',a,h,z0-.086,.096,.041);
+    }
+    if(!garage){
+      post('#766a5f',x+.73,eave+rise-.17,mid+1.46,.189,1.12);
+      post('#585142',x+.73,eave+rise+.357,mid+1.46,.31,.075);
+      box('#786f64',x-2.01,eave+rise-.45,mid+1.84,.602,.247,.66,angle);
+    }
+  }
+  function wall(x0,x1,z0,z1,h){
+    const x=(x0+x1)/2,z=(z0+z1)/2;
+    for(const renovated of [false,true]){
+      tier=renovated?3:-3;
+      box(renovated?'#f7f6ee':'#d7cdbd',x,(h+.14)/2,z,x1-x0,h-.14,z1-z0,0,0,0,render);
+      tier=0;
+    }
+    box('#918778',x,.069,z,x1-x0+.055,.326,z1-z0+.05);
+    box('#c4b59d',x,.252,z,x1-x0+.033,.083,z1-z0+.032);
+    solid(x0,x1,z0,z1,h+1.3);
+  }
+  for(const [start,sign] of [[0,-1],[back,1]]){
+    wall(start,start+wing,0,8.6,3.16);
+    roof(start,start+wing,0,8.6,3.2,1.36);
+    const end=facade(sign<0?0:depth,4.3,-sign*Math.PI/2);
+    windowUnit(end,-2.01,2.57,.822,1.515,3,glazing.lit,true);
+    windowUnit(end,2.012,2.052,.963,1.374,2,glazing.bungalow,true);
+    const side=facade(start,0);
+    windowUnit(side,sign<0?2.32:8.04,2.57,.96,1.345,3,glazing.lit);
+    windowUnit(side,5.347,1.52,1.191,1.113);
+    const alley=facade(start+wing,8.6,Math.PI);
+    windowUnit(alley,2.6,1.85,1.111,1.19);
+    windowUnit(alley,7.18,1.11,1.64,.653,2,glazing.day);
+    entrance(sign<0?8.2:18.6,sign);
+  }
+  // Lower, inset connecting roof and the twin roll-up doors underneath.
+  wall(wing,back,2.5,8.6,2.921);
+  roof(wing+.19,back-.19,2.5,8.6,2.958,.862,true);
+  for(const x of [wing+bay/2,back-bay/2]){
+    const f=facade(x,2.5);
+    f('#ede6d4',0,1.299,.034,2.842,2.46,.112);
+    f('#3e362f',0,1.244,.092,2.627,2.315,.04);
+    for(let i=0;i<4;i++){
+      const y=.413+i*.563;
+      f('#c6bbab',0,y,.12,2.55,.549,.044);
+      for(let j=0;j<4;j++){
+        const a=(j-1.5)*.613;
+        f('#998977',a,y,.147,.563,.412,.043);
+        f('#e5dccb',a,y,.164,.521,.36,.048);
+        if(i===3){
+          f('#ffffff',a,y,.193,.449,.276,.023,glazing.day);
+          f('#efe9df',a,y,.212,.027,.303,.033);
+        }
+      }
+    }
+    f(bronze,0,.132,.153,2.55,.042,.116);
+    f(bronze,0,.969,.21,.18,.052,.065);
+    tier=4;
+    for(let i=0;i<11;i++){
+      f(['#b17b52','#ac7049','#bf875a'][i%3],0,.25+i*.149,.243,2.54,.144,.057);
+    }
+    for(const a of [-.095,.095])f(bronze,a,1.08,.293,.043,.29,.053);
+    tier=0;
+  }
+  sconce(wing+bay,2.5,2.096);
 
-  // Limewashed render, recessed entrance and deep, shaded front windows.
-  const wall = '#e0d6bd';
-  face(wall,-5.028,2.68,1.65,.79,10.35);
-  face(wall,-5.028,.47,3.75,.935,6.16);
-  for (const [z,width] of [[-2.85,1.31],[-.51,1.21],[2.665,1.05],[6.075,1.495]])
-    face(wall,-5.028,1.605,z,1.36,width);
-  face(wall,-5.028,.47,-.23,.94,1.7);
-  face(wall,-5.028,.47,-2.85,.94,1.31);
-  box('#877660',-5.07,.192,3.58,.065,.13,5.95);
-  for (const [z,w] of [[1.2,1.85],[4.25,2.15]]) {
-    box(chalk,-5.14,.89,z,.28,.088,w+.27);
-    box('#837664',-5.077,.814,z,.09,.056,w+.12);
-    box(chalk,-5.12,2.334,z,.174,.096,w+.21);
-    for(const side of [-1,1]) box(chalk,-5.101,1.61,z+side*(w*.5+.022),.135,1.375,.074);
-    for(let i=0;i<(z>2?4:7);i++) box('#c6b696',-5.066,2.206-i*.066,z,.026,.048,w-.1,.0,paint,2500);
+  // Covered walk along the south wall. Leave the path open to pedestrians.
+  box('#aa9f8e',depth/2,.047,9.42,depth+.08,.11,1.64);
+  for(let i=0;i<depth;i+=1.82)box('#796c56',i,.105,9.42,.013,.008,1.58);
+  for(let i=0;i<depth;i+=.153)box(i%.306<.153?'#9a7153':'#91694d',i,.888,10.276,.145,1.855,.045);
+  for(let i=0;i<=depth;i+=2.05)box('#78573f',i,.916,10.193,.096,1.92,.099);
+  box('#795339',depth/2,1.83,10.252,depth+.23,.074,.149);
+  solid(0,depth,10.14,10.34,1.94);
+  box('#c1b393',wing+bay,2.48,9.43,bay*2,.078,1.71,.088);
+  for(const a of [wing+.06,back-.06]){
+    box('#a58262',a,1.25,10.092,.095,2.41,.102);
+    solid(a-.06,a+.06,10.027,10.147,2.5);
   }
-  // The replacement door and shutters sit in front of the original trim.
-  for (const z of [-2.204,-1.095]) box(chalk,-5.125,1.26,z,.142,2.1,.088);
-  box(chalk,-5.121,2.32,-1.65,.155,.11,1.25);
-  for(let i=0;i<5;i++) box(choose(timber),-4.99,1.25,-2.026+i*.188,.04,1.89,.182,0,paint,1500);
-  box('#23373c',-5.023,1.83,-1.65,.044,.46,.72,0,paint,1500);
-  for(const z of [-1.8,-1.5]) box(cedar,-5.05,1.83,z,.036,.47,.029,0,paint,1500);
-  box('#b39462',-5.07,1.22,-1.99,.09,.16,.054,0,paint,1500);
-  box('#9b7a58',-5.59,.379,-1.65,.73,.028,1.13);
-
-  // Second, recessed side entry and slatted connecting gate.
-  for(let i=0;i<15;i++) box(choose(timber),-3.87,.893,6.92+i*.208,.12,1.92,.201);
-  box('#664330',-3.87,1.88,8.37,.18,.085,3.23);
-  for(const z of [6.1,7.22]) box(chalk,-4.96,1.2,z,.21,2.45,.135);
-  box(chalk,-4.96,2.408,6.66,.21,.132,1.33);
-  box(sea,-4.944,1.246,6.66,.22,2.27,1.01);
-  box('#32494a',-5.08,1.795,6.66,.06,.67,.81);
-  for (const z of [6.53,6.79]) box(sea,-5.12,1.8,z,.035,.69,.036);
-  box('#c1a570',-5.13,1.07,6.99,.13,.07,.09);
-  box('#c6b798',-5.69,.095,6.66,1.62,.22,1.38);
-  box('#9c947c',-5.68,2.59,6.69,1.94,.112,1.54);
-  box(chalk,-6.63,2.59,6.69,.1,.165,1.59);
-  for(const z of [6.028,7.31]) box('#d1c1a4',-6.354,1.352,z,.101,2.41,.101);
-  for(let i=0;i<8;i++){
-    const x=-6.99-.94*i;
-    box('#ae9f8b',x,grade(x,6.68)-.067,6.68,.885,.21,1.09);
+  // Cedar privacy screen at the end of the drive, with a return behind
+  // the outdoor dining area. Keep a gap to walk around to the back.
+  for(let i=0;i<14;i++)box(i%3?'#946746':'#8d603f',24.39,.135+i*.136,-7.375,9.34,.122,.07);
+  for(let i=0;i<5;i++)box('#6d4a37',19.8+i*2.3,.974,-7.3,.107,2.012,.115);
+  solid(19.72,29.064,-7.46,-7.23,2.02);
+  // A redwood gate and surf rack beside the back unit.
+  for(let i=0;i<26;i++){
+    const x=26.094+i*.135;
+    box(['#a47453','#8e644b','#99674a'][i%3],x,.961,-1.99,.128,1.92,.068);
   }
-
-  // Low-pitched weathered roof and vented gable give way to the tiled upgrade.
-  const starter = (...args) => box(...args,0,paint,1500);
-  for(const side of [-1,1]){
-    const a = side*.176;
-    box('#8e7b66',0,4.263,side*3.803,11.24,.137,7.77,a,tile,1500);
-    box('#705b47',-5.53,4.182,side*3.803,.198,.239,7.75,a,paint,1500);
-    box(chalk,-5.644,4.171,side*3.803,.069,.151,7.8,a,paint,1500);
-    starter('#c9bfae',0,3.56,side*7.65,11.29,.176,.145);
+  for(const x of [26.01,27.7,29.53])box('#77513e',x,1,-1.99,.105,2.028,.119);
+  box('#79543e',27.777,1.937,-1.99,3.66,.083,.123);
+  for(const y of [.315,1.61])box('#503d31',27.508,y,-2.046,.36,.058,.047);
+  solid(25.97,29.59,-2.084,-1.91,2.05);
+  for(const x of [26.01,29.53]){
+    for(const z of [-1.82,-.19])box('#875c3b',x,.943,z,.098,1.925,.126);
+    for(let i=0;i<12;i++)box('#997153',x,.96,-1.847+i*.153,.076,1.934,.144);
+    solid(x-.06,x+.06,-1.93,0,2);
   }
-  starter('#755947',0,4.962,0,11.3,.146,.27);
+  for(const h of [.36,1.4])box('#764e36',24.236,h,-.114,1.795,.084,.207);
+  const hull=new T.SphereGeometry(.5,16,18);
+  for(let i=0;i<2;i++){
+    const x=23.872+i*.726,angle=i?-.074:.106;
+    part(hull,i?'#f1d088':'#497e82',x,1.086,-.255,.563,2.147,.124,.125,0,angle);
+    for(let n=0;n<3;n++){
+      const y=1.58+n*.067;
+      box(cream,x-(y-1.086)*angle,y,-.315+(y-1.086)*.125,.447-n*.024,.032,.024,.125,0,angle);
+    }
+  }
+  hull.dispose();
+  // A timber deck, striped parasol and chairs appear with the final deposit.
+  tier=5;
+  for(let i=0;i<25;i++)box(i%3?'#ad7750':'#bc8360',21.176+i*.185,.103,-2.595,.178,.178,4.77);
+  const tx=23.3,tz=-2.75;
+  post(bronze,tx,1.55,tz,.057,2.79);
+  post('#a56b41',tx,.943,tz,1.48,.083);
+  post('#5c5140',tx,.551,tz,.18,.736);
+  post('#5c5140',tx,.236,tz,.83,.089);
+  const awning=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide});
   for(let i=0;i<12;i++){
-    starter(i%2?'#b4b4a1':'#bcbaa6',-5.065,3.55+i*.11,0,.19,.126,14.66-i*1.23);
+    const panel=new T.CylinderGeometry(.066,1,.48,1,1,true,i*Math.PI/6,Math.PI/6);
+    part(panel,i%2?'#cb603e':cream,tx,2.637,tz,1.536,1,1.536,0,0,0,awning);
+    panel.dispose();
   }
-  starter('#393a34',-5.177,4.06,0,.11,.531,1.55);
-  for(let i=0;i<6;i++) starter(chalk,-5.266,3.835+i*.089,0,.099,.039,1.63);
-  box(chalk,-5.299,3.296,-.065,.205,.24,14.26);
-  box('#726953',-5.293,3.123,-.065,.172,.099,14.28);
-  // Gutter, downpipe and chimney cap.
-  box('#6f695f',1.8,4.36,3.5,.49,1.386,.57);
-  box('#393735',1.8,5.114,3.5,.47,.2,.48);
-  box('#857a6f',1.8,5.256,3.5,.706,.107,.746);
-  box('#bdb5a6',-5.115,1.5,5.9,.101,3.18,.095);
-  for(const y of [.47,2.42]) box('#807a70',-5.12,y,5.9,.12,.045,.14);
+  for(const s of [-1,1]){
+    const z=tz+s*1.133;
+    box('#476558',tx,.644,z,1.205,.147,.633);
+    box('#fcdfaa',tx,.757,z,1.213,.106,.647);
+    box('#446457',tx,1.028,z+s*.308,1.2,.735,.108,s*.167);
+    for(const x of [tx-.526,tx+.526])for(const dz of [-.236,.236])
+      box('#845734',x,.43,z+dz,.086,.5,.08);
+  }
+  tier=0;
+  const levels=[];
+  for(const {m,tier,p,uv,c} of batches.values()){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    if(c.length)g.setAttribute('color',new T.Float32BufferAttribute(c,3));
+    g.computeVertexNormals();
+    const mesh=new T.Mesh(g,m);
+    mesh.position.set(X,Y,Z);
+    mesh.name='Golden Road duplex';
+    mesh.castShadow=m!==lamp;
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+    if(tier)levels.push({mesh,tier});
+    if(tier===3&&m===painted)for(const x of [8.2,18.6])for(const s of [-1,1]){
+      const postX=x+s*1.087;
+      solid(postX-.075,postX+.075,-1.52,-1.34,2.6,mesh);
+    }
+    if(tier===5&&m===painted)solid(tx-.74,tx+.74,tz-1.49,tz+1.49,2.94,mesh);
+  }
+  for(const shape of [cube,round,ball])shape.dispose();
+  batches.clear();
+  function update(fund,dusk){
+    for(const {mesh,tier} of levels)
+      mesh.visible=tier<0?fund<-tier*500:fund>=tier*500;
+    lamp.emissiveIntensity=dusk?2.7:.038;
+  }
+  update(0,false);
+  return {update};
+}
 
-  // Painted, recessed carriage panels and clerestory lights. The timber
-  // garage replaces these at the fourth contribution.
-  const garage = (...args) => box(...args,0,paint,2000);
-  for(const z of [-7.28,-3.625]) face(wall,-7.052,1.37,z,2.737,.414);
-  face(wall,-7.052,2.523,-5.45,.448,3.4);
-  box(chalk,-7.25,2.9,-5.45,.25,.236,4.58);
-  box('#6e6355',-7.224,2.739,-5.45,.21,.086,4.55);
-  for(const side of [-1,1]) box(chalk,-7.138,1.23,-5.45+side*1.656,.185,2.44,.126);
-  for(let i=0;i<4;i++){
-    const z=-6.625+i*.783;
-    garage('#dfd7c6',-7.179,1.984,z,.049,.41,.753);
-    box('#749097',-7.209,1.983,z,.039,.313,.661,0,glass,2000);
-    garage('#eee2cc',-7.232,1.976,z,.041,.325,.025);
-    for(let j=0;j<3;j++){
-      garage('#c1bba9',-7.167,.398+j*.49,z,.054,.478,.77);
-      garage('#dad6c7',-7.201,.395+j*.49,z,.045,.382,.674);
+// Twelve courses of asphalt tabs, staggered by half a tab. Retain a little
+// mineral grain and a darker lower lip as the fine detail mipmaps away.
+function shingles(T){
+  const canvas=document.createElement('canvas');
+  canvas.width=1024;canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  let seed=321;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  ctx.fillStyle='#3b3834';
+  ctx.fillRect(0,0,1024,512);
+  for(let row=0;row<12;row++){
+    for(let i=-1;i<12;i++){
+      const x=Math.floor((i+row%2*.5)*1024/12),y=Math.floor(row*512/12);
+      const c=Math.round(104+random()*22);
+      ctx.fillStyle='rgb('+c+','+(c-8)+','+(c-18)+')';
+      ctx.fillRect(x,y,84,40);
+      ctx.fillStyle='#231d1645';
+      ctx.fillRect(x,y,85,6);
+      ctx.fillStyle='#eccdad36';
+      ctx.fillRect(x,y+39,84,1);
     }
   }
-
-  // A pair of rounded longboards in a weathered side-yard rack.
-  for(let i=0;i<16;i++) box(choose(timber),-5.127,.959,-7.392-i*.185,.092,2.13,.177);
-  box('#795338',-5.13,2.05,-8.74,.16,.079,3.1);
-  const board = new T.SphereGeometry(1,16,24);
-  for (const [z,h,body,stripe,angle] of [[-8.26,2.79,'#e6dcbc','#bd6338',.14],[-9.12,2.32,'#609497','#fdf2da',-.08]]){
-    part(board,body,-5.448,h/2,z,.103,h/2,.323,angle);
-    part(board,stripe,-5.453,h/2,z,.111,h*.487,.039,angle);
+  for(let i=0;i<88000;i++){
+    ctx.fillStyle=i%2?'#ffe8c63a':'#160d0740';
+    ctx.fillRect(random()*1024,random()*512,1.8,1.8);
   }
-  for (const z of [-7.77,-9.56]) box('#664836',-5.728,.6,z,.11,1.42,.126);
-  box('#966d48',-5.732,.94,-8.64,.113,.104,2.02);
-
-  // Irregular evergreen canopies, clipped privet, and a sheltered window box.
-  const leaves = [];
-  function shrub(x,y,z,w,h,d,count){
-    for(let i=0;i<count;i++) {
-      const a=rand()*Math.PI*2, elevation=2*rand()-1, r=Math.cbrt(rand());
-      const radius=r*Math.sqrt(1-elevation*elevation), size=.62+rand()*.62;
-      const spread=Math.min(1.45,Math.max(.58,w*1.65));
-      matrix.compose(new T.Vector3(x+w*radius*Math.cos(a),y+h*r*elevation,z+d*radius*Math.sin(a)),
-        q.setFromEuler(new T.Euler(rand()*Math.PI,rand()*Math.PI,rand()*Math.PI)),
-        p.setScalar(size*spread));
-      leaves.push(matrix.clone());
-    }
-  }
-  for(const z of [-11.64,11.68])
-    for(let i=0;i<16;i++) {
-      const x=-11.5+i*1.27;
-      shrub(x,grade(x,z)+1.22,z,.91,1.04,.89,19);
-    }
-  for (const [x,z,h] of [[-10,9.28,4.38],[-13.22,-9.96,2.94]]){
-    const y=grade(x,z), fork=new T.Vector3(x+.26,y+h*.41,z+.1);
-    limb(new T.Vector3(x,y-.215,z),fork,.168);
-    for(let i=0;i<7;i++){
-      const a=i*2.4, reach=.76+rand()*.85;
-      const tip=new T.Vector3(x+reach*Math.cos(a),y+h*(.68+.38*rand()),z+reach*Math.sin(a));
-      limb(fork,tip,.068);
-      shrub(tip.x,tip.y,tip.z,1.05,1.07,1.12,48);
-    }
-  }
-  for(let i=0;i<9;i++)shrub(-5.82,.626,1.46+i*.485,.28,.23,.35,12);
-  for(const [x,z] of [[-7.7,-9.93],[-9.24,-8.5],[-11.38,9.86],[-13.54,8.39],[-5.66,8.35],[-7.21,8.6]])
-    shrub(x,grade(x,z)+.468,z,.84,.593,.75,48);
-  const foliage = new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshStandardMaterial({
-    map:leafMap,alphaTest:.47,side:T.DoubleSide,roughness:1
-  }),leaves.length);
-  leaves.forEach((m,i)=>{
-    foliage.setMatrixAt(i,m);
-    foliage.setColorAt(i,rgb.set(choose(['#f4f2d8','#d7ded7','#cbd09c','#a7b9a5'])));
-  });
-  foliage.castShadow=foliage.receiveShadow=true;
-  home.add(foliage);
-  for(const {pos,col,uv,material,until} of batches.values()){
-    const geometry=new T.BufferGeometry();
-    geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-    geometry.setAttribute('color',new T.Float32BufferAttribute(col,3));
-    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    geometry.computeVertexNormals();
-    const mesh=new T.Mesh(geometry,material);
-    mesh.castShadow=mesh.receiveShadow=true;
-    home.add(mesh);
-    if(until)replaceable.push({mesh,until});
-  }
-  for(const shape of [cube,branch,board]) shape.dispose();
-  return {update(fund){for(const {mesh,until} of replaceable) mesh.visible=fund<until;}};
+  const map=new T.CanvasTexture(canvas);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=8;
+  return map;
 }

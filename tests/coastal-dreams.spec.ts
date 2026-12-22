@@ -8,7 +8,8 @@ type State = {
   driving: boolean;
   blockHomes: number;
   photo: boolean;
-  camera: { y: number; yaw: number };
+  camera: { x: number; y: number; z: number; yaw: number };
+  renderCalls: number;
   speed: number;
   player: { x: number; y: number; z: number; heading: number };
   dinner: { stage: string; quality: number | null } | null;
@@ -195,13 +196,30 @@ test('free roam preserves old saves, the timed loop, home improvements and ocean
     expect(await snapshot(game)).toMatchObject({ homeTier: tier, chapter: { progress: { fund: 500 * tier } } });
   }
   await expect(game.locator('#deposit-fund')).toBeDisabled();
+  // Reach the unlocked front door from the driveway, away from the parked SUV.
+  await page.keyboard.press('j');
+  await page.keyboard.press('o');
+  await page.keyboard.press('v');
+  await page.keyboard.press('v');
+  expect(await snapshot(game)).toMatchObject({ photo: true, player: { x: 6.3, z: 122.4 } });
+  await page.keyboard.down('w');
+  await game.evaluate(() => (window as GameWindow).advanceTime(4950, false));
+  await page.keyboard.up('w');
+  await page.keyboard.press('o');
+  const door = await snapshot(game);
+  expect(Math.hypot(door.player.x - 20.2, door.player.z - 127.5)).toBeLessThan(2.4);
+  await expect(game.locator('#interact')).toContainText('Enter home');
+  await page.keyboard.press('e');
+  expect(await snapshot(game)).toMatchObject({ mode: 'home', homeTier: 5, driving: false });
+  await page.keyboard.press('Escape');
+  expect(await snapshot(game)).toMatchObject({ mode: 'play', photo: false });
   for (const activity of ['home', 'surf', 'sail']) {
+    await page.keyboard.press('j');
     await game.locator('#courses-tab').click();
     await game.locator('#' + activity + '-start').click();
     expect((await snapshot(game)).mode).toBe(activity);
     await page.keyboard.press('Escape');
     expect((await snapshot(game)).mode).toBe('play');
-    await page.keyboard.press('j');
   }
   expect(errors).toEqual([]);
 });
@@ -226,6 +244,28 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   await step(465);
   await page.keyboard.up('r');
   expect((await snapshot(game)).camera.yaw).toBeLessThan(start.camera.yaw - .7);
+  const nextView = async (x: number, z: number) => {
+    await page.keyboard.press('v');
+    expect(await snapshot(game)).toMatchObject({ photo: true, driving: false, player: { x, z } });
+  };
+  await nextView(0, 128.45);
+  await nextView(6.3, 122.4);
+  await nextView(22.2, 121.3);
+  await game.evaluate(() => (window as GameWindow).advanceTime(0));
+  const garage = await snapshot(game);
+  expect(garage.renderCalls).toBeGreaterThan(0);
+  expect(garage.camera).toMatchObject({ x: garage.player.x, z: garage.player.z });
+  expect(garage.camera.y - garage.player.y).toBeCloseTo(1.65, 3);
+  await page.keyboard.down('w');
+  await step(4000);
+  await page.keyboard.up('w');
+  // One fixed walking step is at most 5 cm. Stop one player radius from the wall.
+  const stopped = await snapshot(game);
+  expect(stopped.player.z).toBeLessThanOrEqual(130.5 - .4);
+  expect(stopped.player.z).toBeGreaterThan(130.5 - .4 - .05);
+  await nextView(30.6, 121.2);
+  await nextView(start.player.x, start.player.z);
+  await nextView(0, 128.45);
   await page.keyboard.press('n');
   await step(25);
   expect((await snapshot(game)).lighting.mode).toBe('dusk');

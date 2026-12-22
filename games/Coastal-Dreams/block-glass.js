@@ -38,7 +38,7 @@ export function createGlazing(T, lots, base) {
       c.moveTo(z-w/2-.5,3);c.lineTo(z,4.6);c.lineTo(z+w/2+.5,3);c.fill();
       c.fillStyle='#303b3e';
       c.fillRect(z-1,1,2,1.2);
-      c.fillStyle='#6a6c66';c.fillRect(garageZ-1.8,0,3.6,2.4);
+      if(!lot.player){c.fillStyle='#6a6c66';c.fillRect(garageZ-1.8,0,3.6,2.4);}
       crown(z+(garageZ<z?1:-1)*w*.46,3+rand()*5,1.7+rand()*2);
     }
     c.restore();
@@ -78,7 +78,9 @@ export function createGlazing(T, lots, base) {
         outside*=mix(vec3(.53,.57,.62),vec3(.16,.12,.17),evening);
         // Blinds sit a short distance behind the glass. Soften the fine
         // slats at a distance and darken the recess under each sash.
-        vec2 inside=paneUV-.042*eye.zy/max(.4,abs(eye.x));
+        vec3 facing=inverseTransformDirection(normal,viewMatrix);
+        vec2 lateral=vec2(dot(eye.xz,vec2(facing.z,-facing.x)),eye.y);
+        vec2 inside=paneUV-.042*lateral/max(.4,abs(dot(eye,facing)));
         float height=inside.y*18.;
         float slats=1.-.28*smoothstep(.73,.98,fract(height))*
                     (1.-smoothstep(.12,.75,fwidth(height)));

@@ -2,7 +2,7 @@
 // Frontage extents simplified from City of Encinitas Building Footprint, layer 0.
 // Each row is [street-facing x, north end, south end, model depth, style, drive z].
 // Roofs, driveways and finishes are original designs. Rear wings are simplified
-// and the game bungalow retains its fictional location and progression.
+// and the duplex retains its in-game location.
 const fronts = [
   [-21.2, 56.4, 70.7, 13.1, 0, 60.2],
   [-17.2, 80.4, 93.4, 11.3, 1, 83.2],
@@ -22,7 +22,7 @@ export function makeLots(center) {
     const side=Math.sign(front);
     return {x:front+side*depth/2,z:(start+end)/2,width:end-start,depth,side,style,garageZ};
   });
-  lots.push({x:center(130)+23.4,z:130,width:14.2,depth:9.8,side:1,player:true,garageZ:124.55});
+  lots.push({front:12,x:25.41,z:132.3,width:8.6,depth:26.82,side:1,player:true,garageZ:123.4});
   return lots;
 }
 
