@@ -1,3 +1,4 @@
+import {createAfternoon} from './afternoon.js?v=alive1';
 import {createHorizon} from './coastal-horizon.js?v=arena1';
 import {createTouchDrive} from './touch-drive.js?v=arena1';
 import {profiles} from './vehicle-profiles.js?v=arena1';
@@ -16,16 +17,16 @@ import {buildFrontages} from './block-frontages.js?v=west1';
 import {buildDirtTrack,trackRise} from './dirt-track.js?v=arena1';
 import {buildDirtProps} from './dirt-props.js?v=arena1';
 import {createDirtSession,onDirt,startLine} from './dirt-session.js?v=arena1';
-import {createDriving} from './driving.js?v=arena1';
+import {createDriving} from './driving.js?v=alive1';
 import {createInterface} from './interface.js?v=golden1';
 import {buildStreetscape} from './streetscape.js?v=duplex1';
 import {createRouteGuide} from './route-guide.js?v=west1';
-import {createCoastalAudio} from './coastal-audio.js?v=arena1';
+import {createCoastalAudio} from './coastal-audio.js?v=alive1';
 import {createPreferences} from './preferences.js?v=golden1';
 import {createDreamHome} from './dream-home.js?v=golden1';
 import {createNeighborhoodMap} from './neighborhood-map.js?v=arena1';
 import {createSurfPractice} from './surf-practice.js?v=golden1';
-import {createStreetLife} from './street-life.js?v=golden1';
+import {createStreetLife} from './street-life.js?v=alive1';
 import {createGameplay} from './gameplay.js?v=arena1';
 import * as T from './vendor/three.module.js';import {mergeGeometries} from './vendor/BufferGeometryUtils.js';import {street} from './street-data.js?v=golden1';import {terrain} from './terrain-data.js?v=golden1';import {district} from './district-data.js?v=golden1';import {createArchitecture} from './architecture.js?v=duplex1';import {HDRLoader} from './vendor/HDRLoader.js';import {GLTFLoader} from './vendor/GLTFLoader.js';
 const $=s=>document.querySelector(s),canvas=$('#game');let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true});}catch(e){$('#error').style.display='block';$('#error').textContent='This browser needs WebGL 2 graphics support. Try Chrome or Edge with hardware acceleration enabled.';throw e}
@@ -240,6 +241,7 @@ buildDirtProps({T,scene,heightAt});
 const horizon=createHorizon({T,scene,heightAt,mergeGeometries});
 const life = createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district});
 const audio = createCoastalAudio({state,keys});
+const afternoon=createAfternoon({T,scene,sun,hemisphere,renderer,lightingProfiles,leafMap,state,onDusk:()=>changeLight('dusk',true)});
 const gameplay = createGameplay({T,scene,state,vehicle,avatar,heightAt,keys,landmarks,center,requestMouse,hud,
   audio, base, driveZ:duplexLot.garageZ, exitAtHome, resetDinner, sunset
 });
@@ -282,7 +284,8 @@ window.addEventListener('coastal-progress-change',syncHome);
 window.addEventListener('coastal-deposit',()=>{
   if(Math.hypot(state.x-base.x,state.z-base.z)<26) revealUntil=state.time+4.5;
 });
-function changeLight(mode){
+function changeLight(mode,automatic=false){
+  if(!automatic)afternoon.set(mode);
   lightingMode=mode;
   headlightsEnabled=mode==='dusk';
   applyLighting();
@@ -375,7 +378,7 @@ function nearCar(){
 }
 function interact(){
   if(state.mode!=='play')return;
-  if(gameplay.interact()||life.interact()){hud();return}
+  if(gameplay.interact()||(!nearCar()&&!nearHome()&&life.interact())){hud();return}
   if(state.driving){
     if(state.jump.airborne)return;
     if(Math.abs(state.speed)>1){state.message='Brake before stepping out.';return}
@@ -390,7 +393,7 @@ function interact(){
     driving.reset();
   }else if(nearCar()){
     Object.assign(state,{driving:true,air:0,vy:0,x:vehicle.position.x,z:vehicle.position.z,heading:vehicle.rotation.y,
-      yaw:vehicle.rotation.y,pitch:.267,speed:0,slip:0,lastLook:-10,message:'W accelerates. A / D steer. Space brakes.'});
+      yaw:vehicle.rotation.y,pitch:.267,speed:0,slip:0,lastLook:-10,message:'W accelerates. A / D steer. Space brakes or slides in a turn.'});
     driving.reset();
   }else if(gameplay.fund()>=2500 && nearHome() && !gameplay.active()){
     $('#home-start').click();
@@ -439,6 +442,8 @@ function hud(){
       (state.vehicleId==='suv'?'K  Choose a truck':'U  Paint  /  '+paint):
       'Score a lap to earn Sunset paint'):unlocks.includes('trophy')?'':unlocks.includes('sunset')?'3 clean + 2 targets unlocks Trophy':'');
   }
+  const mins=16*60+Math.round(180*afternoon.progress());
+  showText('coast-time',race||trip?'':Math.floor(mins/60)-12+':'+String(mins%60).padStart(2,'0')+' PM');
   showText('district',currentStreet());
   showText('chapter-title',race?race.title:trip?'Dinner Before Sunset':gameplay.active()?'Neighborhood job':state.tour?'Neighborhood loop':state.waypoint?'Explore':'Free roam');
   showText('objective',race?race.tip:objective());
@@ -486,7 +491,7 @@ function reset(){
 function update(dt){
   if(replay.active){replay.step(dt);return}
   if(state.vehicleId!=='suv'&&!state.jump.airborne&&(gameplay.active()||state.tour))streetVehicle();
-  if(dreamHome.active()){gameplay.syncAudio();dreamHome.update(dt);return}if(surf.active()){gameplay.syncAudio();surf.update(dt);return}if(state.mode!=='play')return;state.time+=dt;life.update(dt);if(keys.has('q')||keys.has('r'))state.lastLook=state.time;if(state.air>0||state.vy>0){state.vy-=9.8*dt;state.air=Math.max(0,state.air+state.vy*dt);if(state.air===0)state.vy=0;}let up=keys.has('w')||keys.has('ArrowUp'),down=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight');state.yaw+=((keys.has('q')?1:0)-(keys.has('r')?1:0))*dt*1.8;
+  if(dreamHome.active()){gameplay.syncAudio();dreamHome.update(dt);return}if(surf.active()){gameplay.syncAudio();surf.update(dt);return}if(state.mode!=='play')return;state.time+=dt;afternoon.advance(dt);life.update(dt);if(keys.has('q')||keys.has('r'))state.lastLook=state.time;if(state.air>0||state.vy>0){state.vy-=9.8*dt;state.air=Math.max(0,state.air+state.vy*dt);if(state.air===0)state.vy=0;}let up=keys.has('w')||keys.has('ArrowUp'),down=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight');state.yaw+=((keys.has('q')?1:0)-(keys.has('r')?1:0))*dt*1.8;
 if(state.driving){driving.update(dt)}
 else{let dx=(right?1:0)-(left?1:0),dz=(down?1:0)-(up?1:0),len=Math.hypot(dx,dz);if(len){let speed=keys.has('Shift')?6:3,vx=(dx*Math.cos(state.yaw)+dz*Math.sin(state.yaw))/len,vz=(-dx*Math.sin(state.yaw)+dz*Math.cos(state.yaw))/len;let wanted=Math.atan2(-vx,-vz),delta=Math.atan2(Math.sin(wanted-state.heading),Math.cos(wanted-state.heading));state.heading+=delta*Math.min(1,dt*14);let nx=state.x+vx*speed*dt,nz=state.z+vz*speed*dt;if(!blocked(nx,state.z))state.x=nx;if(!blocked(state.x,nz))state.z=nz;avatar.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(state.time*10)*(i%2?-.45:.45)*(i<2?1:-1))}else avatar.userData.limbs.forEach(l=>l.rotation.x=0);for(let limb of avatar.userData.limbs)if(limb.userData.knee)limb.userData.knee.rotation.x=Math.max(0,-limb.rotation.x)*.65}
 contact.visible=!state.driving&&!state.photo;contact.position.set(state.x,heightAt(state.x,state.z)+.115,state.z);avatar.visible=!state.driving&&!state.photo;avatar.position.set(state.x,heightAt(state.x,state.z)+.112+(state.air||0),state.z);avatar.rotation.y=state.heading;let tx=state.driving?state.x+3:state.x+1.1,tz=state.z+1.8;if(state.driving){state.fetch=null;fetchBall.visible=false}if(state.fetch){let f=state.fetch;f.time+=dt;if(f.phase==='flight'){let t=Math.min(1,f.time/.85);fetchBall.position.set(T.MathUtils.lerp(f.fromX,f.x,t),heightAt(T.MathUtils.lerp(f.fromX,f.x,t),T.MathUtils.lerp(f.fromZ,f.z,t))+.15+(1-t)*1.2+Math.sin(t*Math.PI)*1.5,T.MathUtils.lerp(f.fromZ,f.z,t));if(t===1)f.phase='chase'}if(f.phase!=='return'){tx=f.x;tz=f.z;if(f.phase==='chase'&&Math.hypot(dog.position.x-tx,dog.position.z-tz)<.7)f.phase='return'}else{fetchBall.position.set(dog.position.x,heightAt(dog.position.x,dog.position.z)+.6,dog.position.z-.25);if(Math.hypot(dog.position.x-tx,dog.position.z-tz)<1.5){state.fetch=null;fetchBall.visible=false;state.pet=2;gameplay.recordFetch();state.message='Your dog brought the ball back! G to throw again.'}}}let dogDistance=Math.hypot(tx-dog.position.x,tz-dog.position.z),dogStep=state.fetch?Math.min(1,dt*4.5/Math.max(.01,dogDistance)):Math.min(1,dt*3);let dogX=dog.position.x+(tx-dog.position.x)*dogStep,dogZ=dog.position.z+(tz-dog.position.z)*dogStep;if(state.driving||!fetchBlocked(dogX,dogZ)){dog.position.x=dogX;dog.position.z=dogZ}else{let angle=Math.atan2(tx-dog.position.x,tz-dog.position.z),step=Math.min(.08,dogDistance);for(let turn of [Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){let x=dog.position.x+Math.sin(angle+turn)*step,z=dog.position.z+Math.cos(angle+turn)*step;if(!fetchBlocked(x,z)){dog.position.x=x;dog.position.z=z;break}}}if(state.fetch&&state.fetch.time>18){state.fetch=null;fetchBall.visible=false;state.message='Your dog is ready for another throw in an open spot.'}state.pet=Math.max(0,(state.pet||0)-dt);dogLegs.forEach((leg,i)=>leg.rotation.x=(up||down||left||right||state.fetch)?Math.sin(state.time*11+i*Math.PI)*.3:0);tail.rotation.z=Math.sin(state.time*(state.pet>0?15:5))*(state.pet>0?.7:.25);dog.position.y=heightAt(dog.position.x,dog.position.z)+.104;dog.rotation.y=state.fetch?Math.atan2(-(tx-dog.position.x),-(tz-dog.position.z)):state.heading;dog.visible=!state.driving&&!state.photo;
@@ -603,7 +608,7 @@ function draw(){
   const sx=Math.round(focus.x/8)*8, sz=Math.round(focus.z/8)*8;
   const sy=heightAt(sx,sz);
   sun.target.position.set(sx,sy,sz);
-  sun.position.set(sx-91,sy+(lightingMode==='dusk'?22:58),sz-32);
+  sun.position.set(sx-91,sy+afternoon.draw(),sz-32);
   keyHint.visible=false;
   if(menu){
     const a=performance.now()*.00015;
@@ -745,4 +750,4 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.advanceTime=(ms,render=true)=>{for(let i=0;i<Math.ceil(ms/(1000/60));i++)update(1/60);hud();if(render)draw()};window.render_game_to_text=()=>JSON.stringify({coordinates:'metres: x east, z south, y up',lighting:{mode:lightingMode,headlights:headlightsEnabled},preferences:preferences.snapshot(),streets:[...new Set(districtSegments.map(r=>r.name))],landmarks,waypoint:state.waypoint,currentStreet:currentStreet(),bounds,assets:assetStatus,renderCalls:renderer.info.render.calls,mode:state.mode,photo:state.photo,blockHomes:lots.length,dirt:dirt.snapshot(),homeLocation:base,fetch:state.fetch?{...state.fetch,ball:{x:fetchBall.position.x,y:fetchBall.position.y,z:fetchBall.position.z}}:null,chapter:gameplay.snapshot(),surf:surf.snapshot(),home:dreamHome.snapshot(),streetLife:life.snapshot(),navigation:navigation.snapshot(),camera:{rearView:state.driving&&keys.has('b'),walkingMode:"mouse look with camera-relative movement",yaw:state.yaw,pitch:state.pitch,mouseLocked,x:camera.position.x,y:camera.position.y,z:camera.position.z},player:{x:state.x,air:state.air,y:heightAt(state.x,state.z)+(state.air||0),elevation:heightAt(state.x,state.z)+terrainDatum,z:state.z,heading:state.heading},driving:state.driving,speed:state.speed,slip:state.slip||0,car:{x:vehicle.position.x,y:vehicle.position.y,z:vehicle.position.z,pitch:vehicle.rotation.x,roll:vehicle.rotation.z},tour:state.tour,bestTour,stage:state.step,objective:objective(),dinner:gameplay.dinner(),homeTier:Math.floor(gameplay.fund()/500),guidance:$('#guidance')?.textContent,accel:state.accel,steer:state.steer,braking:state.braking,lateral:state.lateral,impactSpeed:state.impactSpeed,target:target(),message:state.message});
+window.advanceTime=(ms,render=true)=>{for(let i=0;i<Math.ceil(ms/(1000/60));i++)update(1/60);hud();if(render)draw()};window.render_game_to_text=()=>JSON.stringify({coordinates:'metres: x east, z south, y up',drifting:!!state.drifting,lighting:{progress:afternoon.progress(),mode:lightingMode,headlights:headlightsEnabled},preferences:preferences.snapshot(),streets:[...new Set(districtSegments.map(r=>r.name))],landmarks,waypoint:state.waypoint,currentStreet:currentStreet(),bounds,assets:assetStatus,renderCalls:renderer.info.render.calls,mode:state.mode,photo:state.photo,blockHomes:lots.length,dirt:dirt.snapshot(),homeLocation:base,fetch:state.fetch?{...state.fetch,ball:{x:fetchBall.position.x,y:fetchBall.position.y,z:fetchBall.position.z}}:null,chapter:gameplay.snapshot(),surf:surf.snapshot(),home:dreamHome.snapshot(),streetLife:life.snapshot(),navigation:navigation.snapshot(),camera:{rearView:state.driving&&keys.has('b'),walkingMode:"mouse look with camera-relative movement",yaw:state.yaw,pitch:state.pitch,mouseLocked,x:camera.position.x,y:camera.position.y,z:camera.position.z},player:{x:state.x,air:state.air,y:heightAt(state.x,state.z)+(state.air||0),elevation:heightAt(state.x,state.z)+terrainDatum,z:state.z,heading:state.heading},driving:state.driving,speed:state.speed,slip:state.slip||0,car:{x:vehicle.position.x,y:vehicle.position.y,z:vehicle.position.z,pitch:vehicle.rotation.x,roll:vehicle.rotation.z},tour:state.tour,bestTour,stage:state.step,objective:objective(),dinner:gameplay.dinner(),homeTier:Math.floor(gameplay.fund()/500),guidance:$('#guidance')?.textContent,accel:state.accel,steer:state.steer,braking:state.braking,lateral:state.lateral,impactSpeed:state.impactSpeed,target:target(),message:state.message});

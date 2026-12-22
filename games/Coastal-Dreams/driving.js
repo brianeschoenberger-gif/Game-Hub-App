@@ -266,6 +266,7 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
   const jump = state.jump ??= { airborne:false, height:0, time:0, distance:0, last:0, best:0, landedAt:-10 };
   let runId = 0, jumpId = 0, takeoff;
   let vertical, groundY, cameraY, dirt, settle;
+  let throttle, heave, preview, camSlip, impactKick;
   const look = new T.Vector3(), position = new T.Vector3();
   vehicle.rotation.order = 'YXZ';
 
@@ -422,16 +423,25 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       vehicle.rotation.x = pitch;
       vehicle.rotation.z = roll;
     }
+    // A change of grade moves the axles first, then the sprung mass.
+    // Filter the rate so a seam in the road cannot kick the car skyward.
+    if (!ramp && !dirt && !snap && !jump.airborne) {
+      const roadRise = clamp(decay(heave, climb, 23, dt), -3, 3);
+      bumpRate -= clamp(roadRise - heave, -1.2, 1.2) * .52;
+      heave = roadRise;
+    } else heave = 0;
     dirt = ramp;
     groundY = floor;
     if (shade) shade.material.opacity = 1 - T.MathUtils.smoothstep(jump.height, 0, .25);
-    cameraY = snap || !(dirt || jump.airborne) ? vehicle.position.y :
-      decay(cameraY, vehicle.position.y, 10, dt);
+    cameraY = snap ? vehicle.position.y :
+      decay(cameraY, vehicle.position.y, dirt || jump.airborne ? 10 : 8, dt);
     for (const { hub, h, spinner, z: axle } of wheels) {
       const residual = h - mean - hub.position.x * camber + axle * slope;
       hub.position.y = jump.airborne ? decay(hub.position.y, radius - travel*.72, 13, dt) :
         radius + clamp(residual, -travel, travel);
-      hub.rotation.y = axle < 0 ? state.steer * .48 : 0;
+      const angle = dirt ? state.steer * .48 : Math.atan(state.steer * .54 /
+        (1 + Math.max(0, speed - 8) * .08 + Math.sign(hub.position.x) * state.steer * .14));
+      hub.rotation.y = axle < 0 ? angle : 0;
       spinner.rotation.x -= dt * state.speed / radius;
     }
     if (snap) {
@@ -454,6 +464,8 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     runId++;
     takeoff = null;
     pitchRate = rollRate = bumpRate = hitPause = cameraSpeed = 0;
+    throttle = heave = preview = camSlip = impactKick = 0;
+    state.drifting = false;
     vertical = settle = 0;
     jump.airborne = false;
     jump.height = jump.time = jump.distance = 0;
@@ -480,6 +492,8 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const grip = gameplay.steering() * profile.grip;
     const v = state.speed, speed = Math.abs(v), direction = Math.sign(v);
     const handbrake = !jump.airborne && brake && speed > 4 && steer !== 0;
+    const road = !dirt && !jump.airborne;
+    throttle = road ? decay(throttle, pedal > 0 && !brake ? 1 : 0, pedal > 0 ? 10 : 18, dt) : 0;
     state.braking = brake || (pedal * v < -.1);
     state.impactSpeed = 0;
     hitPause = Math.max(0, hitPause - dt);
@@ -492,14 +506,18 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       // Tires cannot brake or accelerate the vehicle until touchdown.
       next = v * Math.exp(-.018 * dt);
     } else if (brake || (forward && reverse)) {
-      next = nearZero(v, (handbrake ? 12 : 15 + speed * .17) * dt);
+      next = nearZero(v, (handbrake ? (road ? (forward ? 3 : 8) : 12) : 15 + speed * .17) * dt);
     } else if (hitPause > 0) {
       next = nearZero(v, 3 * dt);
     } else if (pedal * v < 0) {
       next = nearZero(v, 10.5 * dt);
     } else {
-      if (pedal) next += dt * (pedal > 0 ? profile.acceleration - .22 * speed : -5.5 + .29 * speed);
+      if (road && pedal > 0) {
+        // Broad low gear torque tapering into speed-dependent drag.
+        next += dt * (profile.acceleration * (.43 + .57 * throttle) - .011 * speed * speed);
+      } else if (pedal) next += dt * (pedal > 0 ? profile.acceleration - .22 * speed : -5.5 + .29 * speed);
       else next = nearZero(v, (2.1 + speed * .16) * dt);
+      if (road) next = nearZero(next, Math.abs(state.slip) * .42 * dt);
       if (Math.abs(next) > .25) next -= dt * 6 * Math.sin(vehicle.rotation.x);
     }
     const limit = profile.limit + gameplay.maxSpeed() - profiles.suv.limit;
@@ -507,31 +525,65 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     state.speed = jump.airborne ? next : clamp(next, -7, Math.max(limit, speed - dt * 6));
     state.accel = (state.speed - v) / dt;
 
-    const yawRate = state.steer * direction * Math.min(1.59, speed * .193)
+    let yawRate = state.steer * direction * Math.min(1.59, speed * .193)
       * grip * (jump.airborne ? .095 : handbrake ? 1.24 : 1) / (1 + Math.max(0, speed - 9) * .039);
+    if (road) {
+      // Limit high-speed lateral acceleration. The rear can rotate past
+      // this limit under handbrake, while momentum carries the car forward.
+      const maxYaw = (handbrake ? 27 : 14) * grip / Math.max(speed, 1);
+      yawRate = clamp(yawRate, -maxYaw, maxYaw);
+    }
     state.lateral = v * yawRate;
-    state.slip = decay(state.slip, handbrake ? state.steer * speed * .27 : 0,
+    if (road) {
+      const counter = state.slip * state.steer < 0;
+      const recovery = counter ? 11 : handbrake ? 3.5 : 7.5 * grip;
+      const sideSpeed = handbrake ? state.steer * speed * .47 :
+        state.lateral * T.MathUtils.smoothstep(speed, 6, 16) * .067 / grip;
+      state.slip = decay(state.slip, sideSpeed, recovery, dt);
+      // Keep speedometer and kinetic energy consistent during a slide.
+      state.slip = clamp(state.slip, -Math.abs(state.speed)*.6, Math.abs(state.speed)*.6);
+    } else state.slip = decay(state.slip, handbrake ? state.steer * speed * .27 : 0,
       jump.airborne ? .018 : handbrake ? 5 : 7 * grip, dt);
     if (Math.abs(state.speed) < .15) state.slip = 0;
+    state.drifting = road && Math.abs(state.slip) > 1.6;
     const heading = state.heading + yawRate * dt;
     const s = Math.sin(heading), c = Math.cos(heading);
-    const horizontal = dirt && !jump.airborne ? state.speed * Math.cos(vehicle.rotation.x) : state.speed;
+    const horizontal = road ? Math.sign(state.speed)*Math.sqrt(state.speed**2 - state.slip**2) :
+      dirt && !jump.airborne ? state.speed * Math.cos(vehicle.rotation.x) : state.speed;
     const nx = state.x + (-s * horizontal + c * state.slip) * dt;
     const nz = state.z + (-c * horizontal - s * state.slip) * dt;
     // Check the leading end as well as the midpoint. Leave the trailing end
     // free to separate from an obstacle when reversing out of a tight spot.
     const lead = Math.sign(state.speed) * profile.lead;
-    if (lead && (blocked(nx - s * lead, nz - c * lead, profile.collision) || blocked(nx, nz, profile.collision))) {
-      if (!hitPause && speed > .7) {
-        state.impactSpeed = speed;
+    const contact = (x,z) => blocked(x - s * lead, z - c * lead, profile.collision) || blocked(x,z,profile.collision);
+    if (lead && contact(nx,nz)) {
+      // On a shallow graze, preserve the component along a clear edge.
+      // A direct impact still stops the vehicle and lets it reverse out.
+      const dx = nx - state.x, dz = nz - state.z;
+      const alongX = Math.abs(dx) > 2 * Math.abs(dz);
+      const alongZ = Math.abs(dz) > 2 * Math.abs(dx);
+      const tangent = road && speed > 1 &&
+        ((alongX && !contact(nx,state.z)) || (alongZ && !contact(state.x,nz)));
+      const impact = tangent ? Math.min(Math.abs(dx), Math.abs(dz)) / dt : speed;
+      if (!hitPause && impact > .7) {
+        state.impactSpeed = impact;
         gameplay.impact();
         hitPause = .16;
-        pitchRate -= clamp(v * .039, -.52, .82);
-        bumpRate = Math.min(.48, speed * .042);
-        state.message = v > 0 ? 'Path blocked. Back up and steer clear.' : 'Path blocked. Pull forward.';
+        pitchRate -= clamp(direction * impact * .039, -.52, .82);
+        bumpRate = Math.min(.48, impact * .042);
+        if (road) impactKick = Math.min(.46, impact * .029);
+        state.message = tangent ? 'Scraped the side. Steer clear.' :
+          v > 0 ? 'Path blocked. Back up and steer clear.' : 'Path blocked. Pull forward.';
       }
-      state.speed = -direction * Math.min(2.05, speed * .14);
+      if (tangent) {
+        if (alongX) state.x = nx;
+        else state.z = nz;
+        const axis = alongX ? -Math.sign(dx * direction) * Math.PI / 2 : dz * direction < 0 ? 0 : Math.PI;
+        state.heading += shortest(axis - state.heading) * (1 - Math.exp(-dt * 14));
+        state.speed *= Math.exp(-dt * 1.5);
+      } else state.speed = -direction * Math.min(2.05, speed * .14);
       state.slip = 0;
+      state.drifting = false;
       state.accel = 0;
     } else {
       state.x = nx;
@@ -547,10 +599,14 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
 
     // Time based follow, leaving manual look untouched for a beat. Yaw also
     // drives the player's compass and must advance during deterministic steps.
-    if (!state.photo && state.time - (state.lastLook ?? -10) > 1.2) {
+    const autoLook = !state.photo && state.time - (state.lastLook ?? -10) > 1.2;
+    preview = decay(preview, road && autoLook && v > 0 ? yawRate * Math.min(speed * .09, 1.3) : 0, 5.5, dt);
+    camSlip = decay(camSlip, road && autoLook ? state.slip * .12 : 0, 6, dt);
+    impactKick = decay(impactKick, 0, 9, dt);
+    if (autoLook) {
       const follow = 1 - Math.exp(-dt * (speed > 2 ? 6.8 : 4.6));
       state.yaw += shortest(state.heading - state.yaw) * follow;
-      state.pitch = decay(state.pitch, .267, 3.6, dt);
+      state.pitch = decay(state.pitch, .267 - (road ? vehicle.rotation.x * .45 : 0), 3.6, dt);
     }
     cameraSpeed = decay(cameraSpeed, Math.abs(state.speed), 3.1, dt);
   }
@@ -567,6 +623,12 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const boom = distance * Math.cos(pitch);
     look.set(state.x - s * lead, ground + 1.34 + lift, state.z - c * lead);
     position.set(state.x + s * boom, ground + 1.7 + lift + distance * Math.sin(pitch), state.z + c * boom);
+    if (!dirt && !jump.airborne && !rearView && !state.photo) {
+      look.x -= c * preview;
+      look.z += s * preview;
+      position.x -= s * impactKick + c * camSlip;
+      position.z -= c * impactKick - s * camSlip;
+    }
     // Keep the full sight line above the lip even when the center of the
     // vehicle is already down in the trough on the far side.
     if (dirt || jump.airborne) {

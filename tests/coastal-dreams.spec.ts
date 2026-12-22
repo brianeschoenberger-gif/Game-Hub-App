@@ -26,7 +26,7 @@ type State = {
     progress: { cash: number; fund: number; completed: number; firstDrive: boolean };
     sound: boolean;
   };
-  lighting: { mode: string; headlights: boolean };
+  lighting: { progress: number; mode: string; headlights: boolean };
   tour: { index: number } | null;
 };
 type GameWindow = Window & { advanceTime(ms: number, render?: boolean): void; render_game_to_text(): string };
@@ -593,5 +593,20 @@ test('Pacific Dirt handles low speed, boost, invalid laps and blocked saves', as
   expectStandardLap(run,'monster');
   expect(run.finish.unlocks).toEqual(['sunset']);
   expect(await game.evaluate(key => localStorage.getItem(key), dirtKey+'-monster')).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('Alive advances the outdoor clock, brings on headlights and respects manual daylight', async ({page}) => {
+  const {game,errors}=await openGame(page);
+  await game.locator('#free-btn').evaluate((b:HTMLButtonElement)=>b.click());
+  const start=await snapshot(game);
+  expect(start.lighting.progress).toBeLessThan(.01);
+  await game.evaluate(()=>(window as GameWindow).advanceTime(120000,false));
+  expect((await snapshot(game)).lighting.progress).toBeCloseTo(.5,2);
+  await expect(game.locator('#coast-time')).toHaveText('5:30 PM');
+  await game.evaluate(()=>(window as GameWindow).advanceTime(121000));
+  expect((await snapshot(game)).lighting).toMatchObject({mode:'dusk',headlights:true,progress:1});
+  await game.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'n'})));
+  expect((await snapshot(game)).lighting.mode).toBe('day');
   expect(errors).toEqual([]);
 });

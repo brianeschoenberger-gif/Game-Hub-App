@@ -13,6 +13,7 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
   const transients = new Set();
   let gear = 0, driving = !!state.driving, lastTime = -1, lastMode = '', lastAudible = false;
   let birdAt = 2, trafficAt = 1, hornAt = -1, impactAt = -1;
+  let porchAt = 4, cricketAt = 0, stepAt = 0;
   const active = () => on && !failed && !document.hidden && !blurred && !state.replaying &&
     (state.mode === 'play' || state.mode === 'results' ||
       ((state.mode === 'surf' || state.mode === 'sail' || state.mode === 'home') && !isPaused()));
@@ -131,7 +132,26 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
   }
 
   function ambient(t, closeToRoad, speed) {
-    if (t >= birdAt && speed < 7) {
+    const twilight = state.twilight || 0;
+    const nearPorch = clamp(1 - Math.abs(state.x || 0) / 56)
+      * clamp(1 - Math.abs((state.z || 0) - 118) / 148);
+    if (nearPorch && speed < 6 && t >= porchAt) {
+      porchAt = t + 14 + Math.random() * 22;
+      // A breeze catches three aluminium tubes on a neighboring porch.
+      const side = Math.random() > .5 ? .76 : -.76;
+      for (const hz of [783.99, 1174.66, 987.77]) {
+        const delay = Math.random() * .64;
+        sound(hz, hz * .999, 2.7, .008 * nearPorch, delay, 'sine', .008, side);
+        sound(hz * 2.74, hz * 2.74, .42, .002 * nearPorch, delay, 'sine', .004, side);
+      }
+    }
+    if (twilight > .52 && t >= cricketAt && speed < 7) {
+      cricketAt = t + .9 + Math.random() * 2.6;
+      const side = Math.random() * 1.6 - .8, hz = 3720 + 330 * Math.random();
+      const level = (twilight - .52) * (driving ? .002 : .006);
+      for(let i=0;i<4;i++)sound(hz, hz * .985, .078, level, i*.084, 'sine', .027, side);
+    }
+    if (t >= birdAt && speed < 7 && twilight < .86) {
       birdAt = t + 6 + Math.random() * 12;
       const hz = 1550 + Math.random() * 650, side = Math.random() * 1.6 - .8;
       const level = driving ? .003 : .006;
@@ -180,6 +200,13 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
       gear = 0;
     }
     const street = mode === 'play', inCar = street && driving;
+    if(street && !driving && !state.photo && !state.air && t>=stepAt &&
+      ['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys.has(k))) {
+      const running=keys.has('Shift');
+      stepAt=t+(running ? .303 : .49);
+      sound(242, 101, .14, running ? .112 : .066, 0, 'noise', .01);
+      sound(1840, 825, .16, running ? .043 : .024, .026, 'noise', .021);
+    }
     const atSea = mode === 'surf' || mode === 'sail';
     const speed = inCar ? Math.abs(state.speed || 0) : 0;
     const nearRoad = clamp(1 - Math.abs((state.z || 0) - 403) / 105);
@@ -196,8 +223,15 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
       (state.speed < 0 && (keys.has('s') || keys.has('ArrowDown')));
     const load = throttle ? .55 + .45 * clamp(Math.abs(state.accel || 0) / 7) : 0;
     // Shift with hysteresis, so cruising near a shift point doesn't hunt.
+    const previousGear = gear;
     if (gear < 3 && speed > [7.8, 14.5, 22.5][gear]) gear++;
     if (gear > 0 && speed < [0, 5.5, 11.8, 18.5][gear]) gear--;
+    if (inCar && !flying && previousGear !== gear) {
+      // Transmission load releases briefly, then settles into the new ratio.
+      sound(135, 62, .16, .028, .02, 'triangle', .013);
+      sound(445, 128, .22, .059, .04, 'noise', .027);
+      if (gear < previousGear) sound(122, 191, .245, .018, 0, 'triangle', .096);
+    }
     const monster = voice === 'monster', trophy = voice === 'trophy';
     const base = monster ? 680 : trophy ? 1130 : 810;
     const gearing = monster ? .78 : trophy ? 1.29 : 1;
