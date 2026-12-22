@@ -3,12 +3,18 @@ import * as path from 'node:path';
 
 const mount = 'https://game-hub.example/Game-Hub-App/';
 const saveKey = 'coastal-dreams-progress-v1';
+const dirtKey = 'coastal-pacific-dirt-v1';
+type Vehicle = 'monster' | 'suv' | 'trophy';
 type State = {
   mode: string;
   driving: boolean;
   blockHomes: number;
   dirt: { onDirt: boolean; airborne: boolean; height: number; time: number; landedAt: number; best: number;
-    gate: number; lastLap: number; bestLap: number };
+    vehicle: Vehicle; last: number; elapsed: number | null; valid: boolean;
+    score: number; clean: number; hits: number; lastScore: number; lastHits: number; bestScore: number;
+    unlocks: string[]; paint: string; debris: number; replay: { active: boolean; ready: boolean; samples: number; clipSamples: number };
+    gate: number; delta: number | null; lastLap: number; bestLap: number };
+  car: { x: number; y: number; z: number };
   photo: boolean;
   camera: { x: number; y: number; z: number; yaw: number };
   renderCalls: number;
@@ -283,35 +289,29 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   expect(errors).toEqual([]);
 });
 
-test('Pacific Dirt launches, lands, times a clockwise lap and returns to the west-side home', async ({ page }) => {
-  test.setTimeout(180_000);
-  const { game, errors } = await openGame(page);
-  await game.locator('#dirt-btn').click();
-  const start=await snapshot(game);
-  expect(start).toMatchObject({mode:'play',driving:true,player:{x:328,z:180},dirt:{onDirt:true,airborne:false}});
-  await expect(game.locator('#chapter-title')).toContainText('Pacific Dirt');
-
-  // Hold the stock throttle from the start line, then follow the center
-  // of each bank. Only use player-visible input events and simulation time.
-  const run=await game.evaluate(()=>{
+async function dirtLap(game: Frame, line: 'center' | 'high' | 'targets' = 'center') {
+  // Steer ten metres ahead on a concentric line through both banks.
+  // The inside line aims at both stacks. The outside line takes the high lip.
+  return game.evaluate(line=>{
     const api=window as GameWindow;
     const key=(key:string,down:boolean)=>window.dispatchEvent(
       new KeyboardEvent(down?'keydown':'keyup',{key}));
     const read=():State=>JSON.parse(api.render_game_to_text());
-    const leg=108, arc=32*Math.PI;
+    const leg=108, r=line==='targets'?27.5:line==='high'?37.5:32, arc=r*Math.PI;
     function aim(x:number,z:number){
-      let d=z<72 ? leg+32*Math.atan2(72-z,360-x) :
-        z>180 ? 2*leg+arc+32*Math.atan2(z-180,x-360) :
+      let d=z<72 ? leg+r*Math.atan2(72-z,360-x) :
+        z>180 ? 2*leg+arc+r*Math.atan2(z-180,x-360) :
         x<360 ? 180-z : leg+arc+z-72;
       d=(d+10)%(2*(leg+arc));
-      if(d<leg)return [328,180-d];
-      if(d<leg+arc)return [360-32*Math.cos((d-leg)/32),72-32*Math.sin((d-leg)/32)];
-      if(d<2*leg+arc)return [392,72+d-leg-arc];
-      const a=(d-2*leg-arc)/32;
-      return [360+32*Math.cos(a),180+32*Math.sin(a)];
+      if(d<leg)return [360-r,180-d];
+      if(d<leg+arc)return [360-r*Math.cos((d-leg)/r),72-r*Math.sin((d-leg)/r)];
+      if(d<2*leg+arc)return [360+r,72+d-leg-arc];
+      const a=(d-2*leg-arc)/r;
+      return [360+r*Math.cos(a),180+r*Math.sin(a)];
     }
-    let peak=0,airtime=0,landings=0,previous=-10,driving=true;
-    const gates=new Set<number>();
+    let peak=0,airtime=0,landings=0,previous=read().dirt.landedAt,driving=true;
+    let apex=-Infinity, entrySpeed=0, entryScore=0, clean=0, score=0, debris=0;
+    const gates=new Set<number>(), compared=new Set<number>();
     key('w',true);
     for(let tick=0;tick<485;tick++){
       const s=read(), {x,z,heading}=s.player;
@@ -321,21 +321,35 @@ test('Pacific Dirt launches, lands, times a clockwise lap and returns to the wes
       key('a',error>.032);
       key('d',error<-.032);
       const j=s.dirt;
+      if(!gates.has(1)&&x<360&&z>=150) {
+        entrySpeed=s.speed;
+        entryScore=j.score;
+      }
+      if(x<360&&z<150&&z>90)apex=Math.max(apex,s.car.y);
+      clean=Math.max(clean,j.clean);
+      score=Math.max(score,j.score);
+      debris=Math.max(debris,j.debris);
       if(j.airborne && peak===0){
         key('e',true);key('e',false);
+        key('k',true);key('k',false);
         api.advanceTime(0);
         driving=read().driving;
       }
       gates.add(j.gate);
+      if(Number.isFinite(j.delta))compared.add(j.gate);
       peak=Math.max(peak,j.height);
       airtime=Math.max(airtime,j.time);
       if(j.landedAt>previous){landings++;previous=j.landedAt}
-      if(j.lastLap>0)break;
+      if(gates.has(4)&&j.gate===0&&j.lastLap>0)break;
       api.advanceTime(80,false);
     }
     for(const k of ['w','a','d'])key(k,false);
-    return {peak,airtime,driving,landings,gates:[...gates],finish:read().dirt};
-  });
+    return {peak,airtime,driving,landings,gates:[...gates],compared:[...compared],apex,entrySpeed,entryScore,clean,score,debris,finish:read().dirt};
+  },line);
+}
+
+function expectStandardLap(run: Awaited<ReturnType<typeof dirtLap>>, vehicle: Vehicle) {
+  expect(run.finish.vehicle).toBe(vehicle);
   expect(run.driving).toBe(true);
   expect(run.peak).toBeGreaterThan(3);
   expect(run.airtime).toBeGreaterThan(1);
@@ -344,20 +358,240 @@ test('Pacific Dirt launches, lands, times a clockwise lap and returns to the wes
   expect(run.finish.bestLap).toBeGreaterThan(10);
   expect(run.finish.bestLap).toBeLessThan(40);
   expect(run.finish.best).toBeGreaterThan(20);
+  expect(run.score).toBeGreaterThan(0);
+  expect(run.finish).toMatchObject({score:0,hits:0,clean:0,lastScore:run.score});
+}
+
+async function reloadTrack(page: Page) {
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.frameLocator('iframe.player-frame').locator('#dirt-btn').click();
+  return page.frames().find(f=>f.url().startsWith(mount+'games/Coastal-Dreams/'))!;
+}
+
+test('Pacific Dirt launches the monster truck, times a clockwise lap and restores the road SUV', async ({ page }) => {
+  test.setTimeout(180_000);
+  const { game, errors } = await openGame(page);
+  await game.locator('#dirt-btn').click();
+  expect(await snapshot(game)).toMatchObject({mode:'play',driving:true,speed:0,player:{x:328,z:180},
+    dirt:{vehicle:'monster',onDirt:true,airborne:false}});
+  await expect(game.locator('#chapter-title')).toContainText('Pacific Dirt');
+  const run = await dirtLap(game);
+  expectStandardLap(run, 'monster');
+  expect(run.finish).toMatchObject({lastHits:0,unlocks:['sunset']});
   await page.keyboard.press('x');
-  expect(await snapshot(game)).toMatchObject({player:{x:328,z:180},speed:0,dirt:{elapsed:null,bestLap:run.finish.bestLap}});
+  const high = await dirtLap(game, 'high');
+  expectStandardLap(high, 'monster');
+  expect(Math.abs(high.entrySpeed - run.entrySpeed)).toBeLessThan(.75);
+  expect(run.compared).toEqual([]);
+  expect(high.compared).toEqual([1,2,3,4]);
+  expect(high.apex - run.apex).toBeGreaterThanOrEqual(.5);
+  await page.keyboard.press('x');
+  expect(await snapshot(game)).toMatchObject({player:{x:328,z:180},speed:0,
+    dirt:{vehicle:'monster',elapsed:null,bestLap:high.finish.bestLap}});
   await page.keyboard.press('h');
   const home=await snapshot(game);
   expect(home.driving).toBe(false);
+  expect(home.dirt.vehicle).toBe('suv');
   expect(home.player.x).toBeLessThan(-6);
   expect(home.player.z).toBeGreaterThan(103);
   expect(home.player.z).toBeLessThan(126);
+  await page.keyboard.press('e');
+  await page.keyboard.down('w');
+  await game.evaluate(() => (window as GameWindow).advanceTime(900, false));
+  await page.keyboard.up('w');
+  const road = await snapshot(game);
+  expect(road).toMatchObject({driving:true,dirt:{vehicle:'suv',onDirt:false}});
+  expect(road.player.z).toBeGreaterThan(home.car.z + 2);
+  await page.keyboard.press('h');
   await page.keyboard.press('Tab');
   await game.locator('#world-map').getByRole('button',{name:'Drive track'}).click();
-  expect(await snapshot(game)).toMatchObject({mode:'play',driving:true,player:{x:328,z:180}});
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.frameLocator('iframe.player-frame').locator('#dirt-btn').click();
-  const restored=await snapshot(page.frames().find(f=>f.url().startsWith(mount+'games/Coastal-Dreams/'))!);
-  expect(restored.dirt).toMatchObject({bestLap:run.finish.bestLap,best:run.finish.best});
+  expect(await snapshot(game)).toMatchObject({mode:'play',driving:true,player:{x:328,z:180},dirt:{vehicle:'monster'}});
+  const restored=await snapshot(await reloadTrack(page));
+  expect(restored.dirt).toMatchObject({vehicle:'monster',bestLap:high.finish.bestLap,best:high.finish.best});
+  expect(errors).toEqual([]);
+});
+
+test.describe('Coastal touch driving', () => {
+  test.use({hasTouch:true,viewport:{width:390,height:844}});
+  test('holds throttle and steering independently and cancels both safely', async ({page}) => {
+    test.setTimeout(120_000);
+    const {game,errors}=await openGame(page);
+    await game.locator('#dirt-btn').tap();
+    const step=(ms:number)=>game.evaluate(n=>(window as GameWindow).advanceTime(n,false),ms);
+    const input=await page.context().newCDPSession(page);
+    async function finger(key:string,id:number){
+      const rect=await game.locator('[data-key="'+key+'"]').boundingBox();
+      if(!rect)throw Error('Touch control missing '+key);
+      return {id,x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+    }
+    const w=await finger('w',0),d=await finger('d',1);
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[w]});
+    await step(400);
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[w,d]});
+    await step(250);
+    const turning=await snapshot(game);
+    expect(turning.speed).toBeGreaterThan(4);
+    expect(turning.player.heading).toBeLessThan(-.05);
+    await input.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await step(450);
+    expect((await snapshot(game)).speed).toBeLessThan(turning.speed);
+    await game.locator('[data-key="x"]').tap();
+    expect((await snapshot(game)).speed).toBe(0);
+    await game.locator('[data-key="k"]').tap();
+    expect((await snapshot(game)).dirt.vehicle).toBe('suv');
+    await expect(game.locator('#pause-btn')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
+test('Pacific Dirt keeps legacy SUV records separate and ignores an infield landing', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(key => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lap:47,jump:4}));
+  }, dirtKey);
+  const { game, errors } = await openGame(page);
+  await game.locator('#dirt-btn').click();
+  expect((await snapshot(game)).dirt).toMatchObject({vehicle:'monster',bestLap:0,best:0});
+  await page.keyboard.press('k');
+  expect((await snapshot(game)).dirt).toMatchObject({vehicle:'suv',bestLap:47,best:4});
+
+  // Turn right before the lip to land in the infield, outside the timed corridor.
+  const miss = await game.evaluate(() => {
+    const api = window as GameWindow;
+    const key = (key:string, down:boolean) => window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key}));
+    key('w',true);
+    let steering=false;
+    for(let i=0;i<360;i++) {
+      const s: State = JSON.parse(api.render_game_to_text());
+      if(s.dirt.landedAt>=0) break;
+      if(!steering && s.player.z<=157) {key('d',true);steering=true;}
+      api.advanceTime(16,false);
+    }
+    key('w',false);
+    key('d',false);
+    return JSON.parse(api.render_game_to_text()) as State;
+  });
+  expect(miss.player.x).toBeGreaterThan(338.1);
+  expect(miss.player.x).toBeLessThan(381.9);
+  expect(miss.dirt.last).toBeGreaterThan(4);
+  expect(miss.dirt).toMatchObject({onDirt:true,valid:false,best:4,bestLap:47,score:0,hits:0});
+  expect(await game.evaluate(key => JSON.parse(localStorage.getItem(key)!), dirtKey)).toMatchObject({lap:47,jump:4});
+  await page.keyboard.press('x');
+  expect((await snapshot(game)).dirt).toMatchObject({vehicle:'suv',elapsed:null,gate:0,best:4});
+  const run = await dirtLap(game);
+  expectStandardLap(run, 'suv');
+  expect(run.clean).toBeLessThan(3);
+  await page.keyboard.press('x');
+  await page.keyboard.press('k');
+  expect((await snapshot(game)).dirt).toMatchObject({vehicle:'monster',bestLap:0,best:0});
+  const reloaded = await reloadTrack(page);
+  await page.keyboard.press('k');
+  expect((await snapshot(reloaded)).dirt).toMatchObject({vehicle:'suv',bestLap:run.finish.bestLap,best:run.finish.best});
+  expect(errors).toEqual([]);
+});
+
+test('Pacific Dirt target lap unlocks the trophy truck and replay cannot change the result', async ({ page }) => {
+  test.setTimeout(180_000);
+  const { game, errors } = await openGame(page);
+  await game.locator('#dirt-btn').click();
+  const run = await dirtLap(game, 'targets');
+  expectStandardLap(run, 'monster');
+  expect(run.entryScore).toBe(50);
+  expect(run.clean).toBe(3);
+  expect(run.debris).toBeGreaterThan(0);
+  expect(run.debris).toBeLessThanOrEqual(64);
+  expect(run.finish).toMatchObject({lastHits:2,unlocks:['sunset','trophy'],replay:{ready:true,active:false}});
+
+  const liveState = () => game.evaluate(() => {
+    const { player, car, speed, dirt, chapter }: State = JSON.parse((window as GameWindow).render_game_to_text());
+    return { player, car, speed, dirt, progress:chapter.progress, saved:{...localStorage} };
+  });
+  const before = await liveState();
+  for(const skip of [false,false,true]) {
+    await page.keyboard.press('y');
+    await game.evaluate(() => (window as GameWindow).advanceTime(400));
+    const playing = await snapshot(game);
+    expect(playing.dirt.replay.active).toBe(true);
+    expect(playing.dirt.elapsed).toBe(before.dirt.elapsed);
+    expect(playing.player).toEqual(before.player);
+    expect(playing.car).not.toEqual(before.car);
+    if(skip) {
+      await page.keyboard.press('y');
+    } else {
+      // Stop on the very frame playback ends, before another live tick.
+      await game.evaluate(() => {
+        const api = window as GameWindow;
+        for(let i=0;i<1100 && JSON.parse(api.render_game_to_text()).dirt.replay.active;i++) api.advanceTime(16,false);
+      });
+    }
+    expect(await liveState()).toEqual(before);
+  }
+  await page.keyboard.press('x');
+  await page.keyboard.press('u');
+  await page.keyboard.press('k');
+  await page.keyboard.press('k');
+  expect((await snapshot(game)).dirt).toMatchObject({vehicle:'trophy',paint:'sunset',bestLap:0});
+  const trophy = await dirtLap(game);
+  expectStandardLap(trophy, 'trophy');
+  const reloaded = await reloadTrack(page);
+  expect((await snapshot(reloaded)).dirt).toMatchObject({vehicle:'trophy',paint:'sunset',
+    bestLap:trophy.finish.bestLap,unlocks:['sunset','trophy']});
+  await page.keyboard.press('h');
+  await page.keyboard.press('j');
+  await reloaded.locator('#erase-progress').click();
+  await reloaded.locator('#erase-yes').click();
+  const reset = await snapshot(await reloadTrack(page));
+  expect(reset.dirt).toMatchObject({vehicle:'monster',paint:'stock',bestLap:0,best:0,bestScore:0,unlocks:[]});
+  expect(errors).toEqual([]);
+});
+
+test('Pacific Dirt handles low speed, boost, invalid laps and blocked saves', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(({saveKey,dirtKey}) => {
+    localStorage.setItem(saveKey, JSON.stringify({version:1,upgrades:['boost']}));
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key===saveKey || key.startsWith(dirtKey)) throw new DOMException('Storage unavailable','QuotaExceededError');
+      write.call(this,key,value);
+    };
+  }, {saveKey,dirtKey});
+  const { game, errors } = await openGame(page);
+  await game.locator('#dirt-btn').click();
+  const step = (ms: number) => game.evaluate(n => (window as GameWindow).advanceTime(n,false),ms);
+  await page.keyboard.down('w');
+  await step(350);
+  await page.keyboard.up('w');
+  await step(1300);
+  expect((await snapshot(game)).dirt).toMatchObject({airborne:false,last:0,valid:false});
+  await page.keyboard.press('x');
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('w');
+  await step(2000);
+  expect((await snapshot(game)).speed).toBeGreaterThan(23);
+  await step(650);
+  const jump = await snapshot(game);
+  expect(jump.dirt).toMatchObject({valid:true,airborne:true});
+  await page.keyboard.press('p');
+  await step(500);
+  expect((await snapshot(game)).dirt).toEqual(jump.dirt);
+  await page.keyboard.press('p');
+  await page.keyboard.press('x');
+  await page.keyboard.up('w');
+  await page.keyboard.up('Shift');
+  await step(100);
+  expect(await snapshot(game)).toMatchObject({speed:0,dirt:{airborne:false,valid:false,score:0,best:0}});
+  await page.keyboard.down('w');
+  await step(2100);
+  await page.keyboard.up('w');
+  expect((await snapshot(game)).dirt.valid).toBe(true);
+  await page.keyboard.press('Tab');
+  await game.locator('#world-map [data-route="0"]').click();
+  await step(16);
+  expect((await snapshot(game)).dirt).toMatchObject({valid:false,elapsed:null,lastLap:0,score:0});
+  await page.keyboard.press('x');
+  const run = await dirtLap(game);
+  expectStandardLap(run,'monster');
+  expect(run.finish.unlocks).toEqual(['sunset']);
+  expect(await game.evaluate(key => localStorage.getItem(key), dirtKey+'-monster')).toBeNull();
   expect(errors).toEqual([]);
 });

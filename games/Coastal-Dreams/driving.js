@@ -1,4 +1,5 @@
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+import { profiles as defaultProfiles } from './vehicle-profiles.js?v=arena1';
 
 // The other cars keep their lightweight traffic geometry. Only the player's
 // vehicle has suspension, an articulated wheel set and separately lit lenses.
@@ -9,15 +10,15 @@ function buildWagon(T, vehicle, mat) {
     part.removeFromParent();
     part.traverse(child => child.geometry?.dispose());
   }
-  const beams = vehicle.children.find(group => group.children.some(o => o.isSpotLight));
   const rack = vehicle.children.find(group => group.isGroup && group.children.some(o => o.isMesh));
-  const body = new T.Group();
-  vehicle.add(body);
+  const root = new T.Group(), body = new T.Group();
+  root.name = 'Coast SUV';
+  vehicle.add(root);
+  root.add(body);
   if (rack) {
     rack.position.set(0, .23, .54);
     body.add(rack);
   }
-  if (beams) beams.position.set(0, .07, -.21);
 
   // Bake the details together by material. No per-frame geometry rebuilding.
   const batches = new Map();
@@ -212,7 +213,7 @@ function buildWagon(T, vehicle, mat) {
     shade.material.map.colorSpace = T.SRGBColorSpace;
     shade.rotation.x = -Math.PI / 2;
     shade.position.y = .026;
-    vehicle.add(shade);
+    root.add(shade);
   }
 
   // Assemble one wheel, then instance the same geometry on the four hubs.
@@ -238,50 +239,121 @@ function buildWagon(T, vehicle, mat) {
       hub.position.set(.922 * side, .412, z);
       if (side < 0) spinner.scale.x = -1;
       hub.add(spinner);
-      vehicle.add(hub);
+      root.add(hub);
       wheels.push({ hub, spinner, side, z });
     }
   }
-  vehicle.userData.wheels = wheels;
-  function lights(braking, reversing) {
-    brake.emissiveIntensity = braking ? 3.2 : beams?.visible ? .92 : .15;
+  function lights(braking, reversing, headlights) {
+    brake.emissiveIntensity = braking ? 3.2 : headlights ? .92 : .15;
     reverse.emissiveIntensity = reversing ? 2.2 : 0;
-    head.emissiveIntensity = beams?.visible ? 3 : .06;
+    head.emissiveIntensity = headlights ? 3 : .06;
   }
-  return { body, wheels, lights, shade };
+  return { root, body, wheels, lights, shade };
 }
 
 const decay = (value, target, rate, dt) => target + (value - target) * Math.exp(-rate * dt);
 const nearZero = (speed, delta) => Math.abs(speed) <= delta ? 0 : speed - Math.sign(speed) * delta;
 const shortest = delta => Math.atan2(Math.sin(delta), Math.cos(delta));
 
-export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heightAt, mat, onDirt = () => false }) {
-  const { body, wheels, lights, shade } = buildWagon(T, vehicle, mat);
+export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heightAt, mat,
+  onDirt = () => false, profiles = defaultProfiles, builders = {}, onLanding = () => {} }) {
+  const beams = vehicle.children.find(group => group.children.some(o => o.isSpotLight));
+  const rigs = new Map();
+  let rig, body, wheels, shade, profile;
   const clamp = T.MathUtils.clamp;
   let pitchRate, rollRate, bumpRate, hitPause, cameraSpeed;
   const gravity = 11.7;
-  const jump = state.jump = { airborne:false, height:0, time:0, distance:0, last:0, best:0, landedAt:-10 };
+  const jump = state.jump ??= { airborne:false, height:0, time:0, distance:0, last:0, best:0, landedAt:-10 };
+  let runId = 0, jumpId = 0, takeoff;
   let vertical, groundY, cameraY, dirt, settle;
   const look = new T.Vector3(), position = new T.Vector3();
   vehicle.rotation.order = 'YXZ';
 
+  // The scene owns a single player root, garage palette and pair of spotlights.
+  // Cache the three rigs independently so retries never duplicate geometry.
+  function setVehicle(id) {
+    if (!Object.hasOwn(profiles, id)) return false;
+    let next = rigs.get(id);
+    if (!next) {
+      const builder = id === 'suv' ? buildWagon : builders[id];
+      if (!builder) return false;
+      next = builder(T, vehicle, mat, profiles[id]);
+      if (!next.root) {
+        next.root = new T.Group();
+        next.root.add(next.body, ...next.wheels.map(w => w.hub));
+        if (next.shade) next.root.add(next.shade);
+      }
+      if (!next.root.parent) vehicle.add(next.root);
+      rigs.set(id, next);
+    }
+    if (rig && rig !== next) {
+      rig.root.visible = false;
+      rig.lights(false, false, false);
+      jump.last = 0;
+    }
+    profile = profiles[id];
+    rig = next;
+    ({body, wheels, shade} = rig);
+    rig.root.visible = true;
+    state.vehicleId = id;
+    vehicle.userData.wheels = wheels;
+    if (beams) beams.position.set(0, .07 + profile.eye - profiles.suv.eye,
+      -.21 - (profile.halfBase - profiles.suv.halfBase));
+    reset();
+    return true;
+  }
+
   function syncLights() {
-    lights(state.driving && state.braking, state.driving && state.speed < -.08);
+    rig.lights(state.driving && state.braking, state.driving && state.speed < -.08, !!beams?.visible);
+  }
+
+  // Flat samples can be interpolated without retaining live Three.js objects.
+  // The spin angle stays unwrapped so slow motion never reverses a tire.
+  function capturePose() {
+    const {x,y,z} = vehicle.position;
+    return {
+      time:state.time, vehicleId:profile.id, x,y,z, heading:vehicle.rotation.y,
+      pitch:vehicle.rotation.x, roll:vehicle.rotation.z, bodyY:body.position.y,
+      bodyPitch:body.rotation.x, bodyRoll:body.rotation.z,
+      steer:wheels.find(w => w.z < 0).hub.rotation.y, spin:wheels[0].spinner.rotation.x,
+      hub0:wheels[0].hub.position.y, hub1:wheels[1].hub.position.y,
+      hub2:wheels[2].hub.position.y, hub3:wheels[3].hub.position.y,
+      shade:shade?.material.opacity ?? 0,
+      braking:Number(!!state.driving && !!state.braking),
+      reversing:Number(!!state.driving && state.speed < -.08)
+    };
+  }
+  function applyPose(pose) {
+    if (pose.vehicleId && pose.vehicleId !== profile.id) return false;
+    vehicle.position.set(pose.x,pose.y,pose.z);
+    vehicle.rotation.set(pose.pitch,pose.heading,pose.roll,'YXZ');
+    body.position.y = pose.bodyY;
+    body.rotation.set(pose.bodyPitch,0,pose.bodyRoll);
+    wheels.forEach(({hub,spinner,z},i) => {
+      hub.position.y = pose['hub'+i];
+      hub.rotation.y = z < 0 ? pose.steer : 0;
+      spinner.rotation.x = pose.spin;
+    });
+    if (shade) shade.material.opacity = pose.shade;
+    rig.lights(pose.braking >= .5, pose.reversing >= .5, !!beams?.visible);
+    rig.syncSuspension?.();
+    return true;
   }
 
   // Sample all four patches, fitting a plane underneath the unsprung chassis.
   // The sprung body can then squat/dive without lifting the wheels off the road.
-  function suspension(dt, snap = false, travel = 0) {
+  function suspension(dt, snap = false, dx = 0, dz = 0) {
     const c = Math.cos(vehicle.rotation.y), s = Math.sin(vehicle.rotation.y);
     const { x, z } = vehicle.position;
+    const { radius, travel, halfWidth, halfBase } = profile;
     let mean = 0, slope = 0, camber = 0;
     for (const wheel of wheels) {
-      const local = wheel.hub.position;
-      const h = heightAt(x + local.x * c + local.z * s, z - local.x * s + local.z * c);
+      const a = wheel.side * halfWidth, b = Math.sign(wheel.z) * halfBase;
+      const h = heightAt(x + a * c + b * s, z - a * s + b * c);
       wheel.h = h;
       mean += h / 4;
-      slope -= h / (4 * local.z);
-      camber += h / (4 * local.x);
+      slope -= h / (4 * b);
+      camber += h / (4 * a);
     }
     const floor = mean + .102;
     const ramp = onDirt(x,z);
@@ -293,19 +365,22 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     // As the front axle clears a lip, ground speed in the vertical direction
     // drops faster than gravity can pull the chassis down. Keep its momentum.
     if (ramp && dirt && !jump.airborne && !snap && !settle && speed > 5 &&
-        vertical > 1.3 && vertical - climb > gravity * dt + .08) {
+        vertical > 1.3 && vertical - climb > (gravity + 4.8) * dt) {
       jump.airborne = true;
+      takeoff = Object.freeze({runId, jumpId:++jumpId, vehicleId:profile.id,
+        startX:x-dx, startZ:z-dz, startTime:state.time-dt});
       // Wheel speed is along the incline. Carry only its horizontal component
       // through the air and reject isolated height spikes at terrain seams.
       state.speed *= Math.cos(vehicle.rotation.x);
       vertical = Math.min(vertical, speed * Math.abs(Math.sin(vehicle.rotation.x)) + .15);
     }
     if (jump.airborne) {
+      const distance = Math.hypot(dx,dz);
       const nextY = vehicle.position.y + (vertical - gravity * dt * .5) * dt;
       vertical -= gravity * dt;
       if (nextY > floor) {
         jump.time += dt;
-        jump.distance += travel;
+        jump.distance += distance;
         jump.height = nextY - floor;
         vehicle.position.y = nextY;
         // Pitch gently forward through the apex, matching the receiving
@@ -319,16 +394,23 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
         // Resolve the crossing within this step. Absorb the relative impact
         // in the springs, never feed the correction back into launch speed.
         const fraction = jump.height / Math.max(1e-8, jump.height + (floor - nextY));
-        const range = jump.distance + travel * fraction;
-        if (jump.time > .1 && range > 1) {
+        const range = jump.distance + distance * fraction;
+        const airtime = jump.time + dt * fraction;
+        const impact = Math.max(0, climb - vertical - gravity * dt * (1-fraction));
+        if (airtime > .1 && range > 1) {
           jump.last = range;
-          jump.best = Math.max(jump.best, range);
           jump.landedAt = state.time;
+          // Eligibility, records and rewards belong solely to the session.
+          onLanding(Object.freeze({...takeoff, distance:range, airtime, impact,
+            x:x-dx*(1-fraction), z:z-dz*(1-fraction),
+            pitchError:vehicle.rotation.x+body.rotation.x-pitch,
+            rollError:vehicle.rotation.z+body.rotation.z-roll}));
         }
-        const impact = clamp(climb - vertical, 0, 15);
+        takeoff = null;
         body.rotation.x += clamp(vehicle.rotation.x - pitch, -.066, .066);
-        bumpRate -= impact * .17;
-        pitchRate -= impact * .044 * Math.sign(state.speed);
+        const impulse = Math.min(15, impact);
+        bumpRate -= impulse * (.125 + .61 * travel);
+        pitchRate -= impulse * .044 * Math.sign(state.speed);
         settle = .22;
         jump.airborne = false;
         jump.height = jump.time = jump.distance = 0;
@@ -347,23 +429,30 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       decay(cameraY, vehicle.position.y, 10, dt);
     for (const { hub, h, spinner, z: axle } of wheels) {
       const residual = h - mean - hub.position.x * camber + axle * slope;
-      hub.position.y = jump.airborne ? decay(hub.position.y, .359, 13, dt) :
-        .412 + clamp(residual, -.072, .074);
+      hub.position.y = jump.airborne ? decay(hub.position.y, radius - travel*.72, 13, dt) :
+        radius + clamp(residual, -travel, travel);
       hub.rotation.y = axle < 0 ? state.steer * .48 : 0;
-      spinner.rotation.x -= dt * state.speed / .412;
+      spinner.rotation.x -= dt * state.speed / radius;
     }
-    if (snap) return;
+    if (snap) {
+      rig.syncSuspension?.();
+      return;
+    }
     const squat = clamp(state.accel * .0038, -.06, .035);
     const lean = clamp(-state.lateral * .0045, -.078, .078);
     pitchRate += ((squat - body.rotation.x) * 132 - pitchRate * 15) * dt;
     rollRate += ((lean - body.rotation.z) * 112 - rollRate * 13) * dt;
-    bumpRate += ((-body.position.y - Math.abs(state.lateral) * .00056) * 184 - bumpRate * 13) * dt;
+    const spring = 13.56 * Math.pow(profiles.suv.travel / travel, .21);
+    bumpRate += ((-body.position.y - Math.abs(state.lateral) * .00056) * spring*spring - bumpRate * spring*.96) * dt;
     body.rotation.x += pitchRate * dt;
     body.rotation.z += rollRate * dt;
-    body.position.y += bumpRate * dt;
+    body.position.y = clamp(body.position.y + bumpRate * dt,-travel,travel);
+    rig.syncSuspension?.();
   }
 
   function reset() {
+    runId++;
+    takeoff = null;
     pitchRate = rollRate = bumpRate = hitPause = cameraSpeed = 0;
     vertical = settle = 0;
     jump.airborne = false;
@@ -388,7 +477,7 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const pedal = Number(forward) - Number(reverse);
     const steer = Number(left) - Number(right);
     const brake = keys.has(' ');
-    const grip = gameplay.steering();
+    const grip = gameplay.steering() * profile.grip;
     const v = state.speed, speed = Math.abs(v), direction = Math.sign(v);
     const handbrake = !jump.airborne && brake && speed > 4 && steer !== 0;
     state.braking = brake || (pedal * v < -.1);
@@ -409,11 +498,11 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     } else if (pedal * v < 0) {
       next = nearZero(v, 10.5 * dt);
     } else {
-      if (pedal) next += dt * (pedal > 0 ? 8.5 - .22 * speed : -5.5 + .29 * speed);
+      if (pedal) next += dt * (pedal > 0 ? profile.acceleration - .22 * speed : -5.5 + .29 * speed);
       else next = nearZero(v, (2.1 + speed * .16) * dt);
       if (Math.abs(next) > .25) next -= dt * 6 * Math.sin(vehicle.rotation.x);
     }
-    const limit = gameplay.maxSpeed();
+    const limit = profile.limit + gameplay.maxSpeed() - profiles.suv.limit;
     // Ease back to cruise speed after a boost rather than dropping 8 m/s in one tick.
     state.speed = jump.airborne ? next : clamp(next, -7, Math.max(limit, speed - dt * 6));
     state.accel = (state.speed - v) / dt;
@@ -431,8 +520,8 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const nz = state.z + (-c * horizontal - s * state.slip) * dt;
     // Check the leading end as well as the midpoint. Leave the trailing end
     // free to separate from an obstacle when reversing out of a tight spot.
-    const lead = Math.sign(state.speed) * 1.31;
-    if (lead && (blocked(nx - s * lead, nz - c * lead, .98) || blocked(nx, nz, .98))) {
+    const lead = Math.sign(state.speed) * profile.lead;
+    if (lead && (blocked(nx - s * lead, nz - c * lead, profile.collision) || blocked(nx, nz, profile.collision))) {
       if (!hitPause && speed > .7) {
         state.impactSpeed = speed;
         gameplay.impact();
@@ -449,11 +538,11 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       state.z = nz;
       state.heading = heading;
     }
-    const travel = Math.hypot(state.x - vehicle.position.x, state.z - vehicle.position.z);
+    const dx = state.x - vehicle.position.x, dz = state.z - vehicle.position.z;
     vehicle.position.x = state.x;
     vehicle.position.z = state.z;
     vehicle.rotation.y = state.heading;
-    suspension(dt, false, travel);
+    suspension(dt, false, dx, dz);
     syncLights();
 
     // Time based follow, leaving manual look untouched for a beat. Yaw also
@@ -470,13 +559,14 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const rearView = keys.has('b');
     const yaw = rearView ? state.heading + Math.PI : state.yaw;
     const pitch = rearView ? .28 : state.pitch;
-    const distance = (dirt || jump.airborne ? 9.55 : 7.55) + cameraSpeed * .046;
+    const lift = profile.eye - profiles.suv.eye;
+    const distance = (dirt || jump.airborne ? 9.55 : 7.55) + cameraSpeed * .046 + lift*1.68;
     const lead = rearView ? 0 : .68 + cameraSpeed * .064;
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const ground = Math.max(cameraY, vehicle.position.y - .42);
     const boom = distance * Math.cos(pitch);
-    look.set(state.x - s * lead, ground + 1.34, state.z - c * lead);
-    position.set(state.x + s * boom, ground + 1.7 + distance * Math.sin(pitch), state.z + c * boom);
+    look.set(state.x - s * lead, ground + 1.34 + lift, state.z - c * lead);
+    position.set(state.x + s * boom, ground + 1.7 + lift + distance * Math.sin(pitch), state.z + c * boom);
     // Keep the full sight line above the lip even when the center of the
     // vehicle is already down in the trough on the far side.
     if (dirt || jump.airborne) {
@@ -484,12 +574,15 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
         const t = i / 7;
         const x = look.x + (position.x - look.x) * t;
         const z = look.z + (position.z - look.z) * t;
-        position.y = Math.max(position.y, look.y + (heightAt(x,z) + .62 - look.y) / t);
+        position.y = Math.max(position.y, look.y + (heightAt(x,z) + .62 + lift*.4 - look.y) / t);
       }
     }
     return { position, look, fov: (dirt || jump.airborne ? 62 : 56) + cameraSpeed * .32 };
   }
 
-  reset();
-  return { update, camera, reset, syncLights };
+  setVehicle('suv');
+  return { update, camera, reset, syncLights, setVehicle, capturePose, applyPose,
+    setPaint(id) { rig.setPaint?.(id); },
+    get profile() { return profile; }, get rig() { return rig; }
+  };
 }

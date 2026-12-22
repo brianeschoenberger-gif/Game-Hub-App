@@ -1,88 +1,159 @@
-import {trackOffset,trackRise} from './dirt-track.js?v=jump1';
+import {trackOffset,trackRise} from './dirt-track.js?v=arena1';
+import {scoreLanding,launchZone} from './dirt-score.js?v=arena1';
+import {createTargets} from './dirt-smash.js?v=arena1';
+import {createReplay} from './dirt-replay.js?v=arena1';
 
 export const startLine={name:'Pacific Dirt',x:328,z:180};
 export const onDirt=(x,z)=>trackRise(x,z)>0;
+const validLine=(x,z)=>Math.abs(trackOffset(x,z))<=10.1;
+const feet=m=>Math.round(m*3.28084)+' ft';
+const seconds=t=>t.toFixed(2)+' s';
+const positive=n=>Number.isFinite(n)&&n>0?n:0;
 
-// The gantry starts the clock. Cross the two straights and both bends in
-// order and stay on the dirt to register a lap. No penalty for open practice.
-export function createDirtSession({T,scene,state,vehicle,heightAt}){
-  const recordKey='coastal-pacific-dirt-v1';
-  let bestLap=0,lastLap=0,started=null,gate=0,finish=-10,record=false;
-  let previousZ=0;
-  const jump=state.jump;
-  try{
-    const saved=JSON.parse(localStorage.getItem(recordKey));
-    if(saved?.lap>0&&Number.isFinite(saved.lap))bestLap=saved.lap;
-    if(saved?.jump>0&&Number.isFinite(saved.jump))jump.best=saved.jump;
-  }catch{}
+export function createDirtSession({T,scene,state,vehicle,heightAt,driving,gameplay,audio}){
+  const dust=makeDust(T,scene);
+  const targets=createTargets({T,scene,heightAt});
+  const replay=createReplay({T,driving,targets,heightAt});
+  const jump=state.jump,records={};
+  const key=id=>'coastal-pacific-dirt-v1'+(id==='suv'?'':'-'+id);
+  for(const id of ['suv','monster','trophy']){
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(key(id)))}catch{}
+    records[id]={lap:positive(saved?.lap),jump:positive(saved?.jump),score:positive(saved?.score),splits:Array.isArray(saved?.splits)?saved.splits.slice(0,4).map(positive):[]};
+  }
+  let stats,gate,started,previousZ,finish,lastLap,lastScore,lastHits,score,clean,hits,landing,grade,award;
+  let landingId=0,run=0;
+  let splits=[],delta=null,popup='',popupUntil=0;
+  function notify(text,duration=1.1){
+    popup=text;
+    popupUntil=state.time+duration;
+  }
+  const zones=new Set();
   function save(){
-    try{localStorage.setItem(recordKey,JSON.stringify({lap:bestLap,jump:jump.best}))}catch{}
+    try{localStorage.setItem(key(state.vehicleId),JSON.stringify(stats))}catch{}
+  }
+  function newLap(start=null){
+    run++;
+    started=start;
+    gate=score=clean=hits=0;
+    zones.clear();splits=[];delta=null;
+    targets.reset();
   }
   function reset(){
-    started=null;
-    gate=0;
-    finish=-10;
+    stats=records[state.vehicleId];
+    jump.best=stats.jump;
+    jump.last=lastLap=lastScore=lastHits=0;
     previousZ=state.z;
+    finish=-10;popupUntil=0;
+    award=grade='';
+    landing=null;
+    replay.clear();
+    newLap();
     dust.reset();
   }
   addEventListener('coastal-progress-reset',()=>{
-    bestLap=lastLap=jump.last=jump.best=0;
+    for(const id in records){
+      records[id]={lap:0,jump:0,score:0,splits:[]};
+      try{localStorage.removeItem(key(id))}catch{}
+    }
     reset();
-    try{localStorage.removeItem(recordKey)}catch{}
   });
-  const dust=makeDust(T,scene);
+  reset();
+  function settle(){
+    lastLap=state.time-started;
+    finish=state.time;
+    lastScore=score;
+    lastHits=hits;
+    const unlocked=gameplay.recordDirt({score,clean,hits});
+    award=unlocked.includes('trophy')?'Trophy truck unlocked':unlocked.length?'Sunset paint unlocked':'';
+    stats.score=Math.max(stats.score,score);
+    if(!stats.lap||lastLap<stats.lap){
+      stats.lap=lastLap;
+      stats.splits=splits;
+      notify('Personal best   '+seconds(lastLap),2);
+    }else notify('Lap   '+seconds(lastLap),2);
+    save();
+  }
   function update(dt,free){
-    const {x,z,driving,time}=state;
-    const here=onDirt(x,z),onLine=here&&Math.abs(trackOffset(x,z))<=10.1;
+    const {x,z,time}=state;
+    const event=landing;
+    landing=null;
+    const here=onDirt(x,z);
     const crosses=previousZ>168&&z<=168&&x<360;
     previousZ=z;
-    dust.update(dt,vehicle,state,here,heightAt);
-    if(!free||!driving||!onLine){
-      started=null;
-      gate=0;
+    dust.update(dt,vehicle,state,here,heightAt,driving.profile);
+    if(!free||!state.driving||!here||!validLine(x,z)){
+      if(started!==null){
+        if(free&&state.driving){notify('Off course   ·   Lap void');state.message='Lap void. Cross the start line to try again.'}
+        newLap();
+      }
       return;
     }
-    if(jump.landedAt===time&&jump.last===jump.best)save();
     if(crosses){
-      if(gate===4&&started!==null){
-        lastLap=time-started;
-        finish=time;
-        record=!bestLap||lastLap<bestLap;
-        if(record){bestLap=lastLap;save()}
-      }
-      gate=0;
-      started=time;
+      if(gate===4&&started!==null)settle();
+      newLap(time);
     }
     if(started===null)return;
+    targets.update(state,vehicle,driving.profile);
+    if(targets.events.length>hits){
+      audio.smash();
+      notify('Target   +50');
+    }
+    score+=(targets.events.length-hits)*50;
+    hits=targets.events.length;
+    const zone=event&&launchZone(event);
+    const valid=zone&&validLine(event.startX,event.startZ)&&
+      ((zone==='main'&&gate===0)||(zone!=='main'&&gate===2));
+    if(valid){
+      landingId++;
+      if(event.distance>stats.jump){jump.best=stats.jump=event.distance;save()}
+      grade='';
+      if(!zones.has(zone)){
+        zones.add(zone);
+        const result=scoreLanding(event);
+        clean+=Number(result.clean);
+        score+=result.points;
+        notify((result.clean?'Clean landing':'Touchdown')+'   +'+result.points);
+        grade=(result.clean?'Clean':'Landed')+'  +'+result.points;
+      }
+    }
+    replay.capture(time,valid?event:null);
+    const before=gate;
     if(gate===0&&z<56&&x<360)gate=1;
     if(gate===1&&x>382&&z>=72)gate=2;
     if(gate===2&&x>382&&z>=173)gate=3;
     if(gate===3&&x<360&&z>196)gate=4;
-  }
-  const feet=m=>Math.round(m*3.28084)+' ft';
-  const seconds=t=>t.toFixed(2)+' s';
-  function readout(){
-    const {time,x,z}=state;
-    const nearStart=started===null&&Math.hypot(x-startLine.x,z-startLine.z)<14;
-    let title='Pacific Dirt';
-    let tip=nearStart?'Hold W for the big jump':'Follow the arrows clockwise';
-    if(started!==null){
-      title+='   /   '+seconds(time-started);
-      tip=['Take the big jump','Bank right at the flags','Clear the doubles','Turn right around the bend','Cross the start line'][gate];
-      if(gate===0&&z<118)tip='Bank right at the flags';
+    if(gate!==before){
+      splits.push(time-started);
+      const best=stats.splits[before];
+      delta=best?time-started-best:null;
     }
-    let stats=jump.best?'Best jump '+feet(jump.best):'Clockwise circuit';
-    if(bestLap)stats+='  ·  Best lap '+seconds(bestLap);
-    if(time-finish<3)tip=(record?'Best lap  ':'Lap  ')+seconds(lastLap);
-    if(time-jump.landedAt<1.35)tip='Landed  '+feet(jump.last);
-    if(jump.airborne)tip=feet(jump.distance)+'  ·  '+jump.time.toFixed(1)+' s in the air';
-    return {title,tip,stats};
+  }
+  function atPit(){
+    return !jump.airborne&&Math.abs(state.speed)<.5&&Math.hypot(state.x-startLine.x,state.z-startLine.z)<14;
+  }
+  function readout(){
+    const {time,z}=state;
+    const title='Pacific Dirt   /   '+(started===null?driving.profile.name:seconds(time-started));
+    let tip=started===null?'Cross the start line clockwise':
+      ['Take the big jump','Bank right at the flags','Clear the doubles','Turn right around the bend','Cross the start line'][gate];
+    if(atPit())tip=document.body.classList.contains('touch-drive')?'Hold ↑ to launch':'Hold W to launch  ·  K change vehicle';
+    if(started!==null&&gate===0&&z<118)tip='Bank right at the flags';
+    if(time-jump.landedAt<1.5)tip='Landed   /   '+feet(jump.last);
+    if(jump.airborne)tip=feet(jump.distance)+'   /   '+jump.time.toFixed(1)+' s airborne';
+    if(time-finish<3)tip=(award||'Lap '+seconds(lastLap))+'   /   '+lastScore+' pts';
+    const statsText=[stats.jump?'Best '+feet(stats.jump):'Clockwise circuit',stats.lap?seconds(stats.lap):'',stats.score?stats.score+' pts':''].filter(Boolean).join('  ·  ');
+    const split=started===null?'':'Sector '+(gate+1)+'/5'+(delta===null?'':'   /   '+(delta>0?'+':'−')+seconds(Math.abs(delta))+' vs best');
+    return {title,tip,stats:statsText,score,hits,clean,gate,split,behind:delta>0,
+      running:started!==null,popup:time<popupUntil?popup:''};
   }
   function snapshot(){
     return {onDirt:onDirt(state.x,state.z),gate,elapsed:started===null?null:state.time-started,
-      lastLap,bestLap,...jump};
+      lastLap,bestLap:stats.lap,bestScore:stats.score,...jump,vehicle:state.vehicleId,
+      run,delta,splits,valid:started!==null,score,clean,hits,lastScore,lastHits,landingId,grade,
+      replay:replay.snapshot(),debris:targets.count,...gameplay.garage()};
   }
-  return {update,reset,readout,snapshot};
+  return {update,reset,readout,snapshot,replay,atPit,land:event=>{landing=event;audio.touchdown(event.impact)}};
 }
 
 // One batch of small, translucent dust puffs. They drift from the rear
@@ -119,7 +190,7 @@ function makeDust(T,scene){
   let head=0,budget=0;
   function reset(){ages.fill(0);alpha.fill(0);cloud.visible=false;budget=0}
   reset();
-  function update(dt,vehicle,state,here,heightAt){
+  function update(dt,vehicle,state,here,heightAt,profile){
     const speed=Math.abs(state.speed),j=state.jump;
     if(here&&state.driving&&!j.airborne&&speed>2){
       budget+=dt*Math.min(44,speed*2.3);
@@ -129,8 +200,8 @@ function makeDust(T,scene){
         budget--;
         head=(head+1)%count;
         const i=head*3,side=head%2?1:-1;
-        arr[i]=state.x+s*1.4+c*side*.95;
-        arr[i+2]=state.z+c*1.4-s*side*.95;
+        arr[i]=state.x+s*profile.halfBase+c*side*profile.halfWidth;
+        arr[i+2]=state.z+c*profile.halfBase-s*side*profile.halfWidth;
         arr[i+1]=heightAt(arr[i],arr[i+2])+.31;
         velocity[i]=(Math.random()-.5)*1.35+side*c;
         velocity[i+1]=.48+Math.random()*.8;

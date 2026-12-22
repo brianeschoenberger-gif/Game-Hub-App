@@ -1,0 +1,21 @@
+.coastal-player {
+  height:100vh;height:100dvh;display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  background:#08141c;
+}
+.coastal-player .top-nav {padding:.7rem 1.3rem;background:#08141c}
+.coastal-player nav a:first-child {color:#ffce89}
+.coastal-player .player-page {padding:0 .8rem .8rem}
+.coastal-player .player-layout {height:100%;padding:0}
+.coastal-player .player-frame {display:block;height:100%;min-height:0}
+.coastal-player .player-layout :is(h1,.meta) {
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;
+}
+@media(max-width:700px),(max-height:510px) {
+  .coastal-player .top-nav {padding:.42rem .7rem;font-size:12px}
+  .coastal-player nav a {margin-left:.65rem}
+  .coastal-player .brand {font-size:14px}
+  .coastal-player .player-page {padding:0}
+  .coastal-player .player-frame {border-radius:0}
+}
+@media(max-width:360px){.coastal-player nav a:first-child{display:none}}

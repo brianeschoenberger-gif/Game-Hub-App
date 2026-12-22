@@ -30,12 +30,20 @@ export function trackRise(x,z) {
   if(offset>=12)return 0;
   const edge=Math.abs(offset);
   const bend=smooth(42,56,Math.abs(z-126));
-  const bank=bend*1.32*smooth(0,8.5,offset);
+  // Retain the easy inside line. The outer banking steepens progressively
+  // above the racing groove and rolls over smoothly at the shoulder.
+  const bank=bend*(1.32*smooth(0,8.5,offset)+.6*smooth(2.5,8.5,offset));
   const shoulder=.29*smooth(7.3,9.5,edge);
   let jump=0;
   if(z>north && z<south && edge<12) {
     if(x<cx) {
       jump=kicker(140-z,3,.47,4,9);
+      // On the northbound straight the high line is left of the rider.
+      // Both wheel pairs of a centred truck stay on the original profile.
+      if(offset>1.75 && z>130 && z<157) {
+        const high=kicker(140-z,3.95,.55,4.3,9.6);
+        jump+=(high-jump)*smooth(1.75,4.25,offset);
+      }
       // A 24 m lip-to-crest gap with a continuous floor and a long runout.
       jump+=2.7*smooth(123,116,z)*smooth(97,116,z);
     } else {
@@ -176,7 +184,7 @@ export function buildDirtTrack({T,scene,groundAt}) {
   }
   // More cross-sections along the sloped shoulders than on the flat racing line.
   const offsets=[];
-  for(let i=-13;i<=12;i+=i>=-6&&i<6 ? 2 : .5)offsets.push(i);
+  for(let i=-13;i<=12;i+=i>=-6&&i<2 ? 2 : .5)offsets.push(i);
   surface(offsets,track,false);
   surface([-radius,-13],field,true);
 }

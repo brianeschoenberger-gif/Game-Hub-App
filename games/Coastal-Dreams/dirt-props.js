@@ -78,6 +78,21 @@ export function buildDirtProps({T,scene,heightAt}) {
     ctx.fillText('DIRT',0,0,294);
     ctx.restore();
   }
+  // Contrasting boards at the fork. The yellow double crest is repeated
+  // in chalk on the face of the taller takeoff, visible from a low chase view.
+  for(const i of [0,1]){
+    const y=294+i*324, tone=i?white:yellow;
+    rect(tone,1152,y,864,280);
+    rect(ink,1161,y+9,846,262);
+    ctx.font='italic 900 125px Arial, sans-serif';
+    ctx.fillStyle=tone;
+    ctx.fillText(i?'MAIN LINE':'HIGH LINE',1378,y+185,596);
+    for(const dy of (i?[98]:[57,143])){
+      stripe(1267,y+dy,16,76,78,tone);
+      stripe(1267,y+dy,16,76,-78,tone);
+    }
+  }
+  rect('#efc456',1152,928,80,80);
   const atlas=new T.CanvasTexture(canvas);
   atlas.colorSpace=T.SRGBColorSpace;
   atlas.anisotropy=4;
@@ -85,6 +100,31 @@ export function buildDirtProps({T,scene,heightAt}) {
     for(const v of [a,b,c,c,b,d]) {
       panels.push(v.x,v.y,v.z);
       uv.push((x+(v===b||v===d?w:0))/2048,1-(y+(v===a||v===b?h:0))/1024);
+    }
+  }
+  for(const [i,x] of [315.85,340.3].entries()){
+    const z=157.3, yaw=i?-.42:.42;
+    const dx=Math.cos(yaw),dz=-Math.sin(yaw);
+    const y=ground(x,z)+2.04;
+    const at=(u,v)=>V(x+dx*u,y+v,z+dz*u);
+    for(const u of [-1.72,1.72]) {
+      const foot=at(u,0);
+      const h=ground(foot.x,foot.z)-.31;
+      box(steel,foot.x,(h+y)/2,foot.z,.116,y-h,.116,yaw);
+    }
+    box(ink,x+.11*dz,y,z-.11*dx,4.96,1.64,.17,yaw);
+    panel(at(-2.44,-.79),at(2.44,-.79),at(-2.44,.79),at(2.44,.79),
+      1153,295+i*324,862,278);
+  }
+  // Short strips conform to the curved run-up without cutting into the dirt.
+  for(const z of [153,149,145])for(const side of [-1,1]){
+    function chalk(t,back) {
+      const x=322.5+side*t*1.38, pz=z+1.54*t+back;
+      return V(x,ground(x,pz)+.032,pz);
+    }
+    for(let j=0;j<5;j++){
+      const t=j/5,u=(j+1)/5;
+      panel(chalk(t,.63),chalk(u,.63),chalk(t,0),chalk(u,0),1158,934,68,68);
     }
   }
   // Twin lattice towers stand beyond both shoulders. Size the clear opening
@@ -142,7 +182,7 @@ export function buildDirtProps({T,scene,heightAt}) {
       left=a;right=b;
     }
   }
-  for(const [i,[x,z]] of [[315,159],[315,150],[315,103],[315,94],[315,85],
+  for(const [i,[x,z]] of [[315,144.6],[315,150],[315,103],[315,94],[315,85],
     [340,155],[340,146],[380,83],[380,92],[404,122],[404,131],
     [404,164],[404,173],[340,184]].entries())flag(x,z,i);
 
@@ -249,7 +289,9 @@ export function buildDirtProps({T,scene,heightAt}) {
     solid(stem,'#65513d',a.clone().lerp(b,.5),r,v.length(),r,rot.setFromUnitVectors(up,v.normalize()));
   }
   function tree(x,z) {
-    const h=8+rnd()*7, r=h*.023, root=V(x,ground(x,z)-.76,z);
+    // Keep the crown out of the flight path beside the high line.
+    const jumpSide=x<315 && z>95 && z<155;
+    const h=jumpSide?6.5+rnd()*1.5:8+rnd()*7, r=h*.023, root=V(x,ground(x,z)-.76,z);
     const fork=root.clone().add(V(rnd()-.5,h*.39,rnd()-.5));
     branch(root,fork,r*1.43);
     const tone=['#cad6b6','#dce1a4','#b8d5cf'][Math.floor(rnd()*3)];

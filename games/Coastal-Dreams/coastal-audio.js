@@ -9,9 +9,11 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
   try { on = on && localStorage.getItem(setting) !== 'off'; } catch {}
 
   let ctx, master, noise, wind, ocean, road, skid, motor, engineGain, exhaust;
+  let waves, voice = 'suv', flying = false;
+  const transients = new Set();
   let gear = 0, driving = !!state.driving, lastTime = -1, lastMode = '', lastAudible = false;
   let birdAt = 2, trafficAt = 1, hornAt = -1, impactAt = -1;
-  const active = () => on && !failed && !document.hidden && !blurred &&
+  const active = () => on && !failed && !document.hidden && !blurred && !state.replaying &&
     (state.mode === 'play' || state.mode === 'results' ||
       ((state.mode === 'surf' || state.mode === 'sail' || state.mode === 'home') && !isPaused()));
 
@@ -51,11 +53,18 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
     road = bed(570, 0.8);
     skid = bed(1550, 4.5);
 
-    // A four-stroke six-cylinder fires three times per revolution. Accent those
-    // pulses but leave a little uneven crankshaft rumble underneath.
+    // Reuse one motor. The road six fires three times per revolution, the
+    // monster V8 accents four pulses over a heavy second harmonic and the
+    // short-course six carries more high harmonics through the exhaust.
     motor = ctx.createOscillator();
-    const harmonics = Float32Array.of(0, .24, .15, 1, .19, .13, .62, .09, .18, .48, .09, .06, .25, .05, .04, .15);
-    motor.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length), harmonics));
+    const wave = (...partials) => ctx.createPeriodicWave(
+      new Float32Array(partials.length), Float32Array.from(partials));
+    waves = {
+      suv: wave(0, .24, .15, 1, .19, .13, .62, .09, .18, .48, .09, .06, .25, .05, .04, .15),
+      monster: wave(0, .37, .88, .27, 1, .18, .55, .09, .62, .19, .1, .04, .34, .07, .1, .03, .21),
+      trophy: wave(0, .08, .16, .93, .08, .16, 1, .14, .04, .68, .19, .07, .53, .05, .04, .4, .11, .05, .19)
+    };
+    motor.setPeriodicWave(waves.suv);
     motor.frequency.value = 14;
     engineGain = volume(master);
     exhaust = ctx.createBiquadFilter();
@@ -110,6 +119,8 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
     if (from !== to) pitch.exponentialRampToValueAtTime(to, end);
     source.start(start);
     source.stop(end + .015);
+    transients.add(source);
+    source.onended = () => transients.delete(source);
   }
 
   function door(entering) {
@@ -139,16 +150,30 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
   function audioUpdate(force = false) {
     if (!ctx || failed) return;
     const t = ctx.currentTime, mode = state.mode, audible = active();
+    const nextVoice = state.vehicleId === 'monster' || state.vehicleId === 'trophy' ? state.vehicleId : 'suv';
+    const airborne = !!(state.driving && state.jump?.airborne);
     // The HUD and simulation can both request updates within the same frame.
     if (!force && mode === lastMode && driving === !!state.driving &&
-        audible === lastAudible && t - lastTime < .027) return;
+        audible === lastAudible && nextVoice === voice && flying === airborne && t - lastTime < .027) return;
     lastMode = mode;
     lastTime = t;
     if (audible !== lastAudible) {
       master.gain.setTargetAtTime(audible ? .67 : 0, t, .018);
+      // Cancel delayed impacts and their tails so a quick resume cannot
+      // bring back fragments of a sound from before a pause or replay.
+      if (!audible) {
+        for (const source of transients) source.stop(t + .018);
+        transients.clear();
+      }
       lastAudible = audible;
     }
     if (!audible) return;
+    if (nextVoice !== voice) {
+      voice = nextVoice;
+      motor.setPeriodicWave(waves[voice]);
+      gear = 0;
+    }
+    flying = airborne;
     if (driving !== !!state.driving) {
       driving = !!state.driving;
       if (mode === 'play') door(driving);
@@ -173,16 +198,23 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
     // Shift with hysteresis, so cruising near a shift point doesn't hunt.
     if (gear < 3 && speed > [7.8, 14.5, 22.5][gear]) gear++;
     if (gear > 0 && speed < [0, 5.5, 11.8, 18.5][gear]) gear--;
-    const rpm = 810 + 23 * Math.sin(t * 7) + speed * [375, 228, 158, 116][gear] + load * 310;
-    motor.frequency.setTargetAtTime(rpm / 60, t, .096);
-    engineGain.gain.setTargetAtTime(inCar ? .046 + .04 * load + speed * .0012 : 0, t, .06);
-    exhaust.frequency.setTargetAtTime(200 + 600 * load + rpm * .045, t, .085);
-    road.level.setTargetAtTime(.057 * clamp(speed / 23), t, .13);
-    road.hz.setTargetAtTime(370 + 24 * speed, t, .18);
+    const monster = voice === 'monster', trophy = voice === 'trophy';
+    const base = monster ? 680 : trophy ? 1130 : 810;
+    const gearing = monster ? .78 : trophy ? 1.29 : 1;
+    const idle = monster ? 49 * Math.sin(5 * t) + 32 * Math.cos(11 * t) : 23 * Math.sin(t * 7);
+    const rpm = base + idle + gearing * (speed * [375, 228, 158, 116][gear] + load * 310)
+      + (flying && throttle ? 710 * gearing : 0);
+    motor.frequency.setTargetAtTime(rpm / 60, t, trophy ? .068 : .096);
+    const power = monster ? 1.36 : trophy ? .95 : 1;
+    engineGain.gain.setTargetAtTime(inCar ? power * (.046 + .04 * load + speed * .0012) : 0, t, .06);
+    exhaust.frequency.setTargetAtTime((200 + 600 * load + rpm * .045) * gearing, t, .085);
+    // Free-revving engines stay audible in the air, without tire hiss or scrub.
+    road.level.setTargetAtTime(flying ? 0 : .057 * clamp(speed / 23), t, flying ? .014 : .13);
+    road.hz.setTargetAtTime((370 + 24 * speed) * (monster ? .67 : 1), t, .18);
     const lateral = Math.abs(state.lateral || 0), slip = Math.abs(state.slip || 0);
     const hardBrake = state.braking && speed > 7 ? clamp((-(state.accel || 0) - 6) / 7) : 0;
     const scrub = inCar ? clamp(Math.max((lateral - 6) / 7, slip / 4, hardBrake)) : 0;
-    skid.level.setTargetAtTime(.15 * scrub, t, .045);
+    skid.level.setTargetAtTime(flying ? 0 : .15 * scrub, t, flying ? .014 : .045);
     skid.hz.setTargetAtTime(1300 + speed * 17 + 110 * Math.sin(t * 23), t, .025);
   }
 
@@ -202,6 +234,28 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
     sound(116, 37, .34, .16 * strength, 0, 'triangle', .004);
     sound(650, 85, .33, .42 * strength, 0, 'noise', .002);
     sound(2400, 600, .16, .09 * strength, .04, 'noise');
+  }
+
+  function touchdown(impact) {
+    if (!ctx || !active() || !state.driving || state.mode !== 'play' || isPaused()) return;
+    const strength = .18 + .82 * clamp((impact || 0) / 13);
+    const heavy = state.vehicleId === 'monster';
+    // Four tire contacts merge into a low thump, then loose dirt scatters
+    // and the springs unload. Harder landings carry a brief chassis knock.
+    sound(heavy ? 84 : 119, heavy ? 33 : 49, .31, .17 * strength, 0, 'triangle', .005);
+    sound(354, 83, .34, .38 * strength, 0, 'noise', .007);
+    sound(1690, 460, .39, .117 * strength, .037, 'noise', .018);
+    if (strength > .54) sound(195, 109, .14, .063 * strength, .081, 'sine', .004);
+  }
+
+  function smash() {
+    if (!ctx || !active() || !state.driving || state.mode !== 'play' || isPaused()) return;
+    // A hollow foam slap with shorter, softer bounces spreading to the sides.
+    const strength = .4 + .6 * clamp(Math.abs(state.speed || 0) / 19);
+    sound(340, 109, .16, .135 * strength, 0, 'triangle', .003);
+    sound(1540, 230, .24, .32 * strength, 0, 'noise', .002);
+    sound(2260, 481, .16, .17 * strength, .051, 'noise', .004, -.43);
+    sound(947, 217, .22, .14 * strength, .111, 'noise', .005, .51);
   }
 
   function horn() {
@@ -227,7 +281,7 @@ export function createCoastalAudio({state, keys, isPaused = () => state.coursePa
   document.addEventListener('visibilitychange', () => audioUpdate(true));
 
   return {
-    ensureAudio, audioUpdate, toggle, enabled: () => on, impact, horn,
+    ensureAudio, audioUpdate, toggle, enabled: () => on, impact, horn, touchdown, smash,
     tone: (freq, duration = .2, gain = .04) => sound(freq, freq, duration, Math.min(.065, gain)),
     pickup: () => phrase([587.33, 739.99, 880], .085),
     finish: () => phrase([293.66, 440, 554.37, 659.25, 880, 1174.66], .125)

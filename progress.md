@@ -84,3 +84,10 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 
 - Rendered a silent 14-second loop and a still image from the Golden Road dusk camera. The Coastal Dreams detail page plays the loop without loading the game, with a pause control, a mobile layout and a still image for reduced motion or data saving.
 - Verified playback and looping in Chromium and checked six screen sizes. Four browser tests cover play and pause, navigation, reduced motion, video failure and an unrelated game page. Metadata and script validation passed.
+
+## 2026-12-21 - Pacific Dirt and the Coastal Dreams second pass
+
+- Dirt jumps and Drive track start a fresh player in High Tide, the monster truck. K cycles vehicles while stopped at the gantry. U switches truck paint after a scored lap. Three clean landings and two breakaway stacks on one lap unlock Riptide. Y plays or skips the best jump. X retries and H returns to the SUV at home.
+- Added the optional high line, bank refinements, individual records and gate comparisons, target debris, slow-motion playback, engine and landing audio, coastal scenery and touch driving. The player fills the available Game Hub viewport. The iframe sandbox and detail page preview are unchanged.
+- Verified 18 Chromium and scoring tests, including the invalid infield record, 20-lap replay bounds, older saves and blocked storage, keyboard and two-finger controls, both trucks, story delivery, free roam, walking and preview. Reviewed day, dusk, airborne and replay captures. Touch tests use emulated hardware.
+- See [the implementation roadmap](docs/pacific-dirt/ROADMAP.md) and [second pass](docs/pacific-dirt/SECOND-PASS.md). Future checks include device performance on physical phones and controller tuning.

@@ -1,0 +1,293 @@
+{
+  "project": "Coastal Dreams / Pacific Dirt",
+  "roadmap": "ROADMAP.md",
+  "baseline": "d337eba29e528e009192ef32decfa2a7c7f7fba2",
+  "tasks": [
+    {
+      "id": "T1",
+      "owner": "Lead",
+      "title": "Put the player in the truck",
+      "status": "done",
+      "after": [],
+      "files": [
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/index.html",
+        "games/Coastal-Dreams/interface.js",
+        "games/Coastal-Dreams/coastal.css",
+        "games/Coastal-Dreams/dirt-session.js",
+        "games/Coastal-Dreams/vehicle-profiles.js"
+      ],
+      "work": "Share profile values and builder signatures with T2 and T3 first. Connect their work as it arrives for T4. Wire explicit Dirt jumps and Drive track entries, a stopped pit selector and safe SUV restoration. Consume landing events, move record decisions to the session and expose the active vehicle and bests.",
+      "done": "Both shortcuts put a new player in the monster truck at rest. A road arrival keeps the SUV. Switching at the start cannot preserve a partial lap. An invalid jump cannot improve a later saved record. X, H, jobs and travel behave as specified.",
+      "evidence": [
+        "Chromium passed monster and legacy SUV laps, infield rejection, record reload, map and H. Checked launch, peak, touchdown and dusk. Physics checked at 60 and 120 Hz."
+      ]
+    },
+    {
+      "id": "T2",
+      "owner": "Physics",
+      "title": "Make weight, takeoff and landing convincing",
+      "status": "done",
+      "after": [],
+      "files": [
+        "games/Coastal-Dreams/driving.js"
+      ],
+      "work": "Own setVehicle(id) and accept a registry of rig builders for current and future vehicles. Hide inactive meshes, shadows and lamps. Use the active rig dimensions for four contact samples, spin, damping, collision footprint and chase camera. Emit immutable takeoff and landing data before clearing transient fields. Provide pose capture and application for replay.",
+      "done": "At crawl, stock and boost speeds there are no false launches on flat ground or repeated landing events after a bounce. The main jump and return pair remain controllable. The SUV passes the original lap thresholds.",
+      "evidence": [
+        "Chromium passed monster and legacy SUV laps, infield rejection, record reload, map and H. Checked launch, peak, touchdown and dusk. Physics checked at 60 and 120 Hz."
+      ]
+    },
+    {
+      "id": "T3",
+      "owner": "Vehicle art",
+      "title": "Build an original monster truck",
+      "status": "done",
+      "after": [],
+      "files": [
+        "games/Coastal-Dreams/monster-truck.js"
+      ],
+      "work": "Build a lifted pickup with chunky tread, visible axles, shocks, grille and working lamps using local Three.js. Match the agreed four-wheel rig. Batch static geometry and reuse wheel parts.",
+      "done": "The rig fits the gantry and its tires clear the fenders at full steering and spring travel. Day and dusk views show working lights and landing compression. Switching vehicles hides the inactive body, wheels and shadow.",
+      "evidence": [
+        "Chromium passed monster and legacy SUV laps, infield rejection, record reload, map and H. Checked launch, peak, touchdown and dusk. Physics checked at 60 and 120 Hz."
+      ]
+    },
+    {
+      "id": "T4",
+      "owner": "QA",
+      "title": "Prove both vehicles and catch invalid records",
+      "status": "done",
+      "after": [],
+      "files": [
+        "tests/coastal-dreams.spec.ts"
+      ],
+      "work": "Reuse openGame, snapshot and the existing keyboard lap driver. Parameterize SUV and monster. Add entry, in-air exit, off-course record, restart, vehicle selection, reload and home checks. Keep existing thresholds.",
+      "done": "Show a failing case for an invalid record before the fix or a minimal deterministic reproduction. Both vehicle runs, a seeded legacy save and a post-reset Golden Road drive pass after integration.",
+      "evidence": [
+        "Chromium passed monster and legacy SUV laps, infield rejection, record reload, map and H. Checked launch, peak, touchdown and dusk. Physics checked at 60 and 120 Hz."
+      ]
+    },
+    {
+      "id": "G1",
+      "owner": "Lead",
+      "title": "Accept a playable truck lap",
+      "status": "done",
+      "after": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "files": [
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/index.html",
+        "games/Coastal-Dreams/dirt-session.js",
+        "progress.md"
+      ],
+      "work": "Verify the combined rig, session events and both entry paths. Check import versions. Run all common tests and inspect takeoff, apex, touchdown and return home.",
+      "done": "Pass Gate 1 and the common checks. Attach the tested revision, test summary and visual evidence. Release the next four cards together.",
+      "evidence": [
+        "Both vehicles finish the original lap. Monster cleared 27.09 m on the main jump. All four tire samples follow the selected profile."
+      ]
+    },
+    {
+      "id": "S1",
+      "owner": "Lead",
+      "title": "Score a complete clockwise stunt lap",
+      "status": "done",
+      "after": [
+        "G1"
+      ],
+      "files": [
+        "games/Coastal-Dreams/dirt-score.js",
+        "games/Coastal-Dreams/dirt-session.js",
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/coastal.css",
+        "games/Coastal-Dreams/interface.js",
+        "games/Coastal-Dreams/index.html"
+      ],
+      "work": "Share a sample lap result and hit event with S4 first. Implement the three-zone scoring rule and one eligibility decision used by timer, HUD, record writes and lap settlement. Expose score, landing grade, hit count and next objective. Wire the course and targets as they arrive for S4.",
+      "done": "The worked scoring example passes exactly. Invalid routes and duplicate events pay nothing extra. A completed result is committed once and the next lap starts at zero. Standalone practice keeps distance feedback.",
+      "evidence": [
+        "Verified the 470-point example and one score settlement at the gantry. Adjusted clean impact limit to 9 m/s after measuring all three vehicles."
+      ]
+    },
+    {
+      "id": "S2",
+      "owner": "Course",
+      "title": "Add a larger optional jump and shape the bends",
+      "status": "done",
+      "after": [
+        "G1"
+      ],
+      "files": [
+        "games/Coastal-Dreams/dirt-track.js",
+        "games/Coastal-Dreams/dirt-props.js"
+      ],
+      "work": "Give S1, S3 and S4 the launch IDs and two reachable anchor coordinates first. Use the same height function for rendered dirt and tire contacts. Build a clearly marked higher line beside the main jump and refine the banks. Keep an approachable center line.",
+      "done": "Target at least 0.5 m more peak car.y on the optional line at matched truck speed and heading. SUV and truck can still finish the center route without hitting a target. Both approaches, gantry, landing areas and Nardo entrance stay clear.",
+      "evidence": [
+        "Matched 19.5 m/s approach. High line peaks at 7.94 m vs 6.10 m in the center. Both retain a single touchdown."
+      ]
+    },
+    {
+      "id": "S3",
+      "owner": "Obstacles",
+      "title": "Make two optional targets break cleanly",
+      "status": "done",
+      "after": [
+        "G1"
+      ],
+      "files": [
+        "games/Coastal-Dreams/dirt-smash.js"
+      ],
+      "work": "Use the supplied anchors for two breakaway stacks away from the center line. Sweep the vehicle footprint and check vertical overlap. Pool debris and expose seeded hit events for replay. Keep static road collisions unchanged.",
+      "done": "A ground strike breaks the stack once. Jumping entirely over it leaves it intact. Both can be reached within a legal lap. No more than 64 fragments are live. Retry and the next lap rebuild both without leaking meshes.",
+      "evidence": [
+        "Ground sweep hits once, a high pass misses. A single stack gave 50 points before launch. The pool is limited to 48 pieces."
+      ]
+    },
+    {
+      "id": "S4",
+      "owner": "QA",
+      "title": "Test scoring, shortcuts and breakables",
+      "status": "done",
+      "after": [
+        "G1"
+      ],
+      "files": [
+        "tests/coastal-dreams.spec.ts",
+        "tests/dirt-score.spec.ts"
+      ],
+      "work": "Add deterministic scoring fixtures and browser runs for the optional jump, clean and hard landings, target hits, high misses, wrong-way travel, missed gates, waypoint, pause and reset.",
+      "done": "Assert the published example, no duplicate settlement, invalidation on shortcuts and zero partial score carryover. Complete both routes using visible controls. The original easy line still passes Gate 1.",
+      "evidence": [
+        "Chromium verified both routes, pause, air reset, blocked writes, an invalid landing, waypoint cancellation and record reload."
+      ]
+    },
+    {
+      "id": "G2",
+      "owner": "Lead",
+      "title": "Accept a scored stunt lap",
+      "status": "done",
+      "after": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "files": [
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/index.html",
+        "games/Coastal-Dreams/dirt-session.js",
+        "progress.md"
+      ],
+      "work": "Verify surface, anchors and hit order on the combined revision. Inspect both lines and compare the event log against the HUD and stored result.",
+      "done": "Pass Gate 2 and repeat Gate 1. Save one clean and one invalid event trace for the replay and garage workers. Confirm live scoring works without either later feature.",
+      "evidence": [
+        "A full-throttle inside lap broke both targets and achieved three clean landings. The center and high lines remain playable."
+      ]
+    },
+    {
+      "id": "R1",
+      "owner": "Lead",
+      "title": "Connect replay and garage controls",
+      "status": "done",
+      "after": [
+        "G2"
+      ],
+      "files": [
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/index.html",
+        "games/Coastal-Dreams/interface.js",
+        "games/Coastal-Dreams/coastal.css",
+        "games/Coastal-Dreams/dirt-session.js",
+        "games/Coastal-Dreams/vehicle-profiles.js"
+      ],
+      "work": "Share the trophy profile, pose fields and replay callbacks with R2 and R3 first. Connect changes as they arrive for R4. Expose race time, replay state, clip samples and live debris count to tests. Wire the lap result to progression and the qualifying jump to replay. Add a visible replay command, exit, pit vehicle and paint choices and the next unlock hint. Freeze gameplay before every world update during replay.",
+      "done": "Players can watch or skip, resume exactly where they left off and choose earned items while stopped. Competing modes never process the same input. Normal Golden Road menus and controls still work.",
+      "evidence": [
+        "Verified pit selection with K, paint with U, playback and skip with Y, retry with X and return with H."
+      ]
+    },
+    {
+      "id": "R2",
+      "owner": "Replay",
+      "title": "Play the best landed jump in slow motion",
+      "status": "done",
+      "after": [
+        "G2"
+      ],
+      "files": [
+        "games/Coastal-Dreams/dirt-replay.js"
+      ],
+      "work": "Capture a fixed window of poses and target events. Retain one best clip. Interpolate the rig and camera at reduced speed and reconstruct only visible target effects. Restore the live pose and view on exit.",
+      "done": "Two plays and one early skip leave the authoritative state and saved data unchanged. No repeated impact, award or audio. Capture stays bounded after 20 laps. The camera keeps the landing in view.",
+      "evidence": [
+        "Two replays and a skip left the car, timer, scores, unlocks and storage unchanged. Buffer stress test covered 20 laps."
+      ]
+    },
+    {
+      "id": "R3",
+      "owner": "Garage",
+      "title": "Unlock paint and a second off-road vehicle",
+      "status": "done",
+      "after": [
+        "G2"
+      ],
+      "files": [
+        "games/Coastal-Dreams/gameplay.js",
+        "games/Coastal-Dreams/dirt-garage.js",
+        "games/Coastal-Dreams/monster-truck.js",
+        "games/Coastal-Dreams/trophy-truck.js"
+      ],
+      "work": "Grant a sunset livery and then an original short-course truck from valid lap results. Use stable IDs, a distinct silhouette and a documented handling difference. Add validated progression defaults, save, load, selection and erase support.",
+      "done": "Each reward unlocks once. Reload restores valid choices. Legacy and corrupt values fall back safely. A new vehicle can complete the course. Progress reset clears dirt rewards and records while preserving preferences.",
+      "evidence": [
+        "Sunset paint and Trophy unlock and persist. The short-course truck completed a full lap. Erase returned to default settings."
+      ]
+    },
+    {
+      "id": "R4",
+      "owner": "QA",
+      "title": "Stress replay, rewards and old saves",
+      "status": "done",
+      "after": [
+        "G2"
+      ],
+      "files": [
+        "tests/coastal-dreams.spec.ts"
+      ],
+      "work": "Test replay, skip, held keys, map, photo, pause, restart, home, re-entry, duplicate awards, blocked storage, old saves, erase and the unlocked truck. Compare live state before and after playback.",
+      "done": "Prove gameplay time and results stay fixed through replay. Check 20 repeated retries and clip captures with bounded counts. All available vehicles finish a lap. No new console or WebGL errors.",
+      "evidence": [
+        "Chromium exercised both trucks and SUV using visible inputs. Isolated tests verified thresholds, reward deduplication, target reset and bounded replay."
+      ]
+    },
+    {
+      "id": "G3",
+      "owner": "Lead",
+      "title": "Accept replay, unlocks and the combined build",
+      "status": "done",
+      "after": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "files": [
+        "games/Coastal-Dreams/scene.js",
+        "games/Coastal-Dreams/index.html",
+        "games/Coastal-Dreams/dirt-session.js",
+        "progress.md"
+      ],
+      "work": "Verify replay, garage and import versions on the combined build. Run all gates, then record remaining limits, test evidence and a rollback point before any release.",
+      "done": "All three gates and common checks pass. Record a clean install and an upgraded save. Hand off the tested build for release. Track any later publication separately.",
+      "evidence": [
+        "Combined Chromium and visual checks covered the course, normal activities and hero preview. See progress.md for release evidence.",
+        "All 18 combined checks passed. Previous release d337eba. New controls and scenery verified on the integrated build."
+      ]
+    }
+  ]
+}

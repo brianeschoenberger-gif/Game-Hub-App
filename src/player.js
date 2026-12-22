@@ -37,6 +37,13 @@ async function renderPlayer() {
     const safeTopic = escapeHtml(game.newsTopic);
     const safeGameUrl = withVersion(resolveGamePath(game.gamePath), !/^https?:\/\//i.test(game.gamePath));
 
+    if (game.slug === 'coastal-dreams') {
+      document.body.classList.add('coastal-player');
+      const details = document.createElement('a');
+      details.textContent = 'Coastal Dreams';
+      details.href = './game.html?slug=coastal-dreams';
+      document.querySelector('.top-nav nav').prepend(details);
+    }
     document.title = `Play ${pageTitle} - Daily Arcade`;
     root.innerHTML = `
       <section class="player-layout">

@@ -278,3 +278,107 @@ body #surf-hud,body #home-hud {
 }
 @media (prefers-reduced-motion:reduce) {button,.choices button {transition:none}}
 
+
+/* Track telemetry leaves the center of the course visible. */
+#race-board,#replay-title,.at-track #wallet {display:none}
+.at-track #race-board {
+  display:grid;position:absolute;right:var(--edge);top:calc(var(--edge) + 54px);
+  justify-items:end;padding:12px 18px;border-radius:12px;background:#072229df;
+  color:var(--cream);font-size:clamp(12px,1.65vmin,16px);font-variant-numeric:tabular-nums
+}
+#race-car {text-transform:uppercase;letter-spacing:.15em;font-size:.8em;font-weight:800;color:var(--sun)}
+#race-pts {font-size:2em;font-style:italic}
+#race-tip:not(:empty) {color:var(--aqua);margin-top:.4em}
+body.in-replay :is(#hud > :not(#replay-title),#minimap,#brand,#source) {display:none!important}
+body.in-replay #replay-title {display:block;position:absolute;top:var(--edge);left:var(--edge);background:var(--glass);
+  color:var(--cream);font-weight:bold;letter-spacing:.09em;padding:.7em 1em;border-radius:9px}
+@media(max-width:760px){
+  .at-track #race-board {top:auto;bottom:var(--edge);left:var(--edge);right:auto;justify-items:start;padding:7px 10px}
+  .at-track #minimap {display:none}
+  #race-pts {font-size:1.3em}
+  #race-tip {max-width:43vw}
+}
+
+#race-line {width:100%;background:repeating-linear-gradient(90deg,#fff3 0 18%,transparent 18% 20%);height:3px;margin:7px 0 2px}
+#race-line::before {content:"";display:block;background:repeating-linear-gradient(90deg,var(--sun) 0 18%,transparent 18% 20%);height:100%;clip-path:inset(0 calc(80% - var(--stage)*20%) 0 0)}
+#race-split {font-size:.92em;color:var(--aqua)}
+#race-split.behind {color:var(--sun)}
+#race-popup:not(:empty) {position:absolute;top:12%;left:50%;transform:translateX(-50%);padding:.25em .8em;
+  background:#09252be8;color:var(--sun);border-radius:6px;font-size:clamp(14px,2.6vmin,21px);font-style:italic;font-weight:800}
+body:not(.at-track) #race-popup{display:none}
+.touch-drive canvas,.touch-drive #touch-pad {touch-action:none;user-select:none;-webkit-user-select:none}
+.touch-drive :is(#interact,#minimap,#help,.splash-controls,#speedometer,#photo-note,#wallet) {display:none!important}
+.touch-drive .guidance {bottom:144px;pointer-events:none}
+.touch-drive .mission {padding:7px 10px;max-width:min(55vw,320px)}
+.touch-drive .telemetry {display:none}
+.touch-drive #pause-btn kbd {display:none}
+.touch-drive #pause-btn {min-width:44px;min-height:44px;justify-content:center}
+.touch-drive #race-board {top:var(--edge);bottom:auto;left:auto;right:calc(var(--edge) + 52px);justify-items:end;padding:6px 10px;font-size:12px}
+.touch-drive #race-pts {font-size:1.2em}
+.touch-drive #race-tip {max-width:24vw;font-size:11px}
+#touch-pad>div {display:flex;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));gap:6px}
+#touch-pad button {background:#09232ccb;color:var(--cream);border:1px solid #fff6e28a;min-width:44px;height:49px;border-radius:16px;line-height:1;padding:0 12px;font-size:14px;touch-action:none}
+#touch-pad #touch-steer button,#touch-pad #touch-pedals button:not([data-key=" "]){font-size:25px;width:clamp(46px,10vw,68px);height:56px}
+#touch-pedals {right:var(--edge);align-items:end}
+#touch-steer {left:var(--edge)}
+#touch-pad button[data-key="w"],#touch-pad button.pressed {background:var(--sun);color:var(--ink)}
+#touch-pad button[data-key="w"].pressed {background:var(--aqua)}
+#touch-pad #touch-actions {bottom:max(87px,calc(68px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%)}
+#touch-pad #touch-actions button {height:44px;white-space:nowrap}
+@media(max-width:740px) {
+  #race-popup:not(:empty){top:30%;font-size:13px;white-space:nowrap}
+  .at-track #race-board{max-width:34vw}
+  .at-track .guidance{bottom:15px;width:41vw}
+  .at-track .guidance #interact{font-size:11px}
+}
+@media(max-width:530px) {
+  .at-track #race-board{left:var(--edge);right:auto;top:128px;bottom:auto;justify-items:start;max-width:70vw}
+  .at-track .guidance{bottom:98px;width:88vw}
+  .touch-drive .mission{max-width:calc(100vw - 70px)}
+  .touch-drive #race-board{top:82px;left:auto;right:var(--edge);justify-items:end}
+  .touch-drive #race-tip{max-width:65vw}
+  #race-popup:not(:empty){top:39%}
+  #touch-pad button{padding:0 9px}
+}
+@media(max-height:440px){
+  .touch-drive #race-tip,.touch-drive .guidance,.touch-drive #race-car {display:none}
+  #touch-pad #touch-actions {bottom:20px}
+  #touch-pad #touch-actions button{padding:0 7px;font-size:12px}
+  #touch-pad #touch-steer button,#touch-pad #touch-pedals button:not([data-key=" "]){width:48px;height:48px}
+  .touch-drive #race-board {max-width:29vw}
+}
+@media(max-height:440px) and (max-width:680px){
+  #touch-pad #touch-actions {bottom:72px}
+}
+
+.touch-drive #race-board {pointer-events:none}
+.touch-drive #source {pointer-events:auto}
+.touch-drive #race-popup:not(:empty){top:25%}
+@media(max-width:530px){
+ .touch-drive #race-popup:not(:empty) {top:35%}
+ .touch-drive #touch-actions {bottom:87px}
+}
+@media(max-height:440px) and (min-width:681px) {
+  #touch-pad #touch-actions {left:46%}
+  .touch-drive #race-popup:not(:empty) {top:11%}
+}
+@media(max-height:440px) {
+ .choices .explore-choices button {padding:.55em .8em}
+}
+@media(max-width:660px) and (max-height:440px) {
+  .touch-drive #race-board {top:65px;left:10px;right:auto;max-width:50vw}
+}
+
+.touch-drive #race-line {margin-top:4px}
+.touch-drive:not(.at-track) .guidance {bottom:136px}
+.touch-drive #photo-note {display:none}
+@media(max-width:530px) {
+ .touch-drive #race-board {top:var(--edge);right:60px;max-width:34vw}
+ .touch-drive .mission {max-width:calc(66vw - 76px)}
+ .touch-drive #race-tip,.touch-drive #race-car {display:none}
+ .touch-drive:not(.at-track) .mission {max-width:calc(100vw - 75px)}
+ .touch-drive #race-split {font-size:10px}
+ .touch-drive #race-stats {font-size:11px}
+ .touch-drive .mission #chapter-title {letter-spacing:.055em}
+ .touch-drive .mission #objective {font-size:13px}
+}
