@@ -99,7 +99,7 @@ function tree(x,z,palm=false){let h=palm?9:5.5;branch(new T.Vector3(x,0,z),new T
 const architecture=createArchitecture({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,wood,black,pads,rawHeight,obstacles,foliage,tree,scan,car,asphalt});function house(x,z,index,side){return architecture.home(x,z,side*Math.PI/2,index)}
 function reserved(x,z){return (x>295&&x<720&&z>0&&z<396)||(x>-10&&x<145&&z>285&&z<402)||(x>-335&&x<-135&&z>430&&z<650)}
 const lots=makeLots(center);
-buildBlockHouses({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,black,
+const lightNeighbors=buildBlockHouses({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,black,
   pads,rawHeight,center,obstacles,scan,lots:lots.filter(lot=>!lot.player)});
 for(const lot of lots)if(lot.player)house(lot.x,lot.z,4,lot.side);
 for(let i=0,z=22;z<310;z+=27,i++)for(const side of [-1,1]){
@@ -188,6 +188,7 @@ function syncHome(){
   if(currentFund===gameplay.fund() && lastLight===lightingMode) return;
   currentFund=gameplay.fund();
   lastLight=lightingMode;
+  lightNeighbors(lightingMode==='dusk');
   blockHome.update(currentFund);
   streetscape.update(currentFund,lightingMode==='dusk');
 }

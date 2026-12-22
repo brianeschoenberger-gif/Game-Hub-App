@@ -267,5 +267,11 @@ body #surf-hud,body #home-hud {
   #district {font-size:10px}
   #style-list>div,#map-destinations {grid-template-columns:1fr !important}
 }
+@media (max-height:400px) and (max-width:660px) {
+  .choices {display:grid;gap:5px}
+  .choices button {padding:.4em .65em}
+  #game-title {font-size:min(14vw,15vh)}
+  .splash-controls {display:none}
+}
 @media (prefers-reduced-motion:reduce) {button,.choices button {transition:none}}
 

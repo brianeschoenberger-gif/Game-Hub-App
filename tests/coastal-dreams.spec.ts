@@ -210,8 +210,8 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   test.setTimeout(150_000);
   const { game, errors } = await openGame(page);
   await game.locator('#walk-btn').click();
-  const step = (ms: number) => game.evaluate(n => (window as GameWindow).advanceTime(n), ms);
-  await step(25);
+  const step = (ms: number) => game.evaluate(n => (window as GameWindow).advanceTime(n, false), ms);
+  await game.evaluate(() => (window as GameWindow).advanceTime(25));
   const start = await snapshot(game);
   expect(start).toMatchObject({ mode: 'play', photo: true, driving: false, dinner: null, blockHomes: 13 });
   expect(start.camera.y - start.player.y).toBeCloseTo(1.65, 3);

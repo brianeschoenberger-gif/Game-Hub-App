@@ -41,6 +41,8 @@ try {
    await page.keyboard.press('n');
    await page.keyboard.down('q');await act(1570,false);await page.keyboard.up('q');
    await shoot('west');
+   await page.keyboard.press('n');
+   await shoot('westDusk');
    await page.keyboard.press('o');
    await page.keyboard.press('h');
    assert(!(await act(16,false)).photo);

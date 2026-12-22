@@ -7,6 +7,17 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
   const slab=concrete.clone();
   slab.vertexColors=true;
   slab.side=T.DoubleSide;
+  // Preserve fine aggregate from the concrete scan but neutralize its
+  // brown cast so exposed approaches read as worn poured concrete.
+  slab.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #ifdef USE_MAP
+        vec3 rawSlab=texture2D(map,vMapUv).rgb;
+        float stone=dot(rawSlab,vec3(.32,.52,.16));
+        diffuseColor.rgb*=vec3(.36+.56*stone);
+      #endif
+    `);
+  };
   const bakes=new Map();
   const up=new T.Vector3(0,1,0), temp=new T.Vector3(), rot=new T.Quaternion();
   const matrix=new T.Matrix4(), color=new T.Color();
@@ -107,7 +118,7 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
         for(const [idx,down] of [[i0,0],[i1,0],[i0,.23],[i1,0],[i1,.23],[i0,.23]]){
           const [x,y,pz]=corners[idx];
           pos.push(x,y-down,pz);uv.push(x/3,(y-down)/3);
-          const f=down?.23:.52;
+          const f=down?.28:.73;
           rgb.push(color.r*f,color.g*f,color.b*f);
         }
       }
