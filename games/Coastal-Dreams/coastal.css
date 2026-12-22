@@ -70,8 +70,9 @@ dialog small {color:var(--muted)}
 #start-btn {background:linear-gradient(100deg,#ffda8e,#ffb353);box-shadow:0 4px 15px #0c171c30}
 #start-btn:hover {background:#ffde99;transform:translateX(4px)}
 #start-btn:focus-visible {outline-color:#ffefc2}
-#free-btn {background:#102b3059;color:var(--cream);border:1px solid #fff6e275;font-size:clamp(14px,2vh,17px);justify-content:center}
-#free-btn:hover {background:#14373b}
+.explore-choices {display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.explore-choices button {padding:.78em .36em;gap:.35em;white-space:nowrap;background:#102b3059;color:var(--cream);border:1px solid #fff6e275;font-size:clamp(14px,2vh,17px);justify-content:center}
+.explore-choices button:hover {background:#14373b}
 .splash-controls {display:flex;gap:clamp(12px,2vw,32px);position:absolute;bottom:5.5vh;left:var(--offset);font-size:clamp(12px,1.7vmin,16px);font-weight:500}
 .splash-controls span,#help span {display:inline-flex;align-items:center;gap:.55em}
 .splash-controls kbd {color:#ffedcc;font-size:.85em}
@@ -108,7 +109,8 @@ body #hud {position:absolute;inset:0;width:auto;max-height:none;overflow:visible
 #interact {font-size:clamp(13px,1.9vmin,17px);border-radius:100px;line-height:1.25;padding:.6em 1.3em;background:var(--cream);font-weight:700}
 #interact:not(:disabled):hover {background:var(--sun)}
 #interact:disabled {opacity:1;color:var(--cream);background:var(--glass);transition:none}
-#photo-note {position:absolute;left:var(--edge);bottom:var(--edge)}
+#photo-note {position:absolute;left:var(--edge);bottom:var(--edge);animation:quiet-view 5s forwards;pointer-events:none}
+@keyframes quiet-view { 0%,68%{opacity:1} 100%{opacity:0} }
 #source {position:absolute;bottom:2px;right:8px;color:white;text-shadow:0 1px 3px #001c1c,0 0 4px #001c1c;font-size:10px}
 #help {position:absolute;right:var(--edge);bottom:calc(var(--edge) + 12px);font-size:13px;background:var(--glass);display:flex;gap:15px;padding:7px 11px;border-radius:9px}
 #help kbd {color:var(--sun)}
@@ -224,6 +226,8 @@ body #surf-hud,body #home-hud {
 @media (max-height:400px) {
   .choices {width:unset;display:flex}
   .choices small {display:none}
+  .explore-choices {display:flex}
+  .explore-choices .icon {display:none}
   #game-title {font-size:min(16vw,20vh)}
   .postmark {display:none}
   :root {--gps:88px;--dial:82px;--edge:9px}
@@ -248,6 +252,7 @@ body #surf-hud,body #home-hud {
   body #reward-banner {max-width:39vw;font-size:12px}
 }
 @media (max-width:530px) {
+  .explore-choices button {font-size:13px;padding:.75em .35em}
   #game-title {font-size:min(22vw,18vh)}
   .locality {font-size:clamp(8px,2.5vw,11px)}
   .splash-controls {display:grid;grid-template-columns:1fr 1fr}
@@ -261,6 +266,12 @@ body #surf-hud,body #home-hud {
   #source {font-size:9px}
   #district {font-size:10px}
   #style-list>div,#map-destinations {grid-template-columns:1fr !important}
+}
+@media (max-height:400px) and (max-width:660px) {
+  .choices {display:grid;gap:5px}
+  .choices button {padding:.4em .65em}
+  #game-title {font-size:min(14vw,15vh)}
+  .splash-controls {display:none}
 }
 @media (prefers-reduced-motion:reduce) {button,.choices button {transition:none}}
 

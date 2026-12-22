@@ -98,7 +98,7 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
       }
     }
   }
-  for(const [offset,z,h] of [[13,105,12],[-12,142,15],[-10,149,10],[12,153,14],[11,211,13],[-11,249,11],[12,268,15],[-12,284,14],[11,299,12]]) palm(center(z)+offset,z,h);
+  for(const [offset,z,h] of [[11,211,13],[-11,249,11],[12,268,15],[-12,284,14],[11,299,12]]) palm(center(z)+offset,z,h);
   for(const [x,z,h] of [[-47,354,14],[-37,367,10],[-22,381,12],[-18,387,15],[20,391,13],[29,391,10],[76,392,15]]) palm(x,z,h);
 
   function cypress(x,z,h){
@@ -120,16 +120,15 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
   }
   // Screen the back lots with rows of cedar fencing and irregular green edges.
   for(const z of [117,142]){
-    hedge(8,z,19,1.22,0);
     for(let i=0;i<11;i++){
       const x=9+i*2,y=heightAt(x,z);
       box('#88654f',x,y+.76,z,2,.1+1.9,.1);
       box('#674b39',x-1,y+.9,z,.16,2,.17);
     }
   }
-  for(const [x,z,h] of [[8,116,6],[18,115,8],[21,115,10],[23,115,6],[17,141,8],[20,142,7],[37,124,13],[38,128,11],
-    [-31,129,9],[-29,133,8],[-32,155,9],[-31,219,8],[-38,366,8],[-40,363,10],[-12,313,9],[23,303,10],[33,302,9]])cypress(x,z,h);
-  for(const z of [76,103,159,189,221,245,267,283]){
+  for(const [x,z,h] of [
+    [-31,219,8],[-38,366,8],[-40,363,10],[-12,313,9],[23,303,10],[33,302,9]])cypress(x,z,h);
+  for(const z of [221,245,267,283]){
     hedge(31,z,14,0,1.45);
     hedge(-37,z,14,0,1.45);
   }
@@ -160,7 +159,7 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
   // leave breaks near the pedestrian crossings, turn and the player's house.
   for(let z=27,i=0;z<290;z+=27,i++){
     for(const side of [-1,1]){
-      if(side===1 && i===4)continue;
+      if(z>=60 && z<=203)continue;
       const x=center(z)+side*7.35, base=heightAt(x,z);
       box('#846345',x,base+.49,z,.12,1.15,.12);
       box(i%2?sage:charcoal,x,base+1.16,z,.54,.25,.29);
@@ -224,8 +223,6 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
     const a=ground(x-w/2,z),b=ground(x+w/2,z);
     box(material,x,(a+b)*.5+raise-.13,z,Math.hypot(w,b-a)+.02,.26,d,0,0,Math.atan2(b-a,w));
   }
-  for(let i=0;i<9;i++)paver(front-4.1-i*.9,128.35,.88,1.42,'#c4bda9',.165);
-  for(let i=0;i<10;i++)paver(hx-7.7-i*.966,124.55,.96,4.32,'#afa590',.13);
   box('#635445',lawnX,ground(lawnX,127.2)+.6,127.2,.16,1.25,.16);
   box(sage,lawnX,ground(lawnX,127.2)+1.21,127.2,.65,.28,.35);
 

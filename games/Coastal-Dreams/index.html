@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102d32">
   <title>Coastal Dreams · Encinitas</title>
-  <link rel="stylesheet" href="./coastal.css?v=golden1">
+  <link rel="stylesheet" href="./coastal.css?v=block1">
 </head>
 <body data-mode="menu">
   <canvas id="game" aria-label="Golden Road, Encinitas"></canvas>
@@ -34,10 +34,16 @@
           <span><small>Story drive</small>Dinner Before Sunset</span>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </button>
-        <button id="free-btn">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 16 2-6 6-2-2 6z"/></svg>
-          Free roam
-        </button>
+        <div class="explore-choices">
+          <button id="free-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 16 2-6 6-2-2 6z"/></svg>
+            Free roam
+          </button>
+          <button id="walk-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 .5M12 7l-2 7 5 3 1 5M10 14l-2 4-4 3"/></svg>
+            Walk the block
+          </button>
+        </div>
       </div>
     </div>
     <div class="splash-controls">
@@ -48,7 +54,7 @@
       <svg viewBox="0 0 120 120">
         <defs><path id="arc" d="M60,60m-45,0a45,45 0 1,1 90,0a45,45 0 1,1 -90,0"/></defs>
         <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/>
-        <text><textPath href="#arc" startOffset="25%">GOLDEN ROAD</textPath></text>
+        <text><textPath href="#arc" startOffset="25%">PACIFIC COAST</textPath></text>
         <text><textPath href="#arc" startOffset="75%">SAN DIEGO COUNTY</textPath></text>
         <path stroke-width="2.2" d="M15 56v8m-4-4h8m86-4v8m-4-4h8M37 77q19-6 47 0M42 82q15-2 30 0m-20-8q15-18 9-35M39 48q8-18 22-9-12-1-15 15m15-15q-8-11-16-9m16 9q10-13 18-6m-18 6q13-5 21 8m-21-8q11 0 12 14M37 59l4 3 5-5"/>
         <circle cx="76" cy="63" r="7" fill="currentColor"/>
@@ -94,9 +100,9 @@
     <div id="district">Golden Road</div>
   </div>
   <div id="help"><span><kbd>Tab</kbd> Map</span><span><kbd>J</kbd> Jobs</span></div>
-  <div id="source"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · ODbL · USGS terrain</div>
+  <div id="source"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · ODbL · USGS · City of Encinitas</div>
   <div id="crosshair" hidden></div>
-  <div id="photo-note" style="display:none"><kbd>O</kbd> Return to street view</div>
+  <div id="photo-note" style="display:none"><kbd>O</kbd> Show controls</div>
 
   <dialog id="pause-menu" aria-labelledby="pause-heading">
     <header><h2 id="pause-heading">Paused</h2><button id="resume-btn" autofocus>Resume <kbd>P</kbd></button></header>
@@ -140,7 +146,7 @@
     </details>
     <p id="elevation"></p>
   </dialog>
-  <script type="module" src="./scene.js?v=golden1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
+  <script type="module" src="./scene.js?v=block1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
 </body>
 </html>
 

@@ -27,3 +27,9 @@ Exact downloaded file provenance is retained in assets/sources.json and assets/m
 Twilight HDRI: Poly Haven Qwantani Dusk 2 (Pure Sky), CC0 1.0. https://polyhaven.com/a/qwantani_dusk_2_puresky ; exact download in assets/sources.json.
 
 Foliage alpha texture assets/leaf-cluster-v1.png: original generated game asset using the built-in image-generation tool. Generated for this game; no third-party imagery included.
+
+## Golden Road block
+
+- City of Encinitas, [Building Footprint layer](https://coemapservices.encinitasca.gov/hypegis/rest/services/publicservices/Building_Footprint/MapServer/0), retrieved December 21, 2026. Approximate frontage extents, setbacks and single-story massing for twelve neighboring homes, rounded in local meters. For game scenery only. The City provides these data as-is, without a guarantee of accuracy. They are unsuitable for surveying or property boundaries.
+- U.S. Geological Survey, [3D Elevation Program](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer), retrieved December 21, 2026. Bilinear samples at 5 m intervals near the center of the road and 10 m intervals to either side. The renderer smooths the cross-slope and grades the yards to keep the road playable. The surrounding district uses the original coarser grid.
+- The playable bungalow retains a fictional location and its upgrade path. Building finishes, rear volumes, garden plants, utility lines, fences, pavement wear and driveways are game art. No Google Maps or Street View textures, addresses or resident data are included.

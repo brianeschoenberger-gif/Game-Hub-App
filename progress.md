@@ -47,3 +47,12 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 - Inspected game captures and verified keyboard driving, pause, map, dusk, delivery scoring, replay, saved balances, legacy saves, home unlocks, surf and sail in Chromium. Run tests/coastal-dreams.spec.ts for the two integrated Playwright scenarios.
 - Corrected the shop driveway grade, GPS label, and duplicate reward text. The optional 61 MB close-up tree loads only near the tree in exterior view.
 - Future testing: physical mobile controls are outside this keyboard/mouse release. Check close-up detail and GPU frame time on more devices.
+
+## 2026-12-21 - Walk the block
+
+- Goal from Brian: make the immediate neighborhood recognizable at eye level, using public data and original art without a photo walk.
+- Added a direct Walk the block start with the driving HUD and map hidden. WASD walks, the mouse or Q and R turn, O brings back the controls, N toggles dusk and H returns to the SUV.
+- Twelve neighboring houses use approximate local frontage and setback measurements from Encinitas. The grade uses a USGS 3DEP profile sampled every 5 m with 10 m side samples. See ASSET_CREDITS.md for sources. The playable bungalow remains fictional and supports all five improvements.
+- Replaced repeating scenery in this stretch with original single-story facades, pitched roofs, utility drops, weathered pavement, driveways, fences, palms and planted yards. Colors, garden features, driveways and rear structures are artistic approximations.
+- Verification covers eye height, hidden labels, walking, turning, dusk, switching back to third person, and entering the SUV through Game Hub. Existing scenarios cover the delivery, legacy saves and activity unlocks.
+- Next visual check: compare familiar silhouettes and yard colors with resident feedback. No household images or Street View textures were imported.
