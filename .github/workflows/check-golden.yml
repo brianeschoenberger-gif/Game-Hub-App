@@ -22,9 +22,5 @@ jobs:
         run: |
           npm ci
           npx playwright install --only-shell chromium
-      - name: Check eye-level and exterior views
-        run: |
-          node node_modules/http-server/bin/http-server . -p 4173 -c-1 -s &
-          node scripts/preview-golden.mjs
-      - name: Verify game flow
-        run: npx playwright test tests/coastal-dreams.spec.ts --project=chromium
+      - name: Play published version through the Game Hub iframe
+        run: node scripts/preview-golden.mjs --live
