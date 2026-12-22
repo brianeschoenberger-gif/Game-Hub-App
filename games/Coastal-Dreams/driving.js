@@ -72,7 +72,7 @@ function buildWagon(T, vehicle, mat) {
   const cream = mat('#eee3c7', { roughness: .36 });
   const amber = mat('#f2a94e', { emissive: '#f68e13', emissiveIntensity: .15 });
   const coral = mat('#d85634', { roughness: .48 });
-  const glass = mat('#263b43', { roughness: .12, metalness: .45, envMapIntensity: 1.25 });
+  const glass = mat('#30434b', { roughness: .09, metalness: .56, envMapIntensity: 1.65 });
   const lens = (color, emissive) => new T.MeshStandardMaterial({
     color, emissive, roughness: .19, emissiveIntensity: 0
   });
@@ -82,7 +82,8 @@ function buildWagon(T, vehicle, mat) {
 
   shell(trim, [.31, .76, -2.08, 2.08, .15], [.55, .95, -2.23, 2.22, .1]);
   shell(paint, [.49, .92, -2.2, 2.18, .12], [.59, .97, -2.22, 2.2, .10],
-    [1.07, .97, -2.22, 2.2, .10], [1.145, .91, -2.12, 2.16, .09]);
+    [1.03, .97, -2.22, 2.2, .10], [1.084, .958, -2.201, 2.197, .106],
+    [1.119, .94, -2.168, 2.187, .101], [1.145, .91, -2.12, 2.16, .09]);
   shell(glass, [1.14, .9, -1.18, 2.14, .09], [1.715, .806, -.68, 2.015, .10]);
   shell(cream, [1.69, .85, -.72, 2.065, .1], [1.78, .84, -.69, 2.05, .1],
     [1.816, .77, -.6, 1.98, .1]);
@@ -108,8 +109,18 @@ function buildWagon(T, vehicle, mat) {
       box(color, .012, .042, 1.28, side * .971, .912 + j * .047, 1.45, -.133);
     }
     box(trim, .24, .075, .103, side * .98, 1.196, -.78);
-    box(paint, .215, .15, .14, side * 1.071, 1.268, -.774);
-    box(satin, .177, .114, .015, side * 1.071, 1.268, -.696);
+    add(paint, new T.SphereGeometry(1,16,10).scale(.134,.084,.089),
+      side * 1.071, 1.268, -.774);
+    add(satin, new T.SphereGeometry(1,12,8).scale(.103,.057,.022),
+      side * 1.071, 1.268, -.717);
+    // Weatherstripping, windshield wipers and pressed bonnet ridges.
+    box(trim, .067, .741, .055, side * .761, 1.428, -.944, .713, 0, side * .116);
+    box(trim, .011, .51, .038, side * .856, 1.422, .125, 0, 0, side * .16);
+    box(rubber, .665, .02, .021, side * .381, 1.212, -1.134, .694, -.033, .041);
+    box(trim, .326, .018, .029, side * .381+.112, 1.184, -1.165, .766, .114, -.117);
+    box(trim, .018, .009, .957, side * .763, 1.146, -1.64);
+    add(paint,new T.SphereGeometry(1,12,6).scale(.061,.019,.476),
+      side * .607,1.144,-1.635);
     box(trim, .21, .085, 1.81, side * .956, .396, 0);
     box(satin, .035, .036, 1.77, side * 1.057, .412, 0);
     for (const z of [-1.392, 1.392]) {
@@ -125,16 +136,32 @@ function buildWagon(T, vehicle, mat) {
     box(brake, .181, .097, .029, side * .84, .679, 2.228);
     box(reverse, .171, .076, .029, side * .84, .799, 2.228);
     box(brake, .04, .21, .189, side * .965, .972, 2.041);
-    box(head, .406, .177, .045, side * .692, .919, -2.241);
-    box(amber, .065, .178, .047, side * .929, .916, -2.195);
-    box(head, .168, .062, .054, side * .704, .505, -2.301);
+    // Twin sealed beams. Share the same three finishes as the rest of the
+    // grille so the bezels and reflectors add no extra render passes.
+    box(satin, .432, .224, .048, side * .695, .914, -2.239);
+    box(rubber, .416, .203, .042, side * .695, .914, -2.251);
+    for(const dx of [-.099,.099]){
+      const x=side*.695+dx;
+      add(satin,new T.TorusGeometry(.084,.008,6,20),x,.915,-2.276);
+      add(head,new T.SphereGeometry(1,20,12).scale(.076,.076,.022),x,.915,-2.273);
+    }
+    box(amber, .061, .145, .046, side * .929, .919, -2.191);
+    box(trim, .218, .094, .053, side * .704, .51, -2.299);
+    box(head, .143, .038, .045, side * .704, .51, -2.313);
+    box(satin,.224,.017,.048,side*.68,.767,-2.232);
     box(coral, .093, .074, .12, side * .493, .32, -2.15);
   }
   box(trim, 1.867, .172, .139, 0, .508, -2.241);
   box(satin, 1.02, .133, .102, 0, .369, -2.218);
   box(rubber, 1.012, .325, .085, 0, .882, -2.22);
   for (let i = 0; i < 4; i++) box(trim, 1.012, .025, .057, 0, .765 + .077 * i, -2.259);
-  box(cream, .23, .087, .046, 0, .894, -2.296);
+  for(let i=-7;i<=7;i++)box(trim,.014,.289,.038,i*.063,.882,-2.261);
+  box(satin,.971,.015,.034,0,1.041,-2.26);
+  box(satin,.971,.015,.034,0,.724,-2.26);
+  box(satin, .298, .106, .046, 0, .894, -2.296);
+  box(trim, .276, .086, .022, 0, .894, -2.316);
+  box(rubber,.5,.203,.044,0,.533,-2.314);
+  box(cream,.456,.174,.023,0,.533,-2.34);
   box(trim, 1.895, .163, .174, 0, .517, 2.195);
   box(satin, 1.11, .081, .127, 0, .404, 2.214);
   box(trim, 1.394, .142, .031, 0, 1.009, 2.211);
@@ -161,10 +188,13 @@ function buildWagon(T, vehicle, mat) {
       const badge = new T.Mesh(new T.PlaneGeometry(width, height),
         new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
       badge.position.set(0, y, z);
+      if(z<0)badge.rotation.y=Math.PI;
       body.add(badge);
     }
     lettering('C O A S T', 91, .94, .118, 1.009, 2.23, '#f8ebcf');
     lettering('ENC  101', 110, .421, .16, .762, 2.251, '#152f40');
+    lettering('ENC  101', 105, .416, .14, .533, -2.354, '#152f40');
+    lettering('C O A S T', 98, .253, .068, .894, -2.33, '#f8ebcf');
 
     // Soft ambient occlusion beneath the tires survives the low detail mode.
     const canvas = document.createElement('canvas');

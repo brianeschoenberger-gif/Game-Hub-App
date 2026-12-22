@@ -2,7 +2,7 @@
 // dimensions and driveway alignment are independent of the architectural style.
 export function buildBlockHouses({
   T, scene, box, cylinder, mat, plaster, roofMat, concrete, glass, black,
-  pads, rawHeight, center, obstacles, scan, lots
+  pads, rawHeight, center, obstacles, scan, lots, glazing
 }) {
   const tint = (source, color) => {
     const m = source.clone();
@@ -19,9 +19,6 @@ export function buildBlockHouses({
   const oak = mat('#9b6441'), brick = mat('#994e39'), jade = mat('#265651');
   const pane = tint(glass, '#394b54');
   pane.envMapIntensity = .68;
-  const litPane=pane.clone();
-  litPane.emissive.set('#ffc17c');
-  litPane.emissiveIntensity=0;
   const lantern = mat('#f8d698', {emissive:'#ffbe68', emissiveIntensity:.55});
   // Wall, casing, entry, roof, eave height, ridge rise.
   const designs = [
@@ -117,7 +114,7 @@ export function buildBlockHouses({
     function window(u,y,v,a,b,n=2) {
       part(frame,u,y,v-.049,a+.15,b+.16,.12);
       part(black,u,y,v-.108,a+.035,b+.045,.042);
-      part((style+Math.round(z))%3?litPane:pane,u,y,v-.133,a,b,.031);
+      part((style+Math.round(z+u))%3?glazing.lit:glazing.day,u,y,v-.133,a,b,.031);
       for(let j=1;j<n;j++) part(frame,u-a/2+a*j/n,y,v-.152,.053,b,.061);
       if (!modern) {
         part(frame,u,y+b*.17,v-.165,a,.047,.05);
@@ -228,7 +225,7 @@ export function buildBlockHouses({
         const v=setback+(d-setback)*ratio;
         const y=1.67, at=s*w/2;
         part(frame,at+s*.03,y,v,.111,1.27,1.93);
-        part(pane,at+s*.1,y,v,.056,1.13,1.8);
+        part(glazing.day,at+s*.1,y,v,.056,1.13,1.8);
         part(frame,at+s*.15,y,v,.069,1.13,.06);
       }
       const u=s*(w/2+.068), v=setback+.29;
@@ -245,7 +242,7 @@ export function buildBlockHouses({
     }
   }
   return dusk=>{
-    litPane.emissiveIntensity=dusk?.51:0;
+    glazing.update(dusk);
     lantern.emissiveIntensity=dusk?1.12:.15;
   };
 }

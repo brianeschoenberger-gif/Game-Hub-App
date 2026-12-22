@@ -17,7 +17,7 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
     emissive:'#162115', emissiveIntensity:.54
   });
 
-  // One draw each for bark, palm fans, broad leaves, agaves and grasses.
+  // One draw per plant material across the whole block.
   function triangles() {
     const points = [], colors = [];
     return {
@@ -39,7 +39,7 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
     mesh.castShadow = mesh.receiveShadow = true;
     garden.add(mesh);
   }
-  const pose = new T.Object3D(), wood = triangles();
+  const pose = new T.Object3D(), loader = new T.TextureLoader();
   const sprays = [], fans = [], agaves = [], grasses = [];
   function place(list,origin,azimuth,pitch,roll,sx,sy,sz,color) {
     pose.position.copy(origin);
@@ -57,20 +57,55 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
     });
     add(mesh,name);
   }
-  function limb(a,b,r1,r2,color,sides=6) {
-    const rotation = new T.Quaternion().setFromUnitVectors(up,b.clone().sub(a).normalize());
-    let p,q;
-    for (let k=0;k<=sides;k++) {
-      const dir = polar(turn*k/sides,1).applyQuaternion(rotation);
-      const next = a.clone().addScaledVector(dir,r1), end = b.clone().addScaledVector(dir,r2);
-      if (k) {
-        const shade = tint(color,range(.82,1.1));
-        wood.face(p,next,q,shade);
-        wood.face(q,next,end,shade);
+  // Sweep a lobed cross section along each bough. Share vertices between
+  // rings and wrap the scan once around the stem, with no lighting seam.
+  function barkBatch(scan, aspect) {
+    const positions=[], normals=[], uv=[], colors=[], indices=[];
+    function stem(path,sides,color) {
+      const origin=path[0][0], phase=origin.x*.87+origin.z*1.7;
+      const scale=1 / (aspect * Math.max(.56,turn*path[1][1]));
+      let v=phase%1;
+      for(let j=0;j<path.length;j++) {
+        const [p,r,gain=1]=path[j];
+        const [a,ra]=path[Math.max(0,j-1)], [b,rb]=path[Math.min(path.length-1,j+1)];
+        const axis=b.clone().sub(a), taper=(ra-rb)/axis.length();
+        const align=new T.Quaternion().setFromUnitVectors(up,axis.normalize());
+        if(j) v+=p.distanceTo(path[j-1][0])*scale;
+        for(let k=0;k<=sides;k++) {
+          const u=k/sides, angle=turn*u;
+          const fold=Math.sin(3*angle+phase+.27*j)+.58*Math.sin(5*angle-phase+.15*j);
+          const dir=polar(angle,1).applyQuaternion(align);
+          const xyz=p.clone().addScaledVector(dir,r*(1+fold*.055));
+          const normal=dir.addScaledVector(axis,taper).normalize();
+          const shade=tint(color,gain*(1+.08*fold));
+          const i=positions.length/3;
+          positions.push(xyz.x,xyz.y,xyz.z);
+          normals.push(normal.x,normal.y,normal.z);
+          colors.push(shade.r,shade.g,shade.b);
+          uv.push(u,v);
+          if(j && k) {
+            const prev=i-sides-1;
+            indices.push(prev-1,prev,i-1,i-1,prev,i);
+          }
+        }
       }
-      p=next; q=end;
     }
+    function finish() {
+      if(!indices.length)return;
+      const geo=new T.BufferGeometry();
+      geo.setIndex(indices);
+      for(const [name,data] of [['position',positions],['normal',normals],['uv',uv],['color',colors]])
+        geo.setAttribute(name,new T.Float32BufferAttribute(data,name==='uv'?2:3));
+      const map=loader.load('./assets/'+scan+'_diff.jpg');
+      map.colorSpace=T.SRGBColorSpace;
+      map.wrapS=map.wrapT=T.RepeatWrapping;
+      map.anisotropy=4;
+      const material=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.96});
+      add(new T.Mesh(geo,material),scan);
+    }
+    return {stem,finish};
   }
+  const wood=barkBatch('bark_brown_01',1), palms=barkBatch('palm_tree_bark',2);
   function trunk(x,z,r,h) {
     obstacles?.push({minX:x-r,maxX:x+r,minZ:z-r,maxZ:z+r,height:h});
   }
@@ -92,21 +127,28 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
     trunk(x,z,r*1.23,h*.46);
     const b = a.clone().add(polar(angle,.052*h,.3*h));
     const c = b.clone().add(polar(angle+1.9,.063*h,.16*h));
-    const bark = isGum ? '#a59880' : '#655545', leaf = isGum ? '#bfdfed' : '#e4efd0';
-    const flare=a.clone().lerp(b,.16);
-    limb(a,flare,r*1.63,r*1.18,tint(bark,.77),10);
-    limb(flare,b,r*1.19,r,bark,10);
-    limb(b,c,r*1.04,r*.78,bark,9);
+    const bark = isGum ? '#f1f7ff' : '#c6d1de', leaf = isGum ? '#bfdfed' : '#e4efd0';
+    const flare=a.clone().lerp(b,.16), bend=a.clone().lerp(b,.53).add(polar(angle+1.1,.48*r));
+    wood.stem([[a.clone().add(V(0,-.17,0)),1.9*r,.38],[flare,1.18*r,.78],
+      [bend,r],[b,1.06*r],[c,.72*r],[c.clone().add(V(0,r,0)),.08*r]],13,bark);
+    // Buttress roots disappear into the actual graded yard.
+    for(let i=0;i<5;i++){
+      const az=angle+i*turn/5, toe=a.clone().add(polar(az,(2.4+.6*Math.sin(az*4))*r));
+      toe.y=heightAt(toe.x,toe.z)-.17;
+      wood.stem([[toe,.14*r,.38],[toe.clone().lerp(flare,.54),.39*r,.64],
+        [flare,.45*r,.8]],6,bark);
+    }
     for (let k=0;k<7;k++) {
       const az=angle+golden*k, base=k<2?b:c, t=k/6;
       const reach = (isGum ? .23 : .34)*h*(1-t*.69);
       const elbow = base.clone().add(polar(az,.53*reach,h*(.14+.078*t)));
-      limb(base,elbow,r*.56,r*.31,bark);
+      const crook=base.clone().lerp(elbow,.54).add(polar(az+.85,.58*r,-r*.42));
+      wood.stem([[base,r*.58,.73],[crook,r*.44],[elbow,r*.32]],7,bark);
       for (const fork of [-1,1]) {
         const forkAngle=az+fork*range(.32,1.1);
         const tip=elbow.clone().add(polar(forkAngle,.66*reach,h*range(.075,.14)+t*.085*h));
         const size=h*(isGum ? .143 : .192)*range(.86,1.17);
-        limb(elbow,tip,r*.32,.019,bark);
+        wood.stem([[elbow,r*.32],[tip,.019]],5,bark);
         foliage(tip,size,size*(isGum?1.23:.8),17,leaf);
       }
     }
@@ -116,7 +158,7 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
   // independently drooping, split tips keep the crown readable in silhouette.
   function fan() {
     const leaf = triangles();
-    const stalk = new T.Color('#baa96c'), base = new T.Color('#aabb91');
+    const stalk = new T.Color('#c9b782'), base = new T.Color('#849579');
     const hub = V(0,.14,.88);
     leaf.face(V(-.053,0,0),V(.053,0,0),hub,stalk);
     leaf.face(V(0,-.042,0),V(0,.042,0),hub,stalk);
@@ -126,8 +168,8 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
       const left = ray(angle,.68,-.06), right=ray(next,.68,-.06);
       const rib = ray((angle+next)/2,.87,.042);
       const end = ray((angle+next)/2,range(.84,1.26),-range(.26,.74));
-      const shade = tint('#e1e6be',range(.82,1.18));
-      const tip = tint('#fff5bf',range(.83,1.11));
+      const shade = tint('#d2decb',range(.72,1.1));
+      const tip = tint(i%5?'#e0e2ca':'#efce94',range(.79,1.08));
       leaf.face(hub,left,rib,base,shade,shade);
       leaf.face(hub,rib,right,base,shade,shade);
       leaf.face(left,end,rib,shade,tip,shade);
@@ -140,22 +182,21 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
     trunk(x,z,.27,h);
     const spine=t=>a.clone().add(polar(bend,h*.056*Math.sin(t*1.97),h*t));
     const radius=t=>.172+.154*Math.exp(-t*15)+.087*Math.pow(t,9);
-    let start=a;
-    for(let i=1; i<=26; i++) {
-      const t=i/26, end=spine(t), r=radius(t);
-      limb(start,end,radius(t-1/26),r, i>23?'#685139':'#94806a',9);
-      const ring=end.clone(); ring.y+=.044;
-      limb(end,ring,r+.015,r,'#75614d',9);
-      start=end;
+    const path=[[spine(-.012),radius(0)*1.16,.53]];
+    for(let i=0; i<=24; i++) {
+      const t=i/24;
+      path.push([spine(t),radius(t),i>21?.59:i===0?.68:1]);
     }
+    palms.stem(path,11,'#edf1f8');
     const top=spine(1);
     for(let i=0;i<36;i++) {
-      const t=i/35, angle=i*golden, dry=i<8;
+      const t=i/35, angle=i*golden+bend, dry=i<10;
       const root=top.clone().add(polar(angle,.16, t*.55-.38));
-      const length = dry ? range(.59,.85) : range(.88,1.24);
-      const tone = dry ? '#a17a4c' : i<14 ? '#677939' : '#719445';
-      place(fans,root,angle,1.62-2.9*t+range(-.16,.16),range(-.46,.46),
-        length,length,length,tint(tone,range(.68,1.24)));
+      const length = dry ? range(.5,.88) : range(.84,1.19);
+      const tone = dry ? '#9c794e' : i<17 ? '#596139' : i<30 ? '#506744' : '#728553';
+      const pitch = dry ? 1.68-.9*t : 1.51-2.95*t;
+      place(fans,root,angle,pitch+range(-.23,.23),range(-.5,.5),
+        length*.87,length,length,tint(tone,range(.67,1.18)));
     }
   }
 
@@ -286,13 +327,19 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
       place(grasses,pos,a,0,0,r,r,r,tint('#b7ad6e',range(.76,1.2)));
     }
   }
+  // Taller tree line beyond the ridge. Leave the centreline of Melba
+  // unobstructed and break up the view between the low roofs to the west.
+  for(const [x,z,h] of [[7,-42,17.4],[-24,-39,14],[-41,143,12.4],[-46,152,10.3],
+    [-41,111,14.3],[32,117,12.9],[21,62,13.6]]) tree(x,z,h,true);
+  for(const [x,z,h] of [[21,120,15.6],[23.8,119,13.6],[-29,121,17.3]]) palm(x,z,h);
   function randAngle(){return random()*turn}
   tintYards(T,grass,center,lots,plantShadows,random);
   if (fans.length) plant(fans,'Fan palm crowns',fan());
   if (agaves.length) plant(agaves,'Blue agave',rosette());
   if (grasses.length) plant(grasses,'Bunchgrass',tuft());
   if (sprays.length) plant(sprays,'Leaf sprays',new T.PlaneGeometry(1,1),leaves);
-  if (fans.length || sprays.length) add(new T.Mesh(wood.geometry(),solid),'Trunks and branches');
+  wood.finish();
+  palms.finish();
   if (garden.children.length) scene.add(garden);
 }
 
@@ -330,6 +377,15 @@ function tintYards(T,grass,center,lots,shadows,random) {
     for(let i=-1;i<=1;i+=2)stain(mid,garageZ+i*2.13,Math.abs(front-mid)*1.25,.43,'#312414b0');
   }
   for(const [x,z,w,h] of shadows)stain(x,z,w,h,'#231e1bc7');
+  // Deep contact at the base of roadside objects, softer at the canopy.
+  for(const z of [60,101,140,184])stain(center(z)-6.66,z,.57,.59,'#150e08df');
+  for(const [x,z,w,h] of [[center(141.1)+6.91,141.1,.56,.54],[4.85,145.6,1.61,1.32],
+    [-11.63,126.44,.89,.9],[-11.48,125.59,.95,.9],[-15.1,120,1.5,1.5],[6.49,120.04,1.3,1.4]])
+    stain(x,z,w,h,'#17100be8');
+  for(let i=0;i<130;i++){
+    const z=130+random()*14;
+    stain(center(z)+6.54+random()*1.6,z,.65+random()*.9,.68+random(),random()<.54?'#412c1caf':'#4d493a78');
+  }
   for(let i=0;i<1600;i++){
     const z=56+random()*149,side=random()<.5?-1:1;
     const x=center(z)+side*(5.7+random()**2*1.54);

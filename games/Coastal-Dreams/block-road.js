@@ -85,6 +85,36 @@ function wearMask(T, random) {
       g.fillRect(side*(5.83-random()**3*1.4),start+random()*span,.018+random()*.052,.035);
     }
   }
+  // Leaves collect in drifts at the curb. Paint the contact and the curled
+  // highlight into the road material so they never hover on a slope.
+  for(let i=0;i<115;i++){
+    const sign=random()<.5?1:-1, z=start+random()*span;
+    for(let j=0;j<14;j++){
+      const x=sign*(5.73-1.74*random()**3);
+      g.save();
+      g.translate(x,z+random()*1.9);
+      g.rotate(random()*Math.PI);
+      const r=.021+.066*random();
+      g.fillStyle='#2e180390';
+      g.beginPath();g.ellipse(.012,.015,r*1.18,r*.58,0,0,Math.PI*2);g.fill();
+      g.fillStyle=j%3?'#804097da':'#63335ddd';
+      g.beginPath();g.ellipse(0,0,r,r*.37,0,0,Math.PI*2);g.fill();
+      g.restore();
+    }
+  }
+  // Flush cast-iron covers, including the narrow tar seal around the frame.
+  for(const [x,z] of [[-1.6,86.7],[2.8,143.85],[-2.4,181.3]]){
+    g.save();
+    g.translate(x,z);g.rotate(.53*z);
+    for(const [r,color] of [[.466,'#582b068a'],[.41,'#332609'],[.38,'#794420'],[.345,'#251d07'],[.32,'#654322']]){
+      g.fillStyle=color;
+      g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+    }
+    g.fillStyle='#35220c';
+    for(let a=-.27;a<=.27;a+=.074)for(let b=-.27;b<=.27;b+=.074)
+      if(a*a+b*b<.082)g.fillRect(a-.02,b-.015,.04,.03);
+    g.restore();
+  }
   const map=new T.CanvasTexture(c);
   map.flipY=false;
   map.anisotropy=4;
@@ -129,8 +159,9 @@ export function buildBlockRoad({T,scene,center,heightAt,asphalt,lots}) {
           vec3 stoneA = texture2D(roadStone, mat2(.32,.08,-.08,.32)*metres).rgb;
           vec3 stoneB = texture2D(roadStone, mat2(.12,.49,-.49,.12)*metres).rgb;
           vec3 chips = .83*max(stoneA,stoneB) + .09*min(stoneA,stoneB);
-          vec3 pavement = mix(diffuseColor.rgb, chips, wear.g*.72) * (wear.r*2.);
-          pavement += wear.b * vec3(.15,.108,.064) * (.44+chips.r*4.);
+          vec3 pavement = mix(diffuseColor.rgb, chips, wear.g*.78) * (wear.r*1.83);
+          pavement *= vec3(.93,.975,1.04);
+          pavement += wear.b * vec3(.15,.101,.053) * (.44+chips.r*4.);
           diffuseColor.rgb = mix(diffuseColor.rgb, pavement, smoothstep(0.,.055,edge.y));
         }`);
   };

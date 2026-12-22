@@ -1,10 +1,13 @@
 import {makeLots,blockElevation,districtGround} from './block-layout.js?v=block1';
-import {buildBlockHouses} from './block-houses.js?v=block1';
-import {buildBlockRoad} from './block-road.js?v=block1';
-import {buildBlockGardens} from './block-gardens.js?v=block1';
+import {buildBlockHouses} from './block-houses.js?v=coast2';
+import {createGlazing} from './block-glass.js?v=coast2';
+import {buildBlockRoad} from './block-road.js?v=coast2';
+import {plantVerges} from './block-verges.js?v=coast2';
+import {buildBlockGardens} from './block-gardens.js?v=coast2';
+import {createParkedCar} from './parked-cars.js?v=coast2';
 import {buildBlockHome} from './block-home.js?v=block1';
-import {buildFrontages} from './block-frontages.js?v=block1';
-import {createDriving} from './driving.js?v=golden1';
+import {buildFrontages} from './block-frontages.js?v=coast2';
+import {createDriving} from './driving.js?v=coast2';
 import {createInterface} from './interface.js?v=golden1';
 import {buildStreetscape} from './streetscape.js?v=block1';
 import {createRouteGuide} from './route-guide.js?v=golden1';
@@ -15,11 +18,34 @@ import {createNeighborhoodMap} from './neighborhood-map.js?v=golden1';
 import {createSurfPractice} from './surf-practice.js?v=golden1';
 import {createStreetLife} from './street-life.js?v=golden1';
 import {createGameplay} from './gameplay.js?v=golden1';
-import * as T from './vendor/three.module.js';import {mergeGeometries} from './vendor/BufferGeometryUtils.js';import {street} from './street-data.js?v=golden1';import {terrain} from './terrain-data.js?v=golden1';import {district} from './district-data.js?v=golden1';import {createArchitecture} from './architecture.js?v=golden1';import {HDRLoader} from './vendor/HDRLoader.js';import {GLTFLoader} from './vendor/GLTFLoader.js';
+import * as T from './vendor/three.module.js';import {mergeGeometries} from './vendor/BufferGeometryUtils.js';import {street} from './street-data.js?v=golden1';import {terrain} from './terrain-data.js?v=golden1';import {district} from './district-data.js?v=golden1';import {createArchitecture} from './architecture.js?v=coast2';import {HDRLoader} from './vendor/HDRLoader.js';import {GLTFLoader} from './vendor/GLTFLoader.js';
 const $=s=>document.querySelector(s),canvas=$('#game');let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true});}catch(e){$('#error').style.display='block';$('#error').textContent='This browser needs WebGL 2 graphics support. Try Chrome or Edge with hardware acceleration enabled.';throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
-const detailModels=[];const assetStatus={foliage:'loading',sky:'loading',dusk:'loading',tree:'deferred',bench:'loading'};const scene=new T.Scene();scene.background=new T.Color('#c2d7e4');scene.fog=new T.Fog('#c2d7e4',200,1150);const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1350);const hemisphere=new T.HemisphereLight('#d5e9ff','#b99c73',.65);scene.add(hemisphere);const sun=new T.DirectionalLight('#ffe3b6',3.5);sun.position.set(-75,105,-80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-66,right:66,top:66,bottom:-66,near:1,far:400});sun.shadow.bias=-.00028;sun.shadow.normalBias=.032;sun.target.position.set(0,0,130);scene.add(sun,sun.target);
-const lightingProfiles={day:{},dusk:{}},headlightGroups=[];let lightingMode='day',headlightsEnabled=false;function applyLighting(){let p=lightingProfiles[lightingMode];if(p.sky)scene.background=p.sky;if(p.environment)scene.environment=p.environment;scene.userData.lightingMode=lightingMode;const dusk=lightingMode==='dusk';scene.environmentIntensity=dusk?.25:.7;scene.backgroundIntensity=dusk?.32:.8;scene.fog.color.set(dusk?'#a3a4b0':'#c2d7e4');sun.color.set(dusk?'#ffd0a0':'#ffdaa1');sun.intensity=dusk?.72:3.5;hemisphere.intensity=dusk?.6:.65;renderer.toneMappingExposure=dusk?.85:.95;for(let lights of headlightGroups)lights.visible=headlightsEnabled;for(let light of sceneryLights)light.visible=dusk;}
+const detailModels=[];const assetStatus={foliage:'loading',sky:'loading',dusk:'loading',tree:'deferred',bench:'loading'};const scene=new T.Scene();scene.background=new T.Color('#c2d7e4');const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1350);const hemisphere=new T.HemisphereLight('#d5e9ff','#b99c73',.65);scene.add(hemisphere);const sun=new T.DirectionalLight('#ffe3b6',3.5);sun.position.set(-75,105,-80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:215});sun.shadow.bias=-.00016;sun.shadow.normalBias=.024;sun.target.position.set(0,0,130);scene.add(sun,sun.target);
+const lightingProfiles={day:{},dusk:{}},headlightGroups=[];
+let lightingMode='day',headlightsEnabled=false;
+// A west-facing afternoon key, blue skylight and a little marine haze. Keep
+// the color of the direct sun separate from the indirect light in the shade.
+scene.fog=new T.FogExp2('#d4dfe6',.0035);
+function applyLighting(){
+  const p=lightingProfiles[lightingMode], dusk=lightingMode==='dusk';
+  if(p.sky)scene.background=p.sky;
+  if(p.environment)scene.environment=p.environment;
+  scene.userData.lightingMode=lightingMode;
+  scene.environmentIntensity=dusk?.18:.53;
+  scene.backgroundIntensity=dusk?.39:1.12;
+  scene.backgroundBlurriness=0;
+  scene.fog.color.set(dusk?'#a89da5':'#d4dfe6');
+  scene.fog.density=dusk?.0045:.0035;
+  sun.color.set(dusk?'#ffb06d':'#ffe1b3');
+  sun.intensity=dusk?.89:4.85;
+  hemisphere.color.set(dusk?'#adbfff':'#b2d3ff');
+  hemisphere.groundColor.set(dusk?'#c79686':'#dcc6aa');
+  hemisphere.intensity=dusk?.53:.72;
+  renderer.toneMappingExposure=dusk?.91:1.01;
+  for(const lights of headlightGroups)lights.visible=headlightsEnabled;
+  for(const light of sceneryLights)light.visible=dusk;
+}
 const skyCanvas=document.createElement('canvas');skyCanvas.width=512;skyCanvas.height=256;let sk=skyCanvas.getContext('2d'),grad=sk.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#80b3d9');grad.addColorStop(.5,'#d8e2e4');grad.addColorStop(.65,'#b1af94');grad.addColorStop(1,'#736f5b');sk.fillStyle=grad;sk.fillRect(0,0,512,256);let skyTex=new T.CanvasTexture(skyCanvas);skyTex.mapping=T.EquirectangularReflectionMapping;skyTex.colorSpace=T.SRGBColorSpace;const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(skyTex).texture;scene.environmentIntensity=.35;new HDRLoader().load('./assets/daylight.hdr',texture=>{texture.mapping=T.EquirectangularReflectionMapping;scene.background=texture;scene.environment=pmrem.fromEquirectangular(texture).texture;scene.environmentIntensity=.7;scene.backgroundIntensity=.8;scene.backgroundBlurriness=.008;lightingProfiles.day={sky:texture,environment:scene.environment};assetStatus.sky='ready';applyLighting();});new HDRLoader().load('./assets/dusk.hdr',texture=>{texture.mapping=T.EquirectangularReflectionMapping;lightingProfiles.dusk={sky:texture,environment:pmrem.fromEquirectangular(texture).texture};assetStatus.dusk='ready';applyLighting();},undefined,error=>{assetStatus.dusk='failed';console.error('Twilight sky failed',error)});
 function absoluteHeight(x,z){let b=terrain.bounds,fx=T.MathUtils.clamp((x-b.minX)/(b.maxX-b.minX)*(terrain.nx-1),0,terrain.nx-1),fz=T.MathUtils.clamp((z-b.minZ)/(b.maxZ-b.minZ)*(terrain.nz-1),0,terrain.nz-1),i=Math.min(terrain.nx-2,Math.floor(fx)),j=Math.min(terrain.nz-2,Math.floor(fz)),u=fx-i,v=fz-j;let at=(a,b)=>terrain.heights[b*terrain.nx+a];return blockElevation(x,z,T.MathUtils.lerp(T.MathUtils.lerp(at(i,j),at(i+1,j),u),T.MathUtils.lerp(at(i,j+1),at(i+1,j+1),u),v))}
 const terrainDatum=absoluteHeight(5.445,52),pads=[];function rawHeight(x,z){return absoluteHeight(x,z)-terrainDatum}
@@ -64,7 +90,7 @@ const loader=new T.TextureLoader();
 function scan(id,repeat=1){let options={};for(let [kind,key] of [['diff','map'],['nor_gl','normalMap'],['rough','roughnessMap']]){let t=loader.load('./assets/'+id+'_'+kind+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(kind==='diff')t.colorSpace=T.SRGBColorSpace;options[key]=t}return mat('#ffffff',{...options,normalScale:new T.Vector2(.28,.28)})}
 const asphalt=scan('clean_asphalt'),concrete=scan('concrete_floor'),grass=scan('aerial_grass_rock'),plaster=scan('white_plaster_rough_01',2),stucco=plaster.map,roofMat=scan('grey_roof_tiles',3),glass=new T.MeshPhysicalMaterial({color:'#809497',metalness:.25,roughness:.075,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.25}),wood=mat('#71604d'),black=mat('#25292b');
 
-asphalt.userData.ground=true;grass.userData.ground=true;asphalt.roughness=1;asphalt.roughnessMap=null;asphalt.normalScale.set(.025,.025);
+asphalt.userData.ground=true;grass.userData.ground=true;asphalt.roughness=.96;asphalt.roughnessMap=null;asphalt.normalScale.set(.13,.13);
 function box(w,h,d,m,x=0,y=0,z=0,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d,1,1,h<.3&&d>3?Math.ceil(d/3):1),m);o.position.set(x,y,z);if(m.normalMap===plaster.normalMap){let position=o.geometry.attributes.position,normal=o.geometry.attributes.normal,uv=o.geometry.attributes.uv;for(let i=0;i<position.count;i++){let nx=Math.abs(normal.getX(i)),ny=Math.abs(normal.getY(i));uv.setXY(i,(nx>.9?position.getZ(i):position.getX(i))/2,(ny>.9?position.getZ(i):position.getY(i))/2)}}if(h<.3&&y<.3&&(w>3||d>3))o.userData.warpGround=true;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(r1,r2,h,m,x,y,z,parent=scene,n=10){let o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 for(let key of ['map','normalMap','roughnessMap'])grass[key].repeat.set(150,150);const land=new T.Mesh(districtGround(T),grass);land.rotation.x=-Math.PI/2;land.position.set(200,-.065,200);land.userData.warpGround=true;land.receiveShadow=true;scene.add(land);
@@ -96,11 +122,12 @@ function foliage(x,y,z,radius,count=90){const mesh=new T.InstancedMesh(new T.Pla
 function branch(a,b,r){let d=new T.Vector3().subVectors(b,a),o=cylinder(r*.45,r,d.length(),wood,0,0,0);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
 function tree(x,z,palm=false){let h=palm?9:5.5;branch(new T.Vector3(x,0,z),new T.Vector3(x+.45,h,z+.3),.25);for(let i=0;i<5;i++){let a=i*6.28/5,b=new T.Vector3(x+Math.cos(a)*2.4,h+.2+rnd()*1.5,z+Math.sin(a)*2.4);branch(new T.Vector3(x+.3,h*.65,z),b,.12);foliage(b.x,b.y,b.z,palm?1.7:2.1,palm?35:45)}}
 
-const architecture=createArchitecture({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,wood,black,pads,rawHeight,obstacles,foliage,tree,scan,car,asphalt});function house(x,z,index,side){return architecture.home(x,z,side*Math.PI/2,index)}
-function reserved(x,z){return (x>295&&x<720&&z>0&&z<396)||(x>-10&&x<145&&z>285&&z<402)||(x>-335&&x<-135&&z>430&&z<650)}
 const lots=makeLots(center);
+const glazing=createGlazing(T,lots,glass);
+const architecture=createArchitecture({T,scene,box,cylinder,mat,homeGlass:glazing.bungalow,plaster,roofMat,concrete,glass,wood,black,pads,rawHeight,obstacles,foliage,tree,scan,car,asphalt});function house(x,z,index,side){return architecture.home(x,z,side*Math.PI/2,index)}
+function reserved(x,z){return (x>295&&x<720&&z>0&&z<396)||(x>-10&&x<145&&z>285&&z<402)||(x>-335&&x<-135&&z>430&&z<650)}
 const lightNeighbors=buildBlockHouses({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,black,
-  pads,rawHeight,center,obstacles,scan,lots:lots.filter(lot=>!lot.player)});
+  pads,rawHeight,center,obstacles,scan,glazing,lots:lots.filter(lot=>!lot.player)});
 for(const lot of lots)if(lot.player)house(lot.x,lot.z,4,lot.side);
 for(let i=0,z=22;z<310;z+=27,i++)for(const side of [-1,1]){
   if(z>55 && z<205)continue;
@@ -150,8 +177,27 @@ const avatar=person(),dog=new T.Group();const fur=mat('#9a704b'),darkFur=mat('#6
 
 function roundedCarBox(w,h,d,m,x,y,z,parent,r=.065){r=Math.min(r,h/3);let shape=new T.Shape(),hw=w/2,hh=h/2;shape.moveTo(-hw+r,-hh);shape.lineTo(hw-r,-hh);shape.quadraticCurveTo(hw,-hh,hw,-hh+r);shape.lineTo(hw,hh-r);shape.quadraticCurveTo(hw,hh,hw-r,hh);shape.lineTo(-hw+r,hh);shape.quadraticCurveTo(-hw,hh,-hw,hh-r);shape.lineTo(-hw,-hh+r);shape.quadraticCurveTo(-hw,-hh,-hw+r,-hh);let geo=new T.ExtrudeGeometry(shape,{depth:d-.08,bevelEnabled:true,bevelSize:.025,bevelThickness:.04,bevelSegments:2,curveSegments:5});geo.translate(0,0,-d/2+.04);let mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 function car(color='#345666'){let g=new T.Group();const paint=mat(color,{metalness:.6,roughness:.25});roundedCarBox(1.9,.55,4.2,paint,0,.72,0,g);let cabin=roundedCarBox(1.45,.12,1.4,paint,0,1.57,.1,g);let front=box(1.46,.53,.055,glass,0,1.28,-.88,g);front.rotation.x=-.48;let rear=box(1.46,.48,.055,glass,0,1.28,1.05,g);rear.rotation.x=.48;for(let x of [-.77,.77]){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([x,.99,-1.02,x,1.51,-.67,x,1.51,.77,x,.99,-1.02,x,1.51,.77,x,.99,1.22],3));geo.computeVertexNormals();let gm=glass;gm.side=T.DoubleSide;g.add(new T.Mesh(geo,gm));box(.08,.52,.08,paint,x,1.26,.12,g)}roundedCarBox(1.77,.12,.8,paint,0,1.02,-1.62,g);roundedCarBox(1.77,.12,.66,paint,0,1.02,1.76,g);box(1.7,.1,.12,mat('#abb3b6',{metalness:.8}),0,.53,-2.12,g);for(let x of [-.65,.65]){box(.42,.16,.05,mat('#fff0c2',{emissive:'#d4bc78',emissiveIntensity:.4}),x,.8,-2.13,g);box(.4,.14,.05,mat('#b63e31'),x,.8,2.13,g)}const wheels=[];for(let x of [-.98,.98])for(let z of [-1.3,1.3]){let w=cylinder(.38,.38,.22,black,x,.4,z,g,20);w.rotation.z=Math.PI/2;let rim=cylinder(.2,.2,.24,mat('#a7aaac',{metalness:.85,roughness:.25}),x,.4,z,g,12);rim.rotation.z=Math.PI/2;for(let i=0;i<3;i++){let spoke=new T.Mesh(new T.BoxGeometry(.32,.026,.045),rim.material);spoke.rotation.y=i*Math.PI/3;spoke.position.y=x>0?-.13:.13;rim.add(spoke)}wheels.push({tire:w,rim,z});}for(let x of [-1,1]){box(.16,.16,.28,paint,x,1.05,-.75,g);box(.18,.1,.2,metalMaterial(),x*1.05,1.05,-.73,g);for(let z of [-.45,.8])box(.025,.045,.18,mat('#a7aaac',{metalness:.8}),x*.96,.96,z,g)}for(let i=0;i<5;i++)box(.95,.025,.04,black,0,.62+i*.045,-2.155,g);g.userData.wheels=wheels;scene.add(g);return g}function metalMaterial(){return mat('#a7aaac',{metalness:.8,roughness:.3})}
-const vehicle=car();vehicle.position.set(center(128)+2.5,heightAt(center(128)+2.5,128)+.08,128);vehicle.rotation.y=Math.PI;for(let z of [112,216,280]){let c=car(['#b8b9b7','#8b3330','#33454f'][Math.floor(z/100)%3]);c.position.set(center(z)-3.4,heightAt(center(z)-3.4,z)+.08,z);c.rotation.y=Math.PI;obstacles.push({minX:c.position.x-1.3,maxX:c.position.x+1.3,minZ:z-2.5,maxZ:z+2.5})}
+const vehicle=car();
+vehicle.position.set(center(128)+2.5,heightAt(center(128)+2.5,128)+.08,128);
+vehicle.rotation.y=Math.PI;
+for(const [variant,z] of [112,216,280].entries()){
+  const parked=createParkedCar(T,['#943b32','#b8b9b7','#33454f'][variant],variant);
+  const x=center(z)-3.4;
+  parked.position.set(x,heightAt(x,z)+.105,z);
+  const slope=(heightAt(x,z+1.4)-heightAt(x,z-1.4))/2.8;
+  const camber=(heightAt(x+.8,z)-heightAt(x-.8,z))/1.6;
+  parked.rotation.set(-Math.atan(slope),Math.atan2(center(z+1)-center(z-1),2),Math.atan(camber),'YXZ');
+  scene.add(parked);
+  obstacles.push({minX:x-1.3,maxX:x+1.3,minZ:z-2.5,maxZ:z+2.5});
+}
 const headlights=new T.Group();vehicle.add(headlights);for(let side of [-1,1]){let light=new T.SpotLight('#fff0c9',240,48,Math.PI/7,.5,1.5);light.position.set(side*.65,.82,-2.13);let aim=new T.Object3D();aim.position.set(side*.65,-.6,-28);vehicle.add(aim);light.target=aim;headlights.add(light)}headlights.visible=false;headlightGroups.push(headlights);const sceneryLights=[];for(let p of [{x:20,z:345,y:4.1},{x:70,z:378,y:3.2},{x:517,z:382,y:3}]){let light=new T.PointLight('#ffe6b9',18,23,2);light.position.set(p.x,heightAt(p.x,p.z)+p.y,p.z);light.visible=false;scene.add(light);sceneryLights.push(light)}
+// Porch sconce faces west. Its short range keeps the nearby siding and
+// steps warm after sunset without lighting the lawn or the street.
+const bungalow=lots.find(l=>l.player);
+const porchLight=new T.PointLight('#ffba70',5.2,3.9,1.85);
+porchLight.position.set(bungalow.x-5.5,heightAt(bungalow.x,bungalow.z)+2.04,bungalow.z-2.43);
+scene.add(porchLight);
+sceneryLights.push(porchLight);
 const contact=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:'#1c211b',transparent:true,opacity:.22,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.scale.y=.7;scene.add(contact);
 const fetchBall=new T.Mesh(new T.SphereGeometry(.12,16,12),mat('#6faec7',{emissive:'#345667',emissiveIntensity:.15}));fetchBall.visible=false;scene.add(fetchBall);
 const keyCanvas=document.createElement('canvas');keyCanvas.width=256;keyCanvas.height=128;let keyCtx=keyCanvas.getContext('2d');keyCtx.fillStyle='#193630';keyCtx.fillRect(10,10,236,108);keyCtx.strokeStyle='#e9ce91';keyCtx.lineWidth=6;keyCtx.strokeRect(10,10,236,108);keyCtx.fillStyle='#f5ead2';keyCtx.font='bold 76px Arial';keyCtx.textAlign='center';keyCtx.fillText('E',128,92);const keyTexture=new T.CanvasTexture(keyCanvas);keyTexture.colorSpace=T.SRGBColorSpace;const keyHint=new T.Mesh(new T.PlaneGeometry(.8,.4),new T.MeshBasicMaterial({map:keyTexture,transparent:true,depthWrite:false,toneMapped:false}));scene.add(keyHint);
@@ -162,6 +208,7 @@ const streetscape = buildStreetscape({T,scene,center,heightAt,mergeGeometries,ob
 buildBlockRoad({T,scene,center,heightAt,asphalt,concrete,lots});
 buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles});
 buildBlockGardens({T,scene,center,heightAt,lots,leafMap,obstacles,grass});
+plantVerges({T,scene,center,heightAt,lots});
 const blockHome=buildBlockHome({T,scene,center,heightAt,leafMap,plaster,roofMat,glass});
 const life = createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district});
 const audio = createCoastalAudio({state,keys});
@@ -429,8 +476,12 @@ function draw(){
   if(surf.active()){surf.draw();return}
   const ground=heightAt(state.x,state.z)+(state.air||0);
   const menu=state.mode==='menu', reveal=revealUntil>state.time && !state.photo && !state.driving;
-  sun.target.position.set(state.x,ground,state.z);
-  sun.position.set(state.x-75,ground+(lightingMode==='dusk'?35:90),state.z-70);
+  // Quantize the light rig's translation so fine shadows don't crawl across
+  // the paving as the camera turns or the player walks.
+  const sx=Math.round(state.x/8)*8, sz=Math.round(state.z/8)*8;
+  const sy=heightAt(sx,sz);
+  sun.target.position.set(sx,sy,sz);
+  sun.position.set(sx-91,sy+(lightingMode==='dusk'?22:58),sz-32);
   keyHint.visible=false;
   if(menu){
     const a=performance.now()*.00015;
@@ -503,10 +554,10 @@ $('#free-btn').onclick=()=>start(false);
 $('#walk-btn').onclick=()=>{
   start(false);
   // Look north from the dip. Keep the street name out of the opening shot.
-  const z=151;
+  const z=152;
   Object.assign(state,{x:center(z)+.3,z,yaw:-.24,heading:-.24,message:''});
   togglePhoto();
-  state.pitch=-.035;
+  state.pitch=-.065;
   dog.position.set(state.x+1,heightAt(state.x+1,z+2)+.1,z+2);
   update(0);
   hud();
