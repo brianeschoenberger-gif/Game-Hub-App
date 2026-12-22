@@ -22,7 +22,27 @@ const detailModels=[];const assetStatus={foliage:'loading',sky:'loading',dusk:'l
 const lightingProfiles={day:{},dusk:{}},headlightGroups=[];let lightingMode='day',headlightsEnabled=false;function applyLighting(){let p=lightingProfiles[lightingMode];if(p.sky)scene.background=p.sky;if(p.environment)scene.environment=p.environment;scene.userData.lightingMode=lightingMode;const dusk=lightingMode==='dusk';scene.environmentIntensity=dusk?.25:.7;scene.backgroundIntensity=dusk?.32:.8;scene.fog.color.set(dusk?'#a3a4b0':'#c2d7e4');sun.color.set(dusk?'#ffd0a0':'#ffdaa1');sun.intensity=dusk?.72:3.5;hemisphere.intensity=dusk?.6:.65;renderer.toneMappingExposure=dusk?.85:.95;for(let lights of headlightGroups)lights.visible=headlightsEnabled;for(let light of sceneryLights)light.visible=dusk;}
 const skyCanvas=document.createElement('canvas');skyCanvas.width=512;skyCanvas.height=256;let sk=skyCanvas.getContext('2d'),grad=sk.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#80b3d9');grad.addColorStop(.5,'#d8e2e4');grad.addColorStop(.65,'#b1af94');grad.addColorStop(1,'#736f5b');sk.fillStyle=grad;sk.fillRect(0,0,512,256);let skyTex=new T.CanvasTexture(skyCanvas);skyTex.mapping=T.EquirectangularReflectionMapping;skyTex.colorSpace=T.SRGBColorSpace;const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(skyTex).texture;scene.environmentIntensity=.35;new HDRLoader().load('./assets/daylight.hdr',texture=>{texture.mapping=T.EquirectangularReflectionMapping;scene.background=texture;scene.environment=pmrem.fromEquirectangular(texture).texture;scene.environmentIntensity=.7;scene.backgroundIntensity=.8;scene.backgroundBlurriness=.008;lightingProfiles.day={sky:texture,environment:scene.environment};assetStatus.sky='ready';applyLighting();});new HDRLoader().load('./assets/dusk.hdr',texture=>{texture.mapping=T.EquirectangularReflectionMapping;lightingProfiles.dusk={sky:texture,environment:pmrem.fromEquirectangular(texture).texture};assetStatus.dusk='ready';applyLighting();},undefined,error=>{assetStatus.dusk='failed';console.error('Twilight sky failed',error)});
 function absoluteHeight(x,z){let b=terrain.bounds,fx=T.MathUtils.clamp((x-b.minX)/(b.maxX-b.minX)*(terrain.nx-1),0,terrain.nx-1),fz=T.MathUtils.clamp((z-b.minZ)/(b.maxZ-b.minZ)*(terrain.nz-1),0,terrain.nz-1),i=Math.min(terrain.nx-2,Math.floor(fx)),j=Math.min(terrain.nz-2,Math.floor(fz)),u=fx-i,v=fz-j;let at=(a,b)=>terrain.heights[b*terrain.nx+a];return blockElevation(x,z,T.MathUtils.lerp(T.MathUtils.lerp(at(i,j),at(i+1,j),u),T.MathUtils.lerp(at(i,j+1),at(i+1,j+1),u),v))}
-const terrainDatum=absoluteHeight(5.445,52),pads=[];function rawHeight(x,z){return absoluteHeight(x,z)-terrainDatum}function paddedHeight(x,z){let h=rawHeight(x,z),inside=null,best=null,bestWeight=0;for(let p of pads){let dx=Math.max(0,Math.abs(x-p.x)-p.rx),dz=Math.max(0,Math.abs(z-p.z)-p.rz),blend=p.blend||3;if(dx>=blend||dz>=blend)continue;let d=Math.sqrt(dx*dx+dz*dz);if(d===0&&(!inside||p.rx*p.rz<inside.rx*inside.rz))inside=p;if(d<blend){let weight=1-T.MathUtils.smoothstep(d,0,blend);if(weight>bestWeight){best=p;bestWeight=weight}}}return inside?inside.h:best?T.MathUtils.lerp(h,best.h,bestWeight):h}
+const terrainDatum=absoluteHeight(5.445,52),pads=[];function rawHeight(x,z){return absoluteHeight(x,z)-terrainDatum}
+function paddedHeight(x,z) {
+  let h=rawHeight(x,z),inside=null,best=null,bestWeight=0;
+  for(const p of pads) {
+    const blend=p.blend||3;
+    const dz=Math.max(0,Math.abs(z-p.z)-p.rz);
+    if(dz>=blend)continue;
+    let dx=Math.max(0,Math.abs(x-p.x)-p.rx);
+    // Follow long approaches across the front yard. Keep the rear and side
+    // transitions short so a house never pulls the next driveway off grade.
+    if(p.approach && (x-p.x)*p.side<0)dx*=blend/p.approach;
+    if(dx>=blend)continue;
+    const d=Math.sqrt(dx*dx+dz*dz);
+    if(d===0&&(!inside||p.rx*p.rz<inside.rx*inside.rz))inside=p;
+    if(d<blend){
+      const weight=1-T.MathUtils.smoothstep(d,0,blend);
+      if(weight>bestWeight){best=p;bestWeight=weight}
+    }
+  }
+  return inside?inside.h:best?T.MathUtils.lerp(h,best.h,bestWeight):h;
+}
 
 // Blend the fuel station, shop forecourt and the street as one continuous grade.
 // Independent height pads previously made a steep ridge in the driveway.
@@ -80,7 +100,7 @@ const architecture=createArchitecture({T,scene,box,cylinder,mat,plaster,roofMat,
 function reserved(x,z){return (x>295&&x<720&&z>0&&z<396)||(x>-10&&x<145&&z>285&&z<402)||(x>-335&&x<-135&&z>430&&z<650)}
 const lots=makeLots(center);
 buildBlockHouses({T,scene,box,cylinder,mat,plaster,roofMat,concrete,glass,black,
-  pads,rawHeight,obstacles,scan,lots:lots.filter(lot=>!lot.player)});
+  pads,rawHeight,center,obstacles,scan,lots:lots.filter(lot=>!lot.player)});
 for(const lot of lots)if(lot.player)house(lot.x,lot.z,4,lot.side);
 for(let i=0,z=22;z<310;z+=27,i++)for(const side of [-1,1]){
   if(z>55 && z<205)continue;
@@ -141,7 +161,7 @@ const base = {x:center(128)+2.5, z:128, name:'Golden Road'};
 const streetscape = buildStreetscape({T,scene,center,heightAt,mergeGeometries,obstacles});
 buildBlockRoad({T,scene,center,heightAt,asphalt,concrete,lots});
 buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles});
-buildBlockGardens({T,scene,center,heightAt,lots,leafMap,obstacles});
+buildBlockGardens({T,scene,center,heightAt,lots,leafMap,obstacles,grass});
 const blockHome=buildBlockHome({T,scene,center,heightAt,leafMap,plaster,roofMat,glass});
 const life = createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district});
 const audio = createCoastalAudio({state,keys});

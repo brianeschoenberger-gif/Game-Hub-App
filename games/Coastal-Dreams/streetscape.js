@@ -120,14 +120,13 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
   }
   // Screen the back lots with rows of cedar fencing and irregular green edges.
   for(const z of [117,142]){
-    hedge(8,z,19,1.22,0);
     for(let i=0;i<11;i++){
       const x=9+i*2,y=heightAt(x,z);
       box('#88654f',x,y+.76,z,2,.1+1.9,.1);
       box('#674b39',x-1,y+.9,z,.16,2,.17);
     }
   }
-  for(const [x,z,h] of [[8,116,6],[18,115,8],[21,115,10],[23,115,6],[17,141,8],[20,142,7],[37,124,13],[38,128,11],
+  for(const [x,z,h] of [
     [-31,219,8],[-38,366,8],[-40,363,10],[-12,313,9],[23,303,10],[33,302,9]])cypress(x,z,h);
   for(const z of [221,245,267,283]){
     hedge(31,z,14,0,1.45);
@@ -224,8 +223,6 @@ export function buildStreetscape({ T, scene, center, heightAt, obstacles = [] })
     const a=ground(x-w/2,z),b=ground(x+w/2,z);
     box(material,x,(a+b)*.5+raise-.13,z,Math.hypot(w,b-a)+.02,.26,d,0,0,Math.atan2(b-a,w));
   }
-  for(let i=0;i<9;i++)paver(front-4.1-i*.9,128.35,.88,1.42,'#c4bda9',.165);
-  for(let i=0;i<10;i++)paver(hx-7.7-i*.966,124.55,.96,4.32,'#afa590',.13);
   box('#635445',lawnX,ground(lawnX,127.2)+.6,127.2,.16,1.25,.16);
   box(sage,lawnX,ground(lawnX,127.2)+1.21,127.2,.65,.28,.35);
 

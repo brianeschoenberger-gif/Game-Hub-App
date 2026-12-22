@@ -6,8 +6,11 @@ const saveKey = 'coastal-dreams-progress-v1';
 type State = {
   mode: string;
   driving: boolean;
+  blockHomes: number;
+  photo: boolean;
+  camera: { y: number; yaw: number };
   speed: number;
-  player: { x: number; z: number; heading: number };
+  player: { x: number; y: number; z: number; heading: number };
   dinner: { stage: string; quality: number | null } | null;
   homeTier: number;
   chapter: {
@@ -200,5 +203,37 @@ test('free roam preserves old saves, the timed loop, home improvements and ocean
     expect((await snapshot(game)).mode).toBe('play');
     await page.keyboard.press('j');
   }
+  expect(errors).toEqual([]);
+});
+
+test('Walk the block starts at eye level without spoilers and returns to normal play', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { game, errors } = await openGame(page);
+  await game.locator('#walk-btn').click();
+  const step = (ms: number) => game.evaluate(n => (window as GameWindow).advanceTime(n), ms);
+  await step(25);
+  const start = await snapshot(game);
+  expect(start).toMatchObject({ mode: 'play', photo: true, driving: false, dinner: null, blockHomes: 13 });
+  expect(start.camera.y - start.player.y).toBeCloseTo(1.65, 3);
+  await expect(game.locator('#minimap')).toBeHidden();
+  await expect(game.locator('#hud')).toBeHidden();
+  await page.keyboard.down('w');
+  await step(2800);
+  await page.keyboard.up('w');
+  const walked = await snapshot(game);
+  expect(walked.player.z).toBeLessThan(start.player.z - 7);
+  await page.keyboard.down('r');
+  await step(465);
+  await page.keyboard.up('r');
+  expect((await snapshot(game)).camera.yaw).toBeLessThan(start.camera.yaw - .7);
+  await page.keyboard.press('n');
+  await step(25);
+  expect((await snapshot(game)).lighting.mode).toBe('dusk');
+  await page.keyboard.press('o');
+  await expect(game.locator('#minimap')).toBeVisible();
+  await page.keyboard.press('h');
+  await page.keyboard.press('e');
+  await step(16);
+  expect(await snapshot(game)).toMatchObject({photo:false,driving:true});
   expect(errors).toEqual([]);
 });

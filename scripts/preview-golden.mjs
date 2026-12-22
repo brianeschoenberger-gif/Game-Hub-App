@@ -7,9 +7,9 @@ try {
  const page=await browser.newPage({viewport:{width:1200,height:790}});
  page.setDefaultTimeout(90000);
  const errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>{console.warn('Browser exception',e.stack);errors.push(e.message)});
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
- page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,450))});
+ page.on('console',m=>{if(m.type()==='error'){console.warn('WebGL error',m.text().slice(0,850));errors.push(m.text().slice(0,450))}});
  await page.clock.install({time:new Date('2026-12-21T16:00:00Z')});
  await page.clock.pauseAt(new Date('2026-12-21T16:01:00Z'));
  await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -38,6 +38,9 @@ try {
    await shoot('porch');
    await page.keyboard.press('n');
    await shoot('evening');
+   await page.keyboard.press('n');
+   await page.keyboard.down('q');await act(1570,false);await page.keyboard.up('q');
+   await shoot('west');
    await page.keyboard.press('o');
    await page.keyboard.press('h');
    assert(!(await act(16,false)).photo);

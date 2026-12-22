@@ -1,6 +1,6 @@
 // Original plantings for the residential stretch. All coordinates are in metres
 // after grading. Keep each tree's branching irregular, yet stable across loads.
-export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, obstacles }) {
+export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, obstacles, grass }) {
   const V = (x,y,z) => new T.Vector3(x,y,z);
   const up = V(0,1,0), turn = 2*Math.PI, golden = Math.PI*(3-Math.sqrt(5));
   const polar = (a,r,y=0) => V(Math.sin(a)*r,y,Math.cos(a)*r);
@@ -231,10 +231,123 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
       }
     }
   }
+  // Break up the skyline behind the yards and close the gaps between
+  // houses with hedges, split canopies and occasional specimen palms.
+  seed=719;
+  const plantShadows=[];
+  function hedge(x,z,length,side,scale) {
+    const n=Math.ceil(length/.87);
+    for(let i=0;i<n;i++){
+      const t=i/n;
+      const p=ground(x+t*length*side+range(-.18,.18),z+range(-.27,.27));
+      const h=scale*(.78+.22*Math.sin(4*t)+range(-.17,.16));
+      p.y+=h*.84;
+      foliage(p,1.03,h,19,i%3?'#cfdfaf':'#c6dfca');
+      plantShadows.push([p.x,p.z,1.8,1.7]);
+    }
+  }
+  for(const [x,z,n,s,h] of [
+    [4,92,14,1,1.36],[6.5,116,13,1,1.06],[5.8,145.3,23,1,1.19],
+    [8.6,182,15,1,1.5],[-14,76.4,15,-1,1.4],[-14.2,98.6,20,-1,1.25],
+    [-13,120.6,19,-1,1.11],[-13.5,144,19,-1,.93],[-15,163,21,-1,1.28],
+    [-16.5,184.8,12,-1,1.16]
+  ])hedge(x,z,n,s,h);
+  for(const [x,z,h] of [
+    [14.6,114.8,8.5],[20.8,145,9.5],[4.85,145.6,6.6],[-15.1,120,8.7],
+    [-17,162.4,6.7],[-27.7,76,12.8],[14.8,183.6,11.9],[37,127,12.6],
+    [-8,-23,13.1],[16,-26,15.8],[-33,16,14.4]
+  ]) {
+    tree(x,z,h,h>10);
+    plantShadows.push([x,z,h*.38,h*.33]);
+  }
+  for(const [x,z,h] of [[13.1,145.9,13.8],[11.2,145.4,10.8],[7,95.7,15.5],[-19,96.7,11.7]])
+    palm(x,z,h);
+  for(const side of [-1,1]){
+    for(let i=0;i<10;i++){
+      const x=side*range(36,55), z=61+i*15+range(-4,4);
+      // Background crowns use fewer leaf cards than the trees at the curb.
+      const base=ground(x,z), h=range(4.2,9.4);
+      for(let j=0;j<5;j++){
+        const p=base.clone().add(polar(j*golden,range(1,4.3),h*range(.31,.86)));
+        foliage(p,range(2.9,4.65),h*.57,17,['#c2d6d2','#d5dfb9','#d4dab3'][i%3]);
+      }
+    }
+  }
+  // A low border at the bungalow, with an opening for the path and the
+  // upper-tier pickets. Keep the sightline to the windows and porch clear.
+  for(const [px,pz,scale] of [[3.2,137.7,.68],[4.1,138.8,1.01],[2.8,135.9,.5],
+    [3.35,131.1,.56],[3.09,132.4,.77],[5.05,141.6,.96],[2.9,120.7,.8],
+    [4.61,119,.94],[6.4,145.1,.83],[-11.7,122,.77],[-12.2,136.9,.62]]) {
+    plantShadows.push([px,pz,1.82,1.77]);
+    place(agaves,ground(px,pz),randAngle(),0,0,scale,scale,scale,tint('#91a992',range(.81,1.11)));
+    for(let j=0;j<11;j++){
+      const r=range(.23,.65), a=randAngle();
+      const pos=ground(px+Math.cos(a)*.66,pz+Math.sin(a)*.84);
+      place(grasses,pos,a,0,0,r,r,r,tint('#b7ad6e',range(.76,1.2)));
+    }
+  }
+  function randAngle(){return random()*turn}
+  tintYards(T,grass,center,lots,plantShadows,random);
   if (fans.length) plant(fans,'Fan palm crowns',fan());
   if (agaves.length) plant(agaves,'Blue agave',rosette());
   if (grasses.length) plant(grasses,'Bunchgrass',tuft());
   if (sprays.length) plant(sprays,'Leaf sprays',new T.PlaneGeometry(1,1),leaves);
   if (fans.length || sprays.length) add(new T.Mesh(wood.geometry(),solid),'Trunks and branches');
   if (garden.children.length) scene.add(garden);
+}
+
+// Retain the scanned ground's roughness and grain. A local color wash
+// defines the lawn edges, dusty shoulders and shade beneath shrubs.
+function tintYards(T,grass,center,lots,shadows,random) {
+  const canvas=document.createElement('canvas');
+  canvas.width=768;canvas.height=1536;
+  const c=canvas.getContext('2d');
+  c.setTransform(8,0,0,8,384,-256);
+  c.fillStyle='#808080';
+  c.fillRect(-48,32,96,192);
+  function stain(x,z,w,h,tone) {
+    c.save();
+    c.translate(x,z);
+    c.scale(w,h);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,tone);g.addColorStop(.42,tone);g.addColorStop(1,tone.slice(0,7)+'00');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);
+    c.restore();
+  }
+  for(const {x,z,side,style,garageZ,depth,width,player} of lots) {
+    const front=x-side*depth/2;
+    const mid=(front+center(z)+side*6)*.5;
+    const mulched=[0,2,3,5].includes(style);
+    const grassTone=player?'#22513cff':mulched?'#5d402bff':'#294f4fff';
+    stain(mid,z,Math.abs(front-mid)*1.5,width*.69,grassTone);
+    for(let i=0;i<38;i++){
+      const pz=z+(random()-.5)*width, t=random();
+      const px=(center(pz)+side*6.65)*(1-t)+front*t;
+      stain(px,pz,1.6+random()*2.8,1.2+random()*2.5,random()<.7?grassTone.slice(0,7)+'aa':'#4757435a');
+    }
+    stain(x,z,depth*.74,width*.77,'#0c100ddf');
+    stain(front,z,1.85,width*.6,'#22170dbe');
+    for(let i=-1;i<=1;i+=2)stain(mid,garageZ+i*2.13,Math.abs(front-mid)*1.25,.43,'#312414b0');
+  }
+  for(const [x,z,w,h] of shadows)stain(x,z,w,h,'#231e1bc7');
+  for(let i=0;i<1600;i++){
+    const z=56+random()*149,side=random()<.5?-1:1;
+    const x=center(z)+side*(5.7+random()**2*1.54);
+    stain(x,z,.2+random()*.36,.2+random()*.87,'#6c574869');
+  }
+  const mask=new T.CanvasTexture(canvas);
+  mask.flipY=false;
+  mask.anisotropy=4;
+  grass.onBeforeCompile = shader=>{
+    shader.uniforms.yardMask={value:mask};
+    shader.vertexShader='varying vec2 yardUv;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nyardUv = (position.xz-vec2(-48.,32.))/vec2(96.,192.);');
+    shader.fragmentShader='varying vec2 yardUv; uniform sampler2D yardMask;\n'+shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      vec2 edge=min(yardUv,1.-yardUv);
+      float blend=smoothstep(0.,.055,min(edge.x,edge.y));
+      vec3 wash=texture2D(yardMask,yardUv).rgb;
+      diffuseColor.rgb*=mix(vec3(1.),pow(2.*wash,vec3(1.45)),blend);`);
+  };
+  grass.needsUpdate=true;
 }

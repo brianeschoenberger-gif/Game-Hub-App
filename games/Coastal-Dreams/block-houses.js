@@ -2,7 +2,7 @@
 // dimensions and driveway alignment are independent of the architectural style.
 export function buildBlockHouses({
   T, scene, box, cylinder, mat, plaster, roofMat, concrete, glass, black,
-  pads, rawHeight, obstacles, scan, lots
+  pads, rawHeight, center, obstacles, scan, lots
 }) {
   const tint = (source, color) => {
     const m = source.clone();
@@ -39,7 +39,8 @@ export function buildBlockHouses({
     const setback = Math.min(d*.31, [1.7,2.3,2.1,1.5,2.55,2.15,1.95,2.3][style]);
     const top = h;
     const rx = d/2, rz = w/2;
-    pads.push({x,z,rx:rx+.68,rz:rz+.42,h:rawHeight(x,z),blend:3.3});
+    pads.push({x,z,rx:rx+.68,rz:rz+.42,h:rawHeight(x,z),blend:3.3,side,
+      approach:Math.max(3.3,Math.abs(x-center(z))-rx-6.7)});
     obstacles.push({minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz,height:top+rise});
     const home = new T.Group();
     home.position.set(x,0,z);
@@ -136,8 +137,7 @@ export function buildBlockHouses({
     part(wall,0,h/2,(d+setback)/2,w,h,d-setback);
     part(style===2?cedar:wall,bay,base/2,setback/2,wing,base,setback+.004);
     // The city's central-block inventory lists single-storey buildings.
-    const upperStart = setback;
-    roof(0,(d+upperStart)/2,w,d-upperStart,top,rise,style===4,mission || style===0);
+    roof(0,(d+setback)/2,w,d-setback,top,rise,style===4,mission || style===0);
     roof(bay,setback*.5,wing,setback,base,modern?0:mission?.45:.79,true,mission);
 
     // Roll-up door, trim, horizontal joints and row of recessed lites.
@@ -223,12 +223,10 @@ export function buildBlockHouses({
     for(const s of [-1,1]) {
       for(const ratio of [.31,.7]) {
         const v=setback+(d-setback)*ratio;
-        {
-          const y=1.67, at=s*w/2;
-          part(frame,at+s*.03,y,v,.111,1.27,1.93);
-          part(pane,at+s*.1,y,v,.056,1.13,1.8);
-          part(frame,at+s*.15,y,v,.069,1.13,.06);
-        }
+        const y=1.67, at=s*w/2;
+        part(frame,at+s*.03,y,v,.111,1.27,1.93);
+        part(pane,at+s*.1,y,v,.056,1.13,1.8);
+        part(frame,at+s*.15,y,v,.069,1.13,.06);
       }
       const u=s*(w/2+.068), v=setback+.29;
       rod(frame,[u,.11,v],[u,h-.11,v],.045);

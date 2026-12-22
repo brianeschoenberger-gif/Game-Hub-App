@@ -88,7 +88,7 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
       for(let j=0;j<=cols;j++){
         const pz=z+(j/cols*2-1)*half;
         const x=(center(pz)+side*start)*(1-t)+end*t;
-        const py=heightAt(x,pz)+.102+.026*t;
+        const py=heightAt(x,pz)+.093-.061*Math.sin(t*Math.PI)+.011*t;
         corners.push([x,py,pz]);
       }
     }
@@ -100,6 +100,16 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
         const [x,y,pz]=corners[idx];
         pos.push(x,y,pz);uv.push(x/3,pz/3);
         rgb.push(color.r*tone,color.g*tone,color.b*tone);
+      }
+      if(j===0||j===cols-1) {
+        // Return the exposed sides to grade rather than leaving floating sheets.
+        const i0=j===0?a:a+1,i1=j===0?b:b+1;
+        for(const [idx,down] of [[i0,0],[i1,0],[i0,.23],[i1,0],[i1,.23],[i0,.23]]){
+          const [x,y,pz]=corners[idx];
+          pos.push(x,y-down,pz);uv.push(x/3,(y-down)/3);
+          const f=down?.23:.52;
+          rgb.push(color.r*f,color.g*f,color.b*f);
+        }
       }
       if(i>0&&i%6===0){
         const pts=[a,a+1].map(idx=>new T.Vector3(...corners[idx]));
@@ -149,8 +159,8 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
     const {x,z,side,width,depth,style,garageZ,player}=lot;
     const front=x-side*depth/2;
     if(player){
-      ramp(garageZ,1,x-16.79,4.31,'#e0d3bf');
-      ramp(128.35,1,x-16.24,1.38,'#ece0cd',true);
+      ramp(garageZ,1,x-7.07,4.31,'#c5b9a8');
+      ramp(128.35,1,x-8.06,1.38,'#d3c9b4',true);
       continue;
     }
     const driveWidth=Math.min(4.85,width-2*Math.abs(z-garageZ)-.1);
