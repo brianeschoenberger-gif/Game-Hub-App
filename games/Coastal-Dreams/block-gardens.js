@@ -366,11 +366,11 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
   for(const [x,z,n,s,h] of [
     [4,92,14,1,1.36],[7.2,116,19,1,1.06],[10,145.3,19,1,1.19],
     [8.6,182,15,1,1.5],[-14,76.4,15,-1,1.4],[-14.2,98.6,20,-1,1.25],
-    [-13,120.6,19,-1,1.11],[-13.5,144,19,-1,.93],[-15,163,21,-1,1.28],
+    [6.8,119.5,19,1,1.11],[-13.5,144,19,-1,.93],[-15,163,21,-1,1.28],
     [-16.5,184.8,12,-1,1.16]
   ])hedge(x,z,n,s,h);
   for(const [x,z,h] of [
-    [13.1,115.4,5.15],[20.8,145.9,8.6],[-15.1,120,8.7],
+    [13.1,115.4,5.15],[20.8,145.9,8.6],[9.4,118.6,6.3],
     [-17,162.4,6.7],[-27.7,77,12.8],[14.8,183.6,11.9],[48,127,12.6],
     [-8,-23,13.1],[16,-26,15.8],[-33,16,14.4]
   ]) {
@@ -381,7 +381,8 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
   for(const side of [-1,1]){
     for(let i=0;i<10;i++){
       const z=61+i*15+range(-4,4);
-      const x=side*range(side>0&&z>107&&z<151?52:46,56);
+      const behindDuplex=side<0 && z>91 && z<137;
+      const x=side*(behindDuplex?range(57,63):range(46,56));
       // Background crowns use fewer leaf cards than the trees at the curb.
       const base=ground(x,z), h=range(4.2,9.4);
       for(let j=0;j<4;j++){
@@ -390,8 +391,8 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
       }
     }
   }
-  // Small blue agaves along the western fence and the open west corner.
-  for(const [px,pz,scale] of [[-11.7,122,.77],[-12.58,136.9,.62],[-12.44,146.3,.63]]) {
+  // Keep the roadside postcard and both driveway mouths open.
+  for(const [px,pz,scale] of [[4.8,118.2,.77],[-12.58,136.9,.62],[-12.44,146.3,.63]]) {
     plantShadows.push([px,pz,1.82,1.77]);
     place(agaves,ground(px,pz),randAngle(),0,0,scale,scale,scale,tint('#91a992',range(.81,1.11)));
     for(let j=0;j<7;j++){
@@ -403,43 +404,43 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
   // Taller tree line beyond the ridge. Leave the centreline of Melba
   // unobstructed and break up the view between the low roofs to the west.
   for(const [x,z,h] of [[7,-42,17.4],[-24,-39,14],[-41,143,12.4],[-46,152,10.3],
-    [-41,111,14.3],[33,110,12.9],[21,62,13.6]]) tree(x,z,h,true);
-  for(const [x,z,h] of [[25,115,15.6],[28,114,13.6],[-29,121,17.3]]) palm(x,z,h);
+    [-54.2,115.4,14.3],[33,110,12.9],[21,62,13.6]]) tree(x,z,h,true);
+  for(const [x,z,h] of [[25,115,15.6],[28,114,13.6],[22.8,120.9,17.3]]) palm(x,z,h);
 
-  // The uphill boundary is visible from both the deck and the driveway.
+  // The west boundary is visible from both the deck and the driveway.
   // Stagger two rows so the lower shrubs cover the gaps beneath the crowns.
   const previousSeed=seed;
   seed=51891;
-  for(const [x,z,h] of [[44.9,116.7,9.3],[44.1,123.4,6.8],
-    [45.7,133.8,11.1],[44.5,141.2,7.3]]) tree(x,z,h,h>9);
+  for(const [x,z,h] of [[-51.1,125.7,9.3],[-50.7,119,6.8],
+    [-51.9,108.6,11.1],[-50.7,101.2,7.3]]) tree(x,z,h,h>9);
   for(let i=0;i<14;i++) {
-    const z=116+i*2+range(-.4,.4);
-    mound(range(44.2,45.9),z,range(1.8,2.34),range(3.3,4.8),
+    const z=126.4-i*2+range(-.4,.4);
+    mound(range(-52.1,-50.4),z,range(1.8,2.34),range(3.3,4.8),
       i%4<2?'#afcfbb':'#bdd1a3');
   }
   for(let i=0;i<18;i++) {
-    const z=116+i*1.54+range(-.24,.24);
-    mound(range(42.05,42.83),z,range(1.19,1.47),range(1.6,2.8),
+    const z=126.4-i*1.54+range(-.24,.24);
+    mound(range(-49.03,-48.25),z,range(1.19,1.47),range(1.6,2.8),
       i%5<3?'#d9e7b5':'#c3ded1');
   }
-  // Keep the narrow north border back from the turning court. The taller
+  // Keep the narrow south border back from the turning court. The taller
   // group behind the cedar screen closes the view across the bare slope.
-  for(const x of [11.5,12.55,13.4,17.8,18.73,19.61,23.6,24.5,27.1,28.05,29,30.2,31.25])
-    mound(x,range(118.99,119.26),range(.62,.78),range(.94,1.69),'#c3dbae');
+  for(const x of [-17.7,-18.75,-19.6,-24,-24.93,-25.81,-29.8,-30.7,-33.3,-34.25,-35.2,-36.4,-37.45])
+    mound(x,range(123.14,123.41),range(.62,.78),range(.94,1.69),'#c3dbae');
   for(let i=0;i<8;i++)
-    mound(31.4+i*1.43,range(117.1,117.9),range(1.32,1.62),range(2.1,3.25),'#bdd8c4');
+    mound(-37.6-i*1.43,range(124.5,125.3),range(1.32,1.62),range(2.1,3.25),'#bdd8c4');
 
   // A tall fan palm marks the corner without covering the porch windows.
-  // Leave the hydrant and the entrance to the covered walk in open ground.
-  palm(10.12,139.76,9.8);
-  for(const x of [9.62,10.81,12.1,16.6,18.03,19.36,20.75,25.4,26.7,28.1,29.6,
-    32.8,34.26,35.7,37.1,38.6,40.14]) {
-    const z=142.1+.56*Math.sin(x*.72);
+  // Leave the entrance to the covered walk in open ground.
+  palm(-16.32,102.64,9.8);
+  for(const x of [-15.82,-17.01,-18.3,-22.8,-24.23,-25.56,-26.95,-31.6,-32.9,
+    -34.3,-35.8,-39,-40.46,-41.9,-43.3,-44.8,-46.34]) {
+    const z=100.3+.56*Math.sin((x+6.2)*.72);
     const r=range(1.02,1.39);
-    mound(x,z,r,r*(x<14?1.12:range(1.52,2.25)),x<23?'#c0d7ae':'#c6dcbd');
+    mound(x,z,r,r*(x>-20.2?1.12:range(1.52,2.25)),x>-29.2?'#c0d7ae':'#c6dcbd');
   }
   for(let i=0;i<16;i++) {
-    const x=range(8.7,11.51),z=range(140.11,141.43);
+    const x=range(-17.71,-14.9),z=range(100.97,102.29);
     const large=i%5===0, r=large?range(.5,.73):range(.26,.47);
     place(large?agaves:grasses,ground(x,z),random()*turn,0,0,r,r,r,
       tint(large?'#87a99b':'#acaa66',range(.81,1.06)));
@@ -462,11 +463,12 @@ export function buildBlockGardens({ T, scene, center, heightAt, lots, leafMap, o
 // defines the lawn edges, dusty shoulders and shade beneath shrubs.
 function tintYards(T,grass,center,lots,shadows,random) {
   const canvas=document.createElement('canvas');
-  canvas.width=768;canvas.height=1536;
+  canvas.width=896;canvas.height=1536;
   const c=canvas.getContext('2d');
-  c.setTransform(8,0,0,8,384,-256);
+  // Include the rear of the deep west parcel while keeping 8 pixels/metre.
+  c.setTransform(8,0,0,8,512,-256);
   c.fillStyle='#808080';
-  c.fillRect(-48,32,96,192);
+  c.fillRect(-64,32,112,192);
   function stain(x,z,w,h,tone) {
     c.save();
     c.translate(x,z);
@@ -510,11 +512,11 @@ function tintYards(T,grass,center,lots,shadows,random) {
   // Deep contact at the base of roadside objects, softer at the canopy.
   for(const z of [60,101,140,184])stain(center(z)-6.66,z,.57,.59,'#150e08df');
   for(const [x,z,w,h] of [[center(141.1)+6.91,141.1,.56,.54],
-    [-11.63,126.44,.89,.9],[-11.48,125.59,.95,.9],[10.52,101.76,.89,.86]])
+    [-11.63,126.79,.89,.9],[-11.48,126.08,.95,.9],[10.52,101.76,.89,.86]])
     stain(x,z,w,h,'#17100be8');
   for(let i=0;i<1600;i++){
     const z=56+random()*149,side=random()<.5?-1:1;
-    if(side>0 && z>117.5 && z<140.6) continue;
+    if(side<0 && z>101.8 && z<126.8) continue;
     const x=center(z)+side*(5.7+random()**2*1.54);
     stain(x,z,.2+random()*.36,.2+random()*.87,'#6c574869');
   }
@@ -524,7 +526,7 @@ function tintYards(T,grass,center,lots,shadows,random) {
   grass.onBeforeCompile = shader=>{
     shader.uniforms.yardMask={value:mask};
     shader.vertexShader='varying vec2 yardUv;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nyardUv = (position.xz-vec2(-48.,32.))/vec2(96.,192.);');
+      '#include <begin_vertex>\nyardUv = (position.xz-vec2(-64.,32.))/vec2(112.,192.);');
     shader.fragmentShader='varying vec2 yardUv; uniform sampler2D yardMask;\n'+shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
       vec2 edge=min(yardUv,1.-yardUv);

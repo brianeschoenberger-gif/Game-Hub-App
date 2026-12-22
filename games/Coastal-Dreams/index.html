@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102d32">
   <title>Coastal Dreams · Encinitas</title>
-  <link rel="stylesheet" href="./coastal.css?v=block1">
+  <link rel="stylesheet" href="./coastal.css?v=jump1">
 </head>
 <body data-mode="menu">
   <canvas id="game" aria-label="Golden Road, Encinitas"></canvas>
@@ -42,6 +42,10 @@
           <button id="walk-btn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 .5M12 7l-2 7 5 3 1 5M10 14l-2 4-4 3"/></svg>
             Walk the block
+          </button>
+          <button id="dirt-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-5 4-10-4-15 0M2 21h6"/></svg>
+            Dirt jumps
           </button>
         </div>
       </div>
@@ -140,13 +144,14 @@
           <option value="1">Shops / 7-Eleven</option>
           <option value="2">San Dieguito Academy</option>
           <option value="3">Vons / Santa Fe Plaza</option>
+          <option value="4">Pacific Dirt</option>
         </select>
         <button id="waypoint-btn">Set waypoint</button>
       </div>
     </details>
     <p id="elevation"></p>
   </dialog>
-  <script type="module" src="./scene.js?v=duplex1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
+  <script type="module" src="./scene.js?v=jump1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
 </body>
 </html>
 

@@ -72,3 +72,10 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 - Walk the block starts in the same street view. Press V on foot near home in photo mode to cycle the front yard, drive, garage court, rear garden and street. N changes the light and O returns to normal play.
 - Updated the 12 other central-block homes, trees, hedges and verges. Kept the existing roads, terrain, missions, sandbox and runtime assets.
 - Verified new and upgraded views in daylight and at dusk. Added browser coverage for view cycling, walking into the garage wall and entering the unlocked home, alongside the delivery, reload, free roam and activity checks.
+
+## 2026-12-21 - Corrected Golden Road location and Pacific Dirt
+
+- Moved the duplex to the west frontage, with the front unit facing east and the shared drive on the south. Kept the authored garden, entry and collision geometry together and moved the camera stops, home checkpoint, postcard and return route. No new identifying labels.
+- Added Pacific Dirt in the open space east of Nardo Road. From the menu choose Dirt jumps, or use the map to drive there. W accelerates, A and D steer, X resets the run and H returns home.
+- A continuous terrain profile drives the dirt mesh and four tire contact points. The main jump, two return jumps, banked turns and clockwise gate sequence support repeat laps. Distance, suspension, dust and landed records respond to the run.
+- Browser tests cover the west-side walk and unlocked front door, dinner delivery, prior saves, a complete lap with three landings, airborne exit prevention, map access, reset and persisted track records. Metadata and syntax validation also passed.

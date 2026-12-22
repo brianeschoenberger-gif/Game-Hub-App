@@ -171,6 +171,7 @@ function buildWagon(T, vehicle, mat) {
   box(rubber, .138, .107, .165, 0, .302, 2.162);
   bake(body);
 
+  let shade;
   if (typeof document !== 'undefined') {
     function lettering(label, size, width, height, y, z, color) {
       const canvas = document.createElement('canvas');
@@ -206,7 +207,7 @@ function buildWagon(T, vehicle, mat) {
     shadow.addColorStop(1, '#02030400');
     ctx.fillStyle = shadow;
     ctx.fillRect(0, 0, 128, 128);
-    const shade = new T.Mesh(new T.PlaneGeometry(3.39, 5.84),
+    shade = new T.Mesh(new T.PlaneGeometry(3.39, 5.84),
       new T.MeshBasicMaterial({ map: new T.CanvasTexture(canvas), transparent: true, depthWrite: false }));
     shade.material.map.colorSpace = T.SRGBColorSpace;
     shade.rotation.x = -Math.PI / 2;
@@ -247,17 +248,20 @@ function buildWagon(T, vehicle, mat) {
     reverse.emissiveIntensity = reversing ? 2.2 : 0;
     head.emissiveIntensity = beams?.visible ? 3 : .06;
   }
-  return { body, wheels, lights };
+  return { body, wheels, lights, shade };
 }
 
 const decay = (value, target, rate, dt) => target + (value - target) * Math.exp(-rate * dt);
 const nearZero = (speed, delta) => Math.abs(speed) <= delta ? 0 : speed - Math.sign(speed) * delta;
 const shortest = delta => Math.atan2(Math.sin(delta), Math.cos(delta));
 
-export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heightAt, mat }) {
-  const { body, wheels, lights } = buildWagon(T, vehicle, mat);
+export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heightAt, mat, onDirt = () => false }) {
+  const { body, wheels, lights, shade } = buildWagon(T, vehicle, mat);
   const clamp = T.MathUtils.clamp;
   let pitchRate, rollRate, bumpRate, hitPause, cameraSpeed;
+  const gravity = 11.7;
+  const jump = state.jump = { airborne:false, height:0, time:0, distance:0, last:0, best:0, landedAt:-10 };
+  let vertical, groundY, cameraY, dirt, settle;
   const look = new T.Vector3(), position = new T.Vector3();
   vehicle.rotation.order = 'YXZ';
 
@@ -267,7 +271,7 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
 
   // Sample all four patches, fitting a plane underneath the unsprung chassis.
   // The sprung body can then squat/dive without lifting the wheels off the road.
-  function suspension(dt, snap = false) {
+  function suspension(dt, snap = false, travel = 0) {
     const c = Math.cos(vehicle.rotation.y), s = Math.sin(vehicle.rotation.y);
     const { x, z } = vehicle.position;
     let mean = 0, slope = 0, camber = 0;
@@ -279,12 +283,72 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       slope -= h / (4 * local.z);
       camber += h / (4 * local.x);
     }
-    vehicle.position.y = mean + .102;
-    vehicle.rotation.x = clamp(Math.atan(slope), -.25, .25);
-    vehicle.rotation.z = clamp(Math.atan(camber), -.24, .24);
+    const floor = mean + .102;
+    const ramp = onDirt(x,z);
+    const pitch = clamp(Math.atan(slope), ramp ? -.59 : -.25, ramp ? .59 : .25);
+    const roll = clamp(Math.atan(camber), -.24, .24);
+    const climb = snap ? 0 : (floor - groundY) / dt;
+    const speed = Math.abs(state.speed);
+    settle = Math.max(0, settle - dt);
+    // As the front axle clears a lip, ground speed in the vertical direction
+    // drops faster than gravity can pull the chassis down. Keep its momentum.
+    if (ramp && dirt && !jump.airborne && !snap && !settle && speed > 5 &&
+        vertical > 1.3 && vertical - climb > gravity * dt + .08) {
+      jump.airborne = true;
+      // Wheel speed is along the incline. Carry only its horizontal component
+      // through the air and reject isolated height spikes at terrain seams.
+      state.speed *= Math.cos(vehicle.rotation.x);
+      vertical = Math.min(vertical, speed * Math.abs(Math.sin(vehicle.rotation.x)) + .15);
+    }
+    if (jump.airborne) {
+      const nextY = vehicle.position.y + (vertical - gravity * dt * .5) * dt;
+      vertical -= gravity * dt;
+      if (nextY > floor) {
+        jump.time += dt;
+        jump.distance += travel;
+        jump.height = nextY - floor;
+        vehicle.position.y = nextY;
+        // Pitch gently forward through the apex, matching the receiving
+        // slope just before the tires touch. Ignore changes in camber aloft.
+        const arc = clamp(Math.atan2(vertical * Math.sign(state.speed), speed), -.47, .47);
+        const approach = clamp((climb - vertical) * .22, 1.5, 3.6);
+        const match = vertical < climb ? 1 - T.MathUtils.smoothstep(jump.height, 0, approach) : 0;
+        vehicle.rotation.x = decay(vehicle.rotation.x, arc + (pitch - arc) * match, 6 + 26 * match, dt);
+        vehicle.rotation.z = decay(vehicle.rotation.z, roll * match, 3 + 12 * match, dt);
+      } else {
+        // Resolve the crossing within this step. Absorb the relative impact
+        // in the springs, never feed the correction back into launch speed.
+        const fraction = jump.height / Math.max(1e-8, jump.height + (floor - nextY));
+        const range = jump.distance + travel * fraction;
+        if (jump.time > .1 && range > 1) {
+          jump.last = range;
+          jump.best = Math.max(jump.best, range);
+          jump.landedAt = state.time;
+        }
+        const impact = clamp(climb - vertical, 0, 15);
+        body.rotation.x += clamp(vehicle.rotation.x - pitch, -.066, .066);
+        bumpRate -= impact * .17;
+        pitchRate -= impact * .044 * Math.sign(state.speed);
+        settle = .22;
+        jump.airborne = false;
+        jump.height = jump.time = jump.distance = 0;
+      }
+    }
+    if (!jump.airborne) {
+      vertical = ramp && !settle ? climb : 0;
+      vehicle.position.y = floor;
+      vehicle.rotation.x = pitch;
+      vehicle.rotation.z = roll;
+    }
+    dirt = ramp;
+    groundY = floor;
+    if (shade) shade.material.opacity = 1 - T.MathUtils.smoothstep(jump.height, 0, .25);
+    cameraY = snap || !(dirt || jump.airborne) ? vehicle.position.y :
+      decay(cameraY, vehicle.position.y, 10, dt);
     for (const { hub, h, spinner, z: axle } of wheels) {
       const residual = h - mean - hub.position.x * camber + axle * slope;
-      hub.position.y = .412 + clamp(residual, -.072, .074);
+      hub.position.y = jump.airborne ? decay(hub.position.y, .359, 13, dt) :
+        .412 + clamp(residual, -.072, .074);
       hub.rotation.y = axle < 0 ? state.steer * .48 : 0;
       spinner.rotation.x -= dt * state.speed / .412;
     }
@@ -301,6 +365,10 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
 
   function reset() {
     pitchRate = rollRate = bumpRate = hitPause = cameraSpeed = 0;
+    vertical = settle = 0;
+    jump.airborne = false;
+    jump.height = jump.time = jump.distance = 0;
+    jump.landedAt = -10;
     state.accel = state.lateral = state.steer = state.slip = state.impactSpeed = 0;
     state.braking = false;
     body.rotation.set(0, 0, 0);
@@ -310,7 +378,9 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
   }
 
   function update(dt) {
-    if (!(dt > 0)) return;
+    // Ignore floating-point remainders after a fully subdivided frame.
+    // No measurable wheel motion here would falsely read as a ramp lip.
+    if (!(dt > 1e-8)) return;
     const forward = keys.has('w') || keys.has('ArrowUp');
     const reverse = keys.has('s') || keys.has('ArrowDown');
     const left = keys.has('a') || keys.has('ArrowLeft');
@@ -320,7 +390,7 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const brake = keys.has(' ');
     const grip = gameplay.steering();
     const v = state.speed, speed = Math.abs(v), direction = Math.sign(v);
-    const handbrake = brake && speed > 4 && steer !== 0;
+    const handbrake = !jump.airborne && brake && speed > 4 && steer !== 0;
     state.braking = brake || (pedal * v < -.1);
     state.impactSpeed = 0;
     hitPause = Math.max(0, hitPause - dt);
@@ -329,7 +399,10 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     // Opposite pedal first brakes to rest, then engages the other gear.
     // Space always stops without crossing zero, even on a hill.
     let next = v;
-    if (brake || (forward && reverse)) {
+    if (jump.airborne) {
+      // Tires cannot brake or accelerate the vehicle until touchdown.
+      next = v * Math.exp(-.018 * dt);
+    } else if (brake || (forward && reverse)) {
       next = nearZero(v, (handbrake ? 12 : 15 + speed * .17) * dt);
     } else if (hitPause > 0) {
       next = nearZero(v, 3 * dt);
@@ -342,19 +415,20 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     }
     const limit = gameplay.maxSpeed();
     // Ease back to cruise speed after a boost rather than dropping 8 m/s in one tick.
-    state.speed = clamp(next, -7, Math.max(limit, speed - dt * 6));
+    state.speed = jump.airborne ? next : clamp(next, -7, Math.max(limit, speed - dt * 6));
     state.accel = (state.speed - v) / dt;
 
     const yawRate = state.steer * direction * Math.min(1.59, speed * .193)
-      * grip * (handbrake ? 1.24 : 1) / (1 + Math.max(0, speed - 9) * .039);
+      * grip * (jump.airborne ? .095 : handbrake ? 1.24 : 1) / (1 + Math.max(0, speed - 9) * .039);
     state.lateral = v * yawRate;
     state.slip = decay(state.slip, handbrake ? state.steer * speed * .27 : 0,
-      handbrake ? 5 : 7 * grip, dt);
+      jump.airborne ? .018 : handbrake ? 5 : 7 * grip, dt);
     if (Math.abs(state.speed) < .15) state.slip = 0;
     const heading = state.heading + yawRate * dt;
     const s = Math.sin(heading), c = Math.cos(heading);
-    const nx = state.x + (-s * state.speed + c * state.slip) * dt;
-    const nz = state.z + (-c * state.speed - s * state.slip) * dt;
+    const horizontal = dirt && !jump.airborne ? state.speed * Math.cos(vehicle.rotation.x) : state.speed;
+    const nx = state.x + (-s * horizontal + c * state.slip) * dt;
+    const nz = state.z + (-c * horizontal - s * state.slip) * dt;
     // Check the leading end as well as the midpoint. Leave the trailing end
     // free to separate from an obstacle when reversing out of a tight spot.
     const lead = Math.sign(state.speed) * 1.31;
@@ -375,10 +449,11 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
       state.z = nz;
       state.heading = heading;
     }
+    const travel = Math.hypot(state.x - vehicle.position.x, state.z - vehicle.position.z);
     vehicle.position.x = state.x;
     vehicle.position.z = state.z;
     vehicle.rotation.y = state.heading;
-    suspension(dt);
+    suspension(dt, false, travel);
     syncLights();
 
     // Time based follow, leaving manual look untouched for a beat. Yaw also
@@ -395,14 +470,24 @@ export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heig
     const rearView = keys.has('b');
     const yaw = rearView ? state.heading + Math.PI : state.yaw;
     const pitch = rearView ? .28 : state.pitch;
-    const distance = 7.55 + cameraSpeed * .046;
+    const distance = (dirt || jump.airborne ? 9.55 : 7.55) + cameraSpeed * .046;
     const lead = rearView ? 0 : .68 + cameraSpeed * .064;
     const c = Math.cos(yaw), s = Math.sin(yaw);
-    const ground = vehicle.position.y;
+    const ground = Math.max(cameraY, vehicle.position.y - .42);
     const boom = distance * Math.cos(pitch);
     look.set(state.x - s * lead, ground + 1.34, state.z - c * lead);
     position.set(state.x + s * boom, ground + 1.7 + distance * Math.sin(pitch), state.z + c * boom);
-    return { position, look, fov: 56 + cameraSpeed * .32 };
+    // Keep the full sight line above the lip even when the center of the
+    // vehicle is already down in the trough on the far side.
+    if (dirt || jump.airborne) {
+      for (let i = 1; i <= 7; i++) {
+        const t = i / 7;
+        const x = look.x + (position.x - look.x) * t;
+        const z = look.z + (position.z - look.z) * t;
+        position.y = Math.max(position.y, look.y + (heightAt(x,z) + .62 - look.y) / t);
+      }
+    }
+    return { position, look, fov: (dirt || jump.airborne ? 62 : 56) + cameraSpeed * .32 };
   }
 
   reset();

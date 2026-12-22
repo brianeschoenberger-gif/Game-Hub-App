@@ -1,18 +1,18 @@
 // Local metres, east +x and south +z, from the game's OpenStreetMap origin.
 // Frontage extents simplified from City of Encinitas Building Footprint, layer 0.
 // Each row is [street-facing x, north end, south end, model depth, style, drive z].
-// Roofs, driveways and finishes are original designs. Rear wings are simplified
-// and the duplex retains its in-game location.
+// Roofs, driveways and finishes are original designs. The west-side duplex
+// occupies the frontage between the two neighbors at z=93.4 and z=126.3.
 const fronts = [
   [-21.2, 56.4, 70.7, 13.1, 0, 60.2],
   [-17.2, 80.4, 93.4, 11.3, 1, 83.2],
-  [-18.2,103.3,116.9, 10.8, 4,106.3],
   [-21.6,126.3,141.4, 15.2, 3,129.6],
   [-19.5,146.1,156.4, 14.9, 6,153.8],
   [-19.9,166.8,181.7, 11.7, 0,170.1],
   [-20.9,187.3,200.9, 12.8, 5,197.8],
   [ 14.6, 72.5, 89.5, 15.7, 3, 85.8],
   [ 11.2, 95.3,112.5, 10.4, 0, 98.5],
+  [ 12.0,122.9,137.1, 10.8, 4,124.55],
   [  7.5,148.9,162.3, 12.1, 2,159.6],
   [  9.0,164.0,176.1,  9.8, 7,173.2],
   [  8.1,189.3,201.4, 10.1, 1,192.2]
@@ -22,7 +22,7 @@ export function makeLots(center) {
     const side=Math.sign(front);
     return {x:front+side*depth/2,z:(start+end)/2,width:end-start,depth,side,style,garageZ};
   });
-  lots.push({front:12,x:25.41,z:132.3,width:8.6,depth:26.82,side:1,player:true,garageZ:123.4});
+  lots.push({front:-18.2,x:-31.61,z:110.1,width:8.6,depth:26.82,side:-1,player:true,garageZ:119});
   return lots;
 }
 

@@ -100,10 +100,10 @@ export function plantVerges({T,scene,center,heightAt,lots}) {
       }
     }
     // Loose, low grasses along unpaved strips. Keep driveways and the
-    // pedestrian approach open, with varied runs of bare soil between.
+    // west approach and east postcard clear, with bare soil between.
     for(let i=0;i<390;i++){
       const z=66+random()*128;
-      if((side>0&&z>118.3&&z<139.8)||
+      if((side<0&&z>102.7&&z<126)||(side>0&&Math.abs(z-122)<1.75)||
         lots.some(l=>l.side===side&&Math.abs(z-l.garageZ)<3.06))continue;
       const x=center(z)+side*(6.35+random()**2*.46);
       clump(x,z,.072+random()**2*.18,null,8);

@@ -73,6 +73,9 @@ dialog small {color:var(--muted)}
 .explore-choices {display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
 .explore-choices button {padding:.78em .36em;gap:.35em;white-space:nowrap;background:#102b3059;color:var(--cream);border:1px solid #fff6e275;font-size:clamp(14px,2vh,17px);justify-content:center}
 .explore-choices button:hover {background:#14373b}
+#dirt-btn {grid-column:1/-1;border-color:#ffc98199;color:#ffdb9f;background:#293130bd}
+#dirt-btn:hover {background:#714127;color:white}
+@media (max-height:400px) and (max-width:660px) { .explore-choices button {flex:1} }
 .splash-controls {display:flex;gap:clamp(12px,2vw,32px);position:absolute;bottom:5.5vh;left:var(--offset);font-size:clamp(12px,1.7vmin,16px);font-weight:500}
 .splash-controls span,#help span {display:inline-flex;align-items:center;gap:.55em}
 .splash-controls kbd {color:#ffedcc;font-size:.85em}

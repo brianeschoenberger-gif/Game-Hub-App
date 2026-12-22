@@ -1,7 +1,7 @@
 // Driving directions for the Golden Road dinner route. Distances are in game metres.
 // Guide both directions through the shop driveway instead of across the fuel pumps.
 export function createRouteGuide({T,scene,heightAt,state,base}){
-  const road = [[base.x,128],[-4,180],[-6,230],[-6,291],[-9,306],[-15,317],[-31.7,338.2],
+  const road = [[base.x,base.z],[-4,180],[-6,230],[-6,291],[-9,306],[-15,317],[-31.7,338.2],
     [-21.6,347.7],[-12.8,359],[-6,387],[-1.3,402.9],[48,402.8],[48,396],[49,343]];
   const outbound = road.map(([x,z])=>({x,z}));
   const inbound = outbound.slice().reverse();

@@ -254,11 +254,11 @@ export function buildFrontages({T,scene,center,heightAt,lots,concrete,obstacles}
       part(round,'#525454',axleX,y+.101,wheelZ,.043,.077,.043,alongZ);
     }
   }
-  // A pair set out just off one driveway, another stored up by a garage.
-  cart(-11.63,126.44,-1,'#3d728e');
-  cart(-11.48,125.59,-1,'#486e4b');
+  // Keep both carts on the south neighbor's verge, clear of the duplex.
+  cart(-11.63,126.79,-1,'#3d728e');
+  cart(-11.48,126.08,-1,'#486e4b');
   cart(10.52,101.76,1,'#414847');
-  // A cast hydrant at the outer edge of the duplex's succulent bed.
+  // A cast hydrant along the east verge.
   {
     const z=141.1,x=center(z)+6.91,y=heightAt(x,z);
     const ochre='#d6983b',dark='#a77333';

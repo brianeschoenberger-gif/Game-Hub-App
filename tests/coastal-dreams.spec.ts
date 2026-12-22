@@ -7,6 +7,8 @@ type State = {
   mode: string;
   driving: boolean;
   blockHomes: number;
+  dirt: { onDirt: boolean; airborne: boolean; height: number; time: number; landedAt: number; best: number;
+    gate: number; lastLap: number; bestLap: number };
   photo: boolean;
   camera: { x: number; y: number; z: number; yaw: number };
   renderCalls: number;
@@ -68,7 +70,7 @@ const outbound: Leg = [
 const backing: Leg = [[49, 388, 5], [49, 395, 4], [60, 395, 4]];
 const inbound: Leg = [
   [38, 395, 6], [-1, 395, 6], [-9, 364, 6], [-15, 352, 6], [-30, 338, 6],
-  [-13, 316, 6], [-5, 297, 8], [-4, 230, 10], [-2, 161, 12], [-1.33, 128, 7],
+  [-13, 316, 6], [-5, 297, 8], [-4, 230, 10], [-2, 161, 12], [-5.96, 115.5, 7],
 ];
 
 // Use only keyboard events and the game's public fixed-step testing API.
@@ -201,13 +203,13 @@ test('free roam preserves old saves, the timed loop, home improvements and ocean
   await page.keyboard.press('o');
   await page.keyboard.press('v');
   await page.keyboard.press('v');
-  expect(await snapshot(game)).toMatchObject({ photo: true, player: { x: 6.3, z: 122.4 } });
+  expect(await snapshot(game)).toMatchObject({ photo: true, player: { x: -12.5, z: 120 } });
   await page.keyboard.down('w');
   await game.evaluate(() => (window as GameWindow).advanceTime(4950, false));
   await page.keyboard.up('w');
   await page.keyboard.press('o');
   const door = await snapshot(game);
-  expect(Math.hypot(door.player.x - 20.2, door.player.z - 127.5)).toBeLessThan(2.4);
+  expect(Math.hypot(door.player.x + 26.4, door.player.z - 114.9)).toBeLessThan(2.4);
   await expect(game.locator('#interact')).toContainText('Enter home');
   await page.keyboard.press('e');
   expect(await snapshot(game)).toMatchObject({ mode: 'home', homeTier: 5, driving: false });
@@ -246,11 +248,14 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   expect((await snapshot(game)).camera.yaw).toBeLessThan(start.camera.yaw - .7);
   const nextView = async (x: number, z: number) => {
     await page.keyboard.press('v');
-    expect(await snapshot(game)).toMatchObject({ photo: true, driving: false, player: { x, z } });
+    const view=await snapshot(game);
+    expect(view).toMatchObject({ photo: true, driving: false });
+    expect(view.player.x).toBeCloseTo(x, 3);
+    expect(view.player.z).toBeCloseTo(z, 3);
   };
-  await nextView(0, 128.45);
-  await nextView(6.3, 122.4);
-  await nextView(22.2, 121.3);
+  await nextView(-3.8, 110.1);
+  await nextView(-12.5, 120);
+  await nextView(-28.4, 121.1);
   await game.evaluate(() => (window as GameWindow).advanceTime(0));
   const garage = await snapshot(game);
   expect(garage.renderCalls).toBeGreaterThan(0);
@@ -261,11 +266,11 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   await page.keyboard.up('w');
   // One fixed walking step is at most 5 cm. Stop one player radius from the wall.
   const stopped = await snapshot(game);
-  expect(stopped.player.z).toBeLessThanOrEqual(130.5 - .4);
-  expect(stopped.player.z).toBeGreaterThan(130.5 - .4 - .05);
-  await nextView(30.6, 121.2);
+  expect(stopped.player.z).toBeGreaterThanOrEqual(111.9 + .4);
+  expect(stopped.player.z).toBeLessThan(111.9 + .4 + .05);
+  await nextView(-36.8, 121.2);
   await nextView(start.player.x, start.player.z);
-  await nextView(0, 128.45);
+  await nextView(-3.8, 110.1);
   await page.keyboard.press('n');
   await step(25);
   expect((await snapshot(game)).lighting.mode).toBe('dusk');
@@ -275,5 +280,84 @@ test('Walk the block starts at eye level without spoilers and returns to normal 
   await page.keyboard.press('e');
   await step(16);
   expect(await snapshot(game)).toMatchObject({photo:false,driving:true});
+  expect(errors).toEqual([]);
+});
+
+test('Pacific Dirt launches, lands, times a clockwise lap and returns to the west-side home', async ({ page }) => {
+  test.setTimeout(180_000);
+  const { game, errors } = await openGame(page);
+  await game.locator('#dirt-btn').click();
+  const start=await snapshot(game);
+  expect(start).toMatchObject({mode:'play',driving:true,player:{x:328,z:180},dirt:{onDirt:true,airborne:false}});
+  await expect(game.locator('#chapter-title')).toContainText('Pacific Dirt');
+
+  // Hold the stock throttle from the start line, then follow the center
+  // of each bank. Only use player-visible input events and simulation time.
+  const run=await game.evaluate(()=>{
+    const api=window as GameWindow;
+    const key=(key:string,down:boolean)=>window.dispatchEvent(
+      new KeyboardEvent(down?'keydown':'keyup',{key}));
+    const read=():State=>JSON.parse(api.render_game_to_text());
+    const leg=108, arc=32*Math.PI;
+    function aim(x:number,z:number){
+      let d=z<72 ? leg+32*Math.atan2(72-z,360-x) :
+        z>180 ? 2*leg+arc+32*Math.atan2(z-180,x-360) :
+        x<360 ? 180-z : leg+arc+z-72;
+      d=(d+10)%(2*(leg+arc));
+      if(d<leg)return [328,180-d];
+      if(d<leg+arc)return [360-32*Math.cos((d-leg)/32),72-32*Math.sin((d-leg)/32)];
+      if(d<2*leg+arc)return [392,72+d-leg-arc];
+      const a=(d-2*leg-arc)/32;
+      return [360+32*Math.cos(a),180+32*Math.sin(a)];
+    }
+    let peak=0,airtime=0,landings=0,previous=-10,driving=true;
+    const gates=new Set<number>();
+    key('w',true);
+    for(let tick=0;tick<485;tick++){
+      const s=read(), {x,z,heading}=s.player;
+      const [tx,tz]=aim(x,z);
+      const delta=Math.atan2(x-tx,z-tz)-heading;
+      const error=Math.atan2(Math.sin(delta),Math.cos(delta));
+      key('a',error>.032);
+      key('d',error<-.032);
+      const j=s.dirt;
+      if(j.airborne && peak===0){
+        key('e',true);key('e',false);
+        api.advanceTime(0);
+        driving=read().driving;
+      }
+      gates.add(j.gate);
+      peak=Math.max(peak,j.height);
+      airtime=Math.max(airtime,j.time);
+      if(j.landedAt>previous){landings++;previous=j.landedAt}
+      if(j.lastLap>0)break;
+      api.advanceTime(80,false);
+    }
+    for(const k of ['w','a','d'])key(k,false);
+    return {peak,airtime,driving,landings,gates:[...gates],finish:read().dirt};
+  });
+  expect(run.driving).toBe(true);
+  expect(run.peak).toBeGreaterThan(3);
+  expect(run.airtime).toBeGreaterThan(1);
+  expect(run.landings).toBeGreaterThanOrEqual(3);
+  expect(run.gates).toEqual([0,1,2,3,4]);
+  expect(run.finish.bestLap).toBeGreaterThan(10);
+  expect(run.finish.bestLap).toBeLessThan(40);
+  expect(run.finish.best).toBeGreaterThan(20);
+  await page.keyboard.press('x');
+  expect(await snapshot(game)).toMatchObject({player:{x:328,z:180},speed:0,dirt:{elapsed:null,bestLap:run.finish.bestLap}});
+  await page.keyboard.press('h');
+  const home=await snapshot(game);
+  expect(home.driving).toBe(false);
+  expect(home.player.x).toBeLessThan(-6);
+  expect(home.player.z).toBeGreaterThan(103);
+  expect(home.player.z).toBeLessThan(126);
+  await page.keyboard.press('Tab');
+  await game.locator('#world-map').getByRole('button',{name:'Drive track'}).click();
+  expect(await snapshot(game)).toMatchObject({mode:'play',driving:true,player:{x:328,z:180}});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.frameLocator('iframe.player-frame').locator('#dirt-btn').click();
+  const restored=await snapshot(page.frames().find(f=>f.url().startsWith(mount+'games/Coastal-Dreams/'))!);
+  expect(restored.dirt).toMatchObject({bestLap:run.finish.bestLap,best:run.finish.best});
   expect(errors).toEqual([]);
 });
