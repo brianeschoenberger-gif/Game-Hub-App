@@ -12,7 +12,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check public terrain and building coverage
-        run: node scripts/inspect-golden-data.mjs
-      - name: Check game and hub
+      - name: Validate hub and game
         run: node scripts/validate-site.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --only-shell chromium
+      - name: Check eye-level and exterior views
+        run: |
+          node node_modules/http-server/bin/http-server . -p 4173 -c-1 -s &
+          node scripts/preview-golden.mjs
+      - name: Verify game flow
+        run: npx playwright test tests/coastal-dreams.spec.ts --project=chromium
