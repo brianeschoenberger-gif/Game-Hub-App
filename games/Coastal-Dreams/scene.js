@@ -1,10 +1,14 @@
+import {createArroyo} from './arroyo.js?v=west2';
+import {createMoonlight} from './moonlight.js?v=west2';
+import {createDowntown} from './downtown.js?v=west2';
+import {createCoastEvents} from './coast-events.js?v=west2';
 import {createAfternoon} from './afternoon.js?v=alive1';
 import {createHorizon} from './coastal-horizon.js?v=arena1';
 import {createTouchDrive} from './touch-drive.js?v=arena1';
 import {profiles} from './vehicle-profiles.js?v=arena1';
 import {buildMonster} from './monster-truck.js?v=arena1';
 import {buildTrophy} from './trophy-truck.js?v=arena1';
-import {makeLots,blockElevation,districtGround} from './block-layout.js?v=west1';
+import {makeLots,blockElevation,districtGround} from './block-layout.js?v=west2';
 import {buildBlockHouses} from './block-houses.js?v=duplex1';
 import {createGlazing} from './block-glass.js?v=duplex1';
 import {buildBlockRoad} from './block-road.js?v=duplex1';
@@ -24,7 +28,7 @@ import {createRouteGuide} from './route-guide.js?v=west1';
 import {createCoastalAudio} from './coastal-audio.js?v=alive1';
 import {createPreferences} from './preferences.js?v=golden1';
 import {createDreamHome} from './dream-home.js?v=golden1';
-import {createNeighborhoodMap} from './neighborhood-map.js?v=arena1';
+import {createNeighborhoodMap} from './neighborhood-map.js?v=west2';
 import {createSurfPractice} from './surf-practice.js?v=golden1';
 import {createStreetLife} from './street-life.js?v=alive1';
 import {createGameplay} from './gameplay.js?v=arena1';
@@ -87,6 +91,8 @@ const stationLevel=rawHeight(20,353), shopLevel=rawHeight(52,345);
 pads.push({x:360,z:126,rx:46,rz:98,h:rawHeight(360,126),blend:8});
 function heightAt(x,z){return groundAt(x,z)+trackRise(x,z)}
 function groundAt(x,z){
+  if(x<=-810)return 0;
+  if(x<-340)return paddedHeight(-340,z)*T.MathUtils.smoothstep(x,-810,-340);
   if(x<-11||x>101||z<287||z>414)return paddedHeight(x,z);
   const smooth=T.MathUtils.smoothstep, mix=T.MathUtils.lerp;
   const lane=mix(stationLevel,shopLevel,smooth(x,28,44));
@@ -170,8 +176,33 @@ const bounds={minX:-340,maxX:780,minZ:-140,maxZ:660};
 function clipRoad(a,b){let lo=0,hi=1,dx=b.x-a.x,dz=b.z-a.z;for(let [p,q]of[[-dx,a.x-bounds.minX],[dx,bounds.maxX-a.x],[-dz,a.z-bounds.minZ],[dz,bounds.maxZ-a.z]]){if(Math.abs(p)<1e-8){if(q<0)return null}else{let t=q/p;if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t)}}return lo>hi?null:[{x:a.x+dx*lo,z:a.z+dz*lo},{x:a.x+dx*hi,z:a.z+dz*hi}]}
 const districtSegments=[];for(let road of district.roads.filter(r=>r.name!=='Golden Road'))for(let i=1;i<road.points.length;i++){let seg=clipRoad(road.points[i-1],road.points[i]);if(seg){let width=road.name==='Santa Fe Drive'?19:10.2;districtSegments.push({name:road.name,a:seg[0],b:seg[1],width});strip(seg[0],seg[1],width,asphalt,.04);if(road.name==='Santa Fe Drive'){let dx=seg[1].x-seg[0].x,dz=seg[1].z-seg[0].z,len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len;for(let offset of [-.13,.13]){let line=strip({x:seg[0].x+nx*offset,z:seg[0].z+nz*offset},{x:seg[1].x+nx*offset,z:seg[1].z+nz*offset},.085,mat('#c6b260'),.12);line.castShadow=false}for(let side of [-1,1])strip({x:seg[0].x+nx*side*11,z:seg[0].z+nz*side*11},{x:seg[1].x+nx*side*11,z:seg[1].z+nz*side*11},2,concrete,.025)}}}
 for(let i=1;i<street.length;i++)districtSegments.push({name:'Golden Road',a:street[i-1],b:street[i]});
+// A condensed approach to the coast. Meet the clipped Santa Fe segment exactly.
+const junction=districtSegments.filter(r=>r.name==='Santa Fe Drive').flatMap(r=>[r.a,r.b]).sort((a,b)=>a.x-b.x)[0];
+function road(name,a,b,width,level){
+  districtSegments.push({name,a,b,width});
+  strip(a,b,width,asphalt,level);
+}
+const stripe=mat('#ebc366'),chalk=mat('#e7e5ce');
+const west={x:-930,z:395},turn={x:-930,z:30};
+road('Santa Fe Drive',junction,west,19,.04);
+road('Coast Highway 101',{x:-930,z:-140},turn,18,.055);
+road('Coast Highway 101',turn,west,18,.055);
+road('Coast Highway 101',west,{x:-930,z:660},18,.055);
+road('B Street',turn,{x:-1098,z:30},12,.04);
+for(const side of [-1,1]){
+  strip({x:junction.x,z:junction.z+side*.15},{x:-920,z:395+side*.15},.1,stripe,.105);
+  strip({x:-939,z:30+side*5.6},{x:-1098,z:30+side*5.6},.14,chalk,.08);
+  for(const [a,b] of [[-140,20],[40,383],[407,660]]){
+    for(const d of [side*.16,side*8.5])strip({x:-930+d,z:a},{x:-930+d,z:b},.12,Math.abs(d)<1?stripe:chalk,.085);
+    for(let z=a;z<b-4;z+=10)strip({x:-930+side*4.4,z},{x:-930+side*4.4,z:z+4},.11,chalk,.085);
+  }
+}
+for(const z of [19,41,383,407])for(let i=-8;i<=8;i+=1.4)strip({x:-930+i,z:z-1.5},{x:-930+i,z:z+1.5},.66,chalk,.09);
+bounds.minX=-1178;
 function pointDistance(x,z,a,b){let dx=b.x-a.x,dz=b.z-a.z,t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a.x-t*dx,z-a.z-t*dz)}
 function currentStreet(){
+  if(state.x<-1099||(state.x<-1076&&Math.abs(state.z-30)<13))return 'Moonlight Beach';
+  if(state.x<-800&&state.x>-1099&&Math.abs(state.z-30)>12&&Math.abs(state.z-395)>12&&Math.abs(state.x+930)>12)return 'Downtown Encinitas';
   if(onDirt(state.x,state.z))return startLine.name;
   if(state.x>=40&&state.x<=70&&state.z>300&&state.z<389)
     return Math.abs(state.z-343)<=14?'El Nopalito':'Santa Fe shops';
@@ -181,9 +212,9 @@ function neighborHouse(x,z,angle,index){return architecture.home(x,z,angle,index
 let neighborIndex=0;const placed=[];for(let seg of districtSegments.filter(r=>['Melba Road','Regal Road'].includes(r.name))){let dx=seg.b.x-seg.a.x,dz=seg.b.z-seg.a.z,len=Math.hypot(dx,dz);if(len<25)continue;for(let dist=18;dist<len;dist+=39){let t=dist/len,px=seg.a.x+dx*t,pz=seg.a.z+dz*t;for(let side of [-1,1]){let nx=dz/len*side,nz=-dx/len*side,x=px+nx*24,z=pz+nz*24;if(reserved(x,z))continue;if(x<bounds.minX+12||x>bounds.maxX-12||z<bounds.minZ+12||z>bounds.maxZ-12)continue;if(districtSegments.some(r=>pointDistance(x,z,r.a,r.b)<16)||placed.some(p=>Math.hypot(x-p.x,z-p.z)<27)||obstacles.some(o=>x>o.minX-12&&x<o.maxX+12&&z>o.minZ-12&&z<o.maxZ+12))continue;placed.push({x,z});neighborHouse(x,z,Math.atan2(nx,nz),neighborIndex++);tree(x+nx*8,z+nz*8);foliage(px+nx*10,1,pz+nz*10,1.3,30);agave(px+nx*12,pz+nz*12,.9)}}}
 for(let [name,x,z]of[['MELBA RD',7,-7],['REGAL RD',-101,-7],['REGAL RD',-25,343]]){cylinder(.05,.05,3.2,mat('#777b7a'),x,1.6,z);label(name,x,3,z)}
 architecture.buildDistrict(district);
-const landmarks=[{name:'Santa Fe Shell',x:20,z:374},{name:'Shops / 7-Eleven',x:52,z:378},{name:'San Dieguito Academy',x:520,z:395},{name:'Vons / Santa Fe Plaza',x:-225,z:452},startLine];
+const landmarks=[{name:'Santa Fe Shell',x:20,z:374},{name:'Shops / 7-Eleven',x:52,z:378},{name:'San Dieguito Academy',x:520,z:395},{name:'Vons / Santa Fe Plaza',x:-225,z:452},startLine,{name:'Highway 101',x:-927,z:540},{name:'Downtown Encinitas',x:-927,z:205},{name:'Moonlight Beach',x:-1090,z:30}];
 // Neighborhood map uses the same road vectors as the 3D scene.
-const mapSvg=document.querySelector('#mini');mapSvg.innerHTML=districtSegments.map(r=>`<line x1="${r.a.x}" y1="${r.a.z}" x2="${r.b.x}" y2="${r.b.z}" stroke="#bcc1aa" stroke-width="9"/>`).join('')+'<rect x="328" y="40" width="64" height="172" rx="32" stroke="#df985b" stroke-width="15" fill="none"/>'+landmarks.map(p=>`<circle cx="${p.x}" cy="${p.z}" r="9" fill="#a8c1cf"/>`).join('')+'<circle id="map-goal" r="11" fill="none" stroke="#efcd81" stroke-width="5"/><circle id="map-player" r="9" fill="#f0c878"/><path id="map-heading" d="M0 -17 L-7 -4 L7 -4 Z" fill="#f0c878"/>';
+const mapSvg=document.querySelector('#mini');mapSvg.innerHTML='<rect x="-1500" y="-140" width="320" height="800" fill="#205568"/><rect x="-1180" y="-140" width="80" height="800" fill="#987f57"/>'+districtSegments.map(r=>`<line x1="${r.a.x}" y1="${r.a.z}" x2="${r.b.x}" y2="${r.b.z}" stroke="#bcc1aa" stroke-width="9"/>`).join('')+'<rect x="328" y="40" width="64" height="172" rx="32" stroke="#df985b" stroke-width="15" fill="none"/>'+landmarks.map(p=>`<circle cx="${p.x}" cy="${p.z}" r="9" fill="#a8c1cf"/>`).join('')+'<circle id="map-goal" r="11" fill="none" stroke="#efcd81" stroke-width="5"/><circle id="map-player" r="9" fill="#f0c878"/><path id="map-heading" d="M0 -17 L-7 -4 L7 -4 Z" fill="#f0c878"/>';
 
 // Batch static scenery by material to keep the larger district playable.
 for(let root of scene.children){if(root.isGroup){let lift=heightAt(root.position.x,root.position.z);root.position.y+=lift;root.traverse(o=>{if(o.isMesh)o.userData.terrainBase=lift})}else if(root.isInstancedMesh){let matrix=new T.Matrix4();for(let i=0;i<root.count;i++){root.getMatrixAt(i,matrix);matrix.elements[13]+=heightAt(matrix.elements[12],matrix.elements[14]);root.setMatrixAt(i,matrix)}root.instanceMatrix.needsUpdate=true}else if(root.isMesh&&!root.userData.warpGround){root.position.y+=heightAt(root.position.x,root.position.z)}}scene.updateMatrixWorld(true);const mergeGroups=new Map(),staticMeshes=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)){let geo=o.geometry.clone();if(geo.index)geo=geo.toNonIndexed();if(!geo.hasAttribute('uv'))geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));geo.applyMatrix4(o.matrixWorld);if(o.userData.warpGround){let pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+groundAt(pos.getX(i),pos.getZ(i))-(o.userData.terrainBase||0));geo.computeVertexNormals()}let key=o.material.uuid;if(!mergeGroups.has(key))mergeGroups.set(key,{material:o.material,geometries:[]});mergeGroups.get(key).geometries.push(geo);staticMeshes.push(o)}});for(let o of staticMeshes)o.parent.remove(o);for(let group of mergeGroups.values()){let geo=mergeGeometries(group.geometries,false);if(geo){let mesh=new T.Mesh(geo,group.material);mesh.castShadow=!group.material.userData.ground;mesh.receiveShadow=true;scene.add(mesh)}for(let geo of group.geometries)geo.dispose()}
@@ -238,6 +269,9 @@ for(const o of localSolids)obstacles.push({...o,
 homeGroup.updateMatrixWorld(true);
 buildDirtTrack({T,scene,groundAt});
 buildDirtProps({T,scene,heightAt});
+const coastContext={T,scene,heightAt,obstacles,mergeGeometries,state};
+const arroyo=createArroyo(coastContext);
+const downtown=createDowntown(coastContext),beach=createMoonlight(coastContext);
 const horizon=createHorizon({T,scene,heightAt,mergeGeometries});
 const life = createStreetLife({T,scene,car,person,mergeGeometries,heightAt,state,district});
 const audio = createCoastalAudio({state,keys});
@@ -260,8 +294,9 @@ const surf = createSurfPractice({T,world:scene,renderer,state,keys,avatar,return
   reward:gameplay.reward,recordCourse:gameplay.recordCourse,toggleSound:()=>gameplay.key('m')});
 const dreamHome = createDreamHome({T,renderer,world:scene,state,keys,avatar,dog,scan,unlocked:()=>gameplay.fund()>=2500,
   returnToStreet:gameplay.returnToStreet,requestMouse,toggleSound:()=>gameplay.key('m'),lookRate:preferences.lookRate});
+const coastEvents=createCoastEvents({T,scene,state,reward:gameplay.reward,keys,car});
 const navigation = createNeighborhoodMap({state,keys,segments:districtSegments,landmarks,home:base,onPause:gameplay.syncAudio,
-  target, setWaypoint, travel,returnToStreet:requestMouse});
+  target, setWaypoint, travel,startCoast,returnToStreet:requestMouse});
 const ui = createInterface({state,gameplay,vehicle,preferences});
 const touchDrive=createTouchDrive({state,canvas,preferences});
 const guide = createRouteGuide({T,scene,heightAt,state,base});
@@ -317,6 +352,7 @@ function resetDinner(){
   state.message='Your SUV is ready. Press E to hop in.';
 }
 function target(){
+  if(coastEvents.active())return coastEvents.target();
   if(state.tour)return tourRoute[state.tour.index];
   return gameplay.target() || state.waypoint || null;
 }
@@ -326,9 +362,22 @@ function canNavigate(){
   return false;
 }
 function setWaypoint(id){
+  if(coastEvents.active())coastEvents.cancel();
   if(!canNavigate())return;
   state.waypoint=landmarks[id];
   state.message='Head to '+state.waypoint.name;
+}
+function startCoast(kind){
+  if(!canNavigate())return;
+  if(state.photo)togglePhoto();
+  streetVehicle();
+  keys.clear();revealUntil=0;
+  Object.assign(state,{mode:'play',driving:true,heading:0,yaw:0,pitch:.21,x:-927,z:540,speed:0,slip:0,air:0,vy:0,waypoint:null,fetch:null,lastLook:-10,message:''});
+  vehicle.position.set(state.x,.102,state.z);
+  vehicle.rotation.set(0,0,0,'YXZ');
+  driving.reset();dirt.reset();coastEvents.cancel();
+  if(kind!=='drive')coastEvents.start(kind);
+  update(0);hud();
 }
 function startDirt(id=gameplay.garage().selected){
   if(!canNavigate())return;
@@ -348,6 +397,7 @@ function startDirt(id=gameplay.garage().selected){
   hud();
 }
 function travel(id){
+  coastEvents.cancel();
   if(!canNavigate())return;
   const p=landmarks[id];
   if(p===startLine){startDirt();return}
@@ -411,6 +461,7 @@ function showText(id,text){
 }
 function objective(){
   if(state.tour)return (state.tour.index+1)+'/5  '+target().name;
+  if(state.x<-805&&!gameplay.active()&&!state.waypoint)return state.x<-1076?'Explore the beach · H returns home':'Head north, then turn left on B Street for the beach. Tab opens events.';
   return gameplay.objective() || (state.waypoint?'Explore '+state.waypoint.name:'Explore the neighborhood or choose a job with J.');
 }
 function hud(){
@@ -445,8 +496,8 @@ function hud(){
   const mins=16*60+Math.round(180*afternoon.progress());
   showText('coast-time',race||trip?'':Math.floor(mins/60)-12+':'+String(mins%60).padStart(2,'0')+' PM');
   showText('district',currentStreet());
-  showText('chapter-title',race?race.title:trip?'Dinner Before Sunset':gameplay.active()?'Neighborhood job':state.tour?'Neighborhood loop':state.waypoint?'Explore':'Free roam');
-  showText('objective',race?race.tip:objective());
+  showText('chapter-title',coastEvents.active()?'California Dreaming':race?race.title:trip?'Dinner Before Sunset':gameplay.active()?'Neighborhood job':state.tour?'Neighborhood loop':state.waypoint?'Explore':'Free roam');
+  showText('objective',coastEvents.active()?coastEvents.tip():race?race.tip:objective());
   showText('elevation','Elevation '+(heightAt(state.x,state.z)+terrainDatum).toFixed(1)+' m');
   const hasDrinks=trip?.quality!=null;
   showText('tour-time',race?race.stats:state.tour?state.tour.elapsed.toFixed(1)+' s':hasDrinks?'+$'+Math.round(trip.quality*1.5):gameplay.timer()||'');
@@ -473,6 +524,7 @@ function hud(){
   ui.update();
 }
 function reset(){
+  coastEvents.cancel();
   gameplay.cancel();
   streetVehicle();
   keys.clear();
@@ -499,7 +551,7 @@ if(state.greetingUntil>state.time && !state.driving){
   dog.rotation.y=Math.atan2(dog.position.x-state.x,dog.position.z-state.z);
   dog.position.y+=.19*Math.max(0,Math.sin((state.greetingUntil-state.time)*8));
 }
-if(state.waypoint&&!state.tour&&Math.hypot(state.x-state.waypoint.x,state.z-state.waypoint.z)<12){state.message='Arrived at '+state.waypoint.name;state.waypoint=null;}if(state.tour){state.tour.elapsed+=dt;let t=target();if(Math.hypot(state.x-t.x,state.z-t.z)<11&&state.driving&&(state.tour.index<4||Math.abs(state.speed)<1)){state.tour.index++;if(state.tour.index===tourRoute.length){let elapsed=state.tour.elapsed;if(bestTour===null||elapsed<bestTour){bestTour=elapsed;try{localStorage.setItem('coastal-best-tour',String(bestTour))}catch{}}state.tour=null;gameplay.tourReward(elapsed);state.step=4;state.message='Loop complete in '+elapsed.toFixed(1)+' seconds! Press T to try again.'}else state.message='Checkpoint reached  -  next: '+target().name}}gameplay.update(dt);navigation.update(dt);
+if(state.waypoint&&!state.tour&&Math.hypot(state.x-state.waypoint.x,state.z-state.waypoint.z)<12){state.message='Arrived at '+state.waypoint.name;state.waypoint=null;}if(state.tour){state.tour.elapsed+=dt;let t=target();if(Math.hypot(state.x-t.x,state.z-t.z)<11&&state.driving&&(state.tour.index<4||Math.abs(state.speed)<1)){state.tour.index++;if(state.tour.index===tourRoute.length){let elapsed=state.tour.elapsed;if(bestTour===null||elapsed<bestTour){bestTour=elapsed;try{localStorage.setItem('coastal-best-tour',String(bestTour))}catch{}}state.tour=null;gameplay.tourReward(elapsed);state.step=4;state.message='Loop complete in '+elapsed.toFixed(1)+' seconds! Press T to try again.'}else state.message='Checkpoint reached  -  next: '+target().name}}gameplay.update(dt);coastEvents.update(dt);navigation.update(dt);
   dirt.update(dt,!gameplay.active()&&!state.tour&&!state.waypoint);
 }
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
@@ -534,6 +586,8 @@ addEventListener('keydown',e=>{
   if(k==='p'){pause(true);return}
   if(['w','a','s','d','e','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))revealUntil=0;
   if(state.photo&&['j','Tab','t'].includes(k))togglePhoto();
+  if(coastEvents.key(k)){hud();return}
+  if(coastEvents.active()&&['j','t'].includes(k)){state.message='H returns home and ends your coast run.';hud();return}
   if(navigation.key(k)||gameplay.key(k)){hud();return}
   if(state.driving&&!state.photo&&!gameplay.active()&&!state.tour&&!state.waypoint){
     const {paint,unlocks}=gameplay.garage();
@@ -603,6 +657,9 @@ function draw(){
   const menu=state.mode==='menu', reveal=revealUntil>state.time && !state.photo && !state.driving;
   // Quantize the light rig's translation so fine shadows don't crawl across
   // the paving as the camera turns or the player walks.
+  arroyo.update(state.time,lightingMode==='dusk');
+  downtown.update(state.time,lightingMode==='dusk');
+  beach.update(state.time,lightingMode==='dusk');
   horizon.update(replay.pose?.time??state.time,lightingMode==='dusk');
   const focus=replay.pose||state;
   const sx=Math.round(focus.x/8)*8, sz=Math.round(focus.z/8)*8;
@@ -708,6 +765,7 @@ function start(story){
 }
 $('#start-btn').onclick=()=>start(true);
 $('#free-btn').onclick=()=>start(false);
+$('#coast-btn').onclick=()=>{start(false);startCoast('drive')};
 $('#dirt-btn').onclick=()=>{start(false);startDirt()};
 $('#walk-btn').onclick=()=>{
   viewIndex=0;
@@ -750,4 +808,4 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.advanceTime=(ms,render=true)=>{for(let i=0;i<Math.ceil(ms/(1000/60));i++)update(1/60);hud();if(render)draw()};window.render_game_to_text=()=>JSON.stringify({coordinates:'metres: x east, z south, y up',drifting:!!state.drifting,lighting:{progress:afternoon.progress(),mode:lightingMode,headlights:headlightsEnabled},preferences:preferences.snapshot(),streets:[...new Set(districtSegments.map(r=>r.name))],landmarks,waypoint:state.waypoint,currentStreet:currentStreet(),bounds,assets:assetStatus,renderCalls:renderer.info.render.calls,mode:state.mode,photo:state.photo,blockHomes:lots.length,dirt:dirt.snapshot(),homeLocation:base,fetch:state.fetch?{...state.fetch,ball:{x:fetchBall.position.x,y:fetchBall.position.y,z:fetchBall.position.z}}:null,chapter:gameplay.snapshot(),surf:surf.snapshot(),home:dreamHome.snapshot(),streetLife:life.snapshot(),navigation:navigation.snapshot(),camera:{rearView:state.driving&&keys.has('b'),walkingMode:"mouse look with camera-relative movement",yaw:state.yaw,pitch:state.pitch,mouseLocked,x:camera.position.x,y:camera.position.y,z:camera.position.z},player:{x:state.x,air:state.air,y:heightAt(state.x,state.z)+(state.air||0),elevation:heightAt(state.x,state.z)+terrainDatum,z:state.z,heading:state.heading},driving:state.driving,speed:state.speed,slip:state.slip||0,car:{x:vehicle.position.x,y:vehicle.position.y,z:vehicle.position.z,pitch:vehicle.rotation.x,roll:vehicle.rotation.z},tour:state.tour,bestTour,stage:state.step,objective:objective(),dinner:gameplay.dinner(),homeTier:Math.floor(gameplay.fund()/500),guidance:$('#guidance')?.textContent,accel:state.accel,steer:state.steer,braking:state.braking,lateral:state.lateral,impactSpeed:state.impactSpeed,target:target(),message:state.message});
+window.advanceTime=(ms,render=true)=>{for(let i=0;i<Math.ceil(ms/(1000/60));i++)update(1/60);hud();if(render)draw()};window.render_game_to_text=()=>JSON.stringify({coordinates:'metres: x east, z south, y up',drifting:!!state.drifting,lighting:{progress:afternoon.progress(),mode:lightingMode,headlights:headlightsEnabled},preferences:preferences.snapshot(),streets:[...new Set(districtSegments.map(r=>r.name))],landmarks,waypoint:state.waypoint,currentStreet:currentStreet(),bounds,assets:assetStatus,renderCalls:renderer.info.render.calls,mode:state.mode,photo:state.photo,blockHomes:lots.length,dirt:dirt.snapshot(),homeLocation:base,fetch:state.fetch?{...state.fetch,ball:{x:fetchBall.position.x,y:fetchBall.position.y,z:fetchBall.position.z}}:null,chapter:gameplay.snapshot(),surf:surf.snapshot(),home:dreamHome.snapshot(),coast:coastEvents.snapshot(),streetLife:life.snapshot(),navigation:navigation.snapshot(),camera:{rearView:state.driving&&keys.has('b'),walkingMode:"mouse look with camera-relative movement",yaw:state.yaw,pitch:state.pitch,mouseLocked,x:camera.position.x,y:camera.position.y,z:camera.position.z},player:{x:state.x,air:state.air,y:heightAt(state.x,state.z)+(state.air||0),elevation:heightAt(state.x,state.z)+terrainDatum,z:state.z,heading:state.heading},driving:state.driving,speed:state.speed,slip:state.slip||0,car:{x:vehicle.position.x,y:vehicle.position.y,z:vehicle.position.z,pitch:vehicle.rotation.x,roll:vehicle.rotation.z},tour:state.tour,bestTour,stage:state.step,objective:objective(),dinner:gameplay.dinner(),homeTier:Math.floor(gameplay.fund()/500),guidance:$('#guidance')?.textContent,accel:state.accel,steer:state.steer,braking:state.braking,lateral:state.lateral,impactSpeed:state.impactSpeed,target:target(),message:state.message});

@@ -65,7 +65,7 @@ export function districtGround(T) {
     span(right,max,6);
     return [...a,max];
   }
-  const xs=axis(-700,-54,46,1100), zs=axis(-500,45,215,900);
+  const xs=axis(-1180,-54,46,1100), zs=axis(-500,45,215,900);
   const geo=new T.PlaneGeometry(1800,1400,xs.length-1,zs.length-1);
   const {position,uv}=geo.attributes;
   for(let j=0;j<zs.length;j++)for(let i=0;i<xs.length;i++) {

@@ -6,6 +6,16 @@
   <meta name="theme-color" content="#102d32">
   <title>Coastal Dreams · Encinitas</title>
   <link rel="stylesheet" href="./coastal.css?v=arena1">
+  <style>
+    #coast-btn{background:#143e45cc;border-color:#89d8c4;color:#bfefdf}
+    #coast-btn:hover{background:#186261;color:white}
+    #dirt-btn{grid-column:auto}
+    #large-map svg{aspect-ratio:2.28}
+    #large-map svg text{font-size:32px}
+    #coast-options{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+    #coast-options button{font-size:14px;padding:9px 13px;background:#ffcf80}
+    @media(max-height:420px){.explore-choices{display:grid}.choices{align-items:center}}
+  </style>
 </head>
 <body data-mode="menu">
   <canvas id="game" aria-label="Golden Road, Encinitas"></canvas>
@@ -43,6 +53,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 .5M12 7l-2 7 5 3 1 5M10 14l-2 4-4 3"/></svg>
             Walk the block
           </button>
+          <button id="coast-btn">Highway 101</button>
           <button id="dirt-btn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-5 4-10-4-15 0M2 21h6"/></svg>
             Dirt jumps
@@ -160,6 +171,6 @@
     </details>
     <p id="elevation"></p>
   </dialog>
-  <script type="module" src="./scene.js?v=alive1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
+  <script type="module" src="./scene.js?v=west2" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
 </body>
 </html>

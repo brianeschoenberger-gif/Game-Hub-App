@@ -610,3 +610,28 @@ test('Alive advances the outdoor clock, brings on headlights and respects manual
   expect((await snapshot(game)).lighting.mode).toBe('day');
   expect(errors).toEqual([]);
 });
+
+test('California Dreaming connects Golden Road to Moonlight and runs a scored 101 sprint',async({page})=>{
+  test.setTimeout(160000);
+  const {game,errors}=await openGame(page);
+  await game.locator('#free-btn').click();
+  await page.keyboard.press('e');
+  await page.keyboard.press('Tab');
+  await game.locator('[data-route="7"]').click();
+  await game.evaluate(()=>(window as GameWindow).advanceTime(450,false));
+  await drive(game,[...outbound.slice(0,8),[-9,400,5],[-33,404,6],[-113,404,14],[-326,403,18],[-800,395,19],[-913,393,11],[-927,386,6],[-927,330,9],[-927,45,17],[-930,33,6],[-957,31,8],[-1089,30,11]]);
+  await game.evaluate(()=>(window as GameWindow).advanceTime(30));
+  expect((await snapshot(game)).player.x).toBeLessThan(-1080);
+  await page.screenshot({path:test.info().outputPath('beach.png')});
+  await page.keyboard.press('Tab');
+  await game.locator('[data-coast="race"]').click();
+  await page.keyboard.down('w');
+  await game.evaluate(()=>(window as GameWindow).advanceTime(32000,false));
+  await page.keyboard.up('w');
+  const result=await snapshot(game);
+  expect(result).toMatchObject({coast:{kind:null,outcome:expect.stringContaining('won')}});
+  expect(result.chapter.progress.cash).toBeGreaterThanOrEqual(700);
+  await page.keyboard.press('h');
+  expect((await snapshot(game)).driving).toBe(false);
+  expect(errors).toEqual([]);
+});
