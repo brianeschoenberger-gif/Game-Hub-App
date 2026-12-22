@@ -1,0 +1,212 @@
+/* The detail page echoes the game's opening shot, without starting WebGL. */
+body:has(.coastal-hero) {
+  min-height: 100svh;
+  background: #090e17;
+}
+
+.coastal-hero {
+  --cream: #fff7e4;
+  --gold: #ffc575;
+  --inset: clamp(2rem, 6vw, 8rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding: 0 var(--inset);
+  border-radius: 18px;
+  color: var(--cream);
+  min-height: clamp(520px, min(51vw, 100svh - 7.25rem), 1140px);
+  background: #0b2229;
+}
+
+.coastal-scene,
+.coastal-scene::after {
+  position: absolute;
+  inset: 0;
+}
+
+.coastal-scene {
+  z-index: -1;
+  background: url('./previews/coastal-dreams.webp') 72% 50% / cover no-repeat;
+}
+
+.coastal-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+  pointer-events: none;
+}
+
+.coastal-scene::after {
+  content: "";
+  background:
+    linear-gradient(90deg, #061d24ec, #0a2730c4 24%, #09222d55 49%, transparent 70%),
+    linear-gradient(0deg, #061820ec, #06182042 28%, transparent 64%);
+}
+
+.coastal-copy {
+  padding: clamp(2.5rem, 5vw, 7rem) 0 2rem;
+}
+
+.coastal-place {
+  display: flex;
+  gap: .9em;
+  align-items: center;
+  text-transform: uppercase;
+  font-size: clamp(.7rem, .95vw, 1rem);
+  letter-spacing: .21em;
+  font-weight: 750;
+}
+
+.coastal-place svg {
+  color: var(--gold);
+  width: 4em;
+  height: auto;
+}
+
+.coastal-place span {
+  width: .34em;
+  height: .34em;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.coastal-copy h1 {
+  font: bold clamp(5rem, min(9.2vw, 16vh), 12rem)/.83 Georgia, serif;
+  margin: .24em 0 .26em -.038em;
+  letter-spacing: -.05em;
+  text-shadow: 0 .03em .22em #00181f55;
+}
+
+.coastal-copy h1 em {
+  display: block;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.coastal-description {
+  margin: 0;
+  max-width: min(38vw, 43ch);
+  font-size: clamp(1rem, 1.16vw, 1.3rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+  text-shadow: 0 1px 5px #00181f;
+}
+
+.coastal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .8rem;
+  margin-top: clamp(1.3rem, 2vw, 2.25rem);
+}
+
+.coastal-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .7rem;
+  padding: .93em 1.35em;
+  font-size: clamp(.96rem, 1.15vw, 1.2rem);
+  min-height: 48px;
+}
+
+.coastal-actions .btn-primary {
+  color: #112a30;
+  background: linear-gradient(110deg, #ffdc94, #ffb458);
+  gap: clamp(1.4rem, 4vw, 5rem);
+}
+
+.coastal-actions .btn-secondary {
+  background: #0a222b70;
+  border: 1px solid #fff7e48a;
+  color: var(--cream);
+}
+
+.coastal-actions .btn-primary:hover { background: #ffdc94; }
+.coastal-actions .btn-secondary:hover,
+#preview-toggle:hover { background: #173f49; }
+
+.coastal-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1.6rem;
+  padding: 1.25rem 3rem clamp(1.6rem, 3vw, 3.5rem) 0;
+  font-size: clamp(.82rem, 1vw, 1rem);
+}
+
+.coastal-info .meta {
+  color: #d1dedd;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.coastal-info .meta span { color: var(--gold); margin: 0 .5em; }
+.coastal-info .tag { font-size: .87em; padding: .35em .8em; }
+
+#preview-toggle {
+  position: absolute;
+  right: clamp(1rem, 2.5vw, 3.5rem);
+  bottom: clamp(1.2rem, 2.65vw, 3.1rem);
+  display: grid;
+  place-items: center;
+  background: #092229aa;
+  color: var(--cream);
+  border: 1px solid #fff7e491;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#preview-toggle[hidden],
+#preview-toggle.is-playing .preview-play,
+#preview-toggle:not(.is-playing) .preview-pause {
+  display: none;
+}
+
+.coastal-hero :focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 4px;
+}
+
+@media (max-width: 960px) {
+  .coastal-hero { --inset: 4vw; }
+  .coastal-description { max-width: 37vw; }
+  .coastal-actions { gap: .55rem; }
+  .coastal-actions a { padding: .8rem 1.1rem; }
+  .coastal-actions .btn-primary { gap: 1rem; }
+}
+
+@media (max-width: 760px) {
+  .coastal-hero {
+    --inset: clamp(1.25rem, 5vw, 2.5rem);
+    --shot: clamp(242px, 65vw, 360px);
+    min-height: 0;
+    padding-top: calc(var(--shot) - 2.5rem);
+  }
+
+  .coastal-scene { height: var(--shot); background-position: 88% 50%; }
+  .coastal-preview { object-position: 88% 50%; }
+  .coastal-scene::after {
+    background: linear-gradient(0deg, #0b2229, transparent 37%);
+  }
+  .coastal-copy { padding: 0; }
+  .coastal-place { font-size: .65rem; }
+  .coastal-copy h1 { font-size: clamp(4rem, 17vw, 5.6rem); }
+  .coastal-description { max-width: 50ch; font-size: .96rem; }
+  .coastal-info { padding: 1.75rem 0; }
+  .coastal-info .meta { font-size: .79rem; }
+  .coastal-info .meta span { margin: 0 .18em; }
+  #preview-toggle { top: 1rem; right: 1rem; }
+}
+
+@media (max-width: 440px) {
+  .coastal-actions a { flex: 1; padding: .7rem .35rem; font-size: .88rem; }
+  .coastal-actions .btn-primary { gap: .55rem; }
+  .coastal-place { gap: .65em; letter-spacing: .15em; }
+}

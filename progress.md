@@ -79,3 +79,8 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 - Added Pacific Dirt in the open space east of Nardo Road. From the menu choose Dirt jumps, or use the map to drive there. W accelerates, A and D steer, X resets the run and H returns home.
 - A continuous terrain profile drives the dirt mesh and four tire contact points. The main jump, two return jumps, banked turns and clockwise gate sequence support repeat laps. Distance, suspension, dust and landed records respond to the run.
 - Browser tests cover the west-side walk and unlocked front door, dinner delivery, prior saves, a complete lap with three landings, airborne exit prevention, map access, reset and persisted track records. Metadata and syntax validation also passed.
+
+## 2026-12-21 - Coastal Dreams detail preview
+
+- Rendered a silent 14-second loop and a still image from the Golden Road dusk camera. The Coastal Dreams detail page plays the loop without loading the game, with a pause control, a mobile layout and a still image for reduced motion or data saving.
+- Verified playback and looping in Chromium and checked six screen sizes. Four browser tests cover play and pause, navigation, reduced motion, video failure and an unrelated game page. Metadata and script validation passed.
