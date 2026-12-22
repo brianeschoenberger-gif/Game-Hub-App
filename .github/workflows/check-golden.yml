@@ -1,0 +1,18 @@
+name: Check Golden Road scene
+on:
+  push:
+    branches: [test/golden-road-block-20261221]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public terrain and building coverage
+        run: node scripts/inspect-golden-data.mjs
+      - name: Check game and hub
+        run: node scripts/validate-site.mjs
