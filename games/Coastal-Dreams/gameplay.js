@@ -1,22 +1,43 @@
+import { createDinnerResults, dinnerImpact, dinnerInfo, dinnerInteraction, dinnerJob, homeTiers, updateDinner } from './dinner.js';
+
 // Original neighborhood activities. Fictional game cash; local-only progress.
 export function createGameplay(A){
  const {T,scene,state,vehicle,avatar,heightAt,keys,landmarks,center,requestMouse,hud}=A;
+ const {audio}=A;
+ const {tone,audioUpdate}=audio;
  const storageKey='coastal-dreams-progress-v1';
- const defaults={cash:0,fund:0,completed:0,career:0,walks:0,fetches:0,badges:[],bestSurf:0,bestSail:0,outfit:'coastal',skin:'warm',hair:'brunette',paint:'ocean',postcards:[],upgrades:[],firstDrive:false};
+ const defaults={cash:0,fund:0,completed:0,dinners:0,bestDinner:0,career:0,walks:0,fetches:0,badges:[],bestSurf:0,bestSail:0,outfit:'coastal',skin:'warm',hair:'brunette',paint:'ocean',postcards:[],upgrades:[],firstDrive:false};
  let progress={...defaults,postcards:[],upgrades:[],badges:[]},saveError=false;
- try{const p=JSON.parse(localStorage.getItem(storageKey)||'null');if(p&&p.version===1){for(let key of ['cash','fund','completed','career','walks','fetches','bestSurf','bestSail'])if(Number.isFinite(p[key]))progress[key]=Math.max(0,Math.floor(p[key]));progress.postcards=Array.isArray(p.postcards)?[...new Set(p.postcards.filter(v=>Number.isInteger(v)&&v>=0&&v<12))]:[];progress.upgrades=Array.isArray(p.upgrades)?p.upgrades.filter(v=>['grip','boost','rack'].includes(v)):[];if(['coastal','sunset','forest','sand'].includes(p.outfit))progress.outfit=p.outfit;if(['warm','fair','tan','deep'].includes(p.skin))progress.skin=p.skin;if(['brunette','sandy','dark','silver'].includes(p.hair))progress.hair=p.hair;if(['ocean','cream','red','slate'].includes(p.paint))progress.paint=p.paint;progress.badges=Array.isArray(p.badges)?p.badges.filter(v=>['first','local','crew','wave','wind','explorer','dream','garage'].includes(v)):[];progress.firstDrive=p.firstDrive===true}}catch{}
+ try{const p=JSON.parse(localStorage.getItem(storageKey)||'null');if(p&&p.version===1){for(let key of ['cash','fund','completed','dinners','bestDinner','career','walks','fetches','bestSurf','bestSail'])if(Number.isFinite(p[key]))progress[key]=Math.max(0,Math.floor(p[key]));progress.postcards=Array.isArray(p.postcards)?[...new Set(p.postcards.filter(v=>Number.isInteger(v)&&v>=0&&v<12))]:[];progress.upgrades=Array.isArray(p.upgrades)?p.upgrades.filter(v=>['grip','boost','rack'].includes(v)):[];if(['coastal','sunset','forest','sand'].includes(p.outfit))progress.outfit=p.outfit;if(['warm','fair','tan','deep'].includes(p.skin))progress.skin=p.skin;if(['brunette','sandy','dark','silver'].includes(p.hair))progress.hair=p.hair;if(['ocean','cream','red','slate'].includes(p.paint))progress.paint=p.paint;progress.badges=Array.isArray(p.badges)?p.badges.filter(v=>['first','local','crew','wave','wind','explorer','dream','garage'].includes(v)):[];progress.firstDrive=p.firstDrive===true}}catch{}
  if(progress.firstDrive)state.step=4;
  const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify({version:1,...progress}))}catch{saveError=true}dispatchEvent(new Event('coastal-progress-change'))};
- const home={x:center(128)+2.5,z:128,name:'Base checkpoint'};
- const jobs=[{id:'family',title:'A family evening',description:'Collect dinner supplies at Santa Fe, then bring them to base. Stop and press E at each ring.',reward:400,drive:true,stops:[{...landmarks[0],name:'Santa Fe stop - dinner supplies'},home]},
+ const home={x:center(128)+2.5,z:128,name:'Home · Golden Road'};
+ const family = dinnerJob(home);
+ const jobs=[family,
   {id:'supply',title:'Coastal supply run',description:'Pick up at Vons, deliver to the shops, then return to base. Stop in each ring and press E.',reward:650,limit:300,drive:true,stops:[{...landmarks[3],name:'Vons  -  pick up supplies'},{...landmarks[1],name:'Shops  -  deliver supplies'},home]},
   {id:'career',title:'Campus courier',description:'Collect a project packet at the shops, deliver to the academy, then return to base. Clean driving pays a bonus.',reward:500,limit:240,drive:true,stops:[{...landmarks[1],name:'Shops  -  collect project packet'},{...landmarks[2],name:'Academy  -  deliver project packet'},home]},
   {id:'sailor',title:'Neighborhood dog walk',description:'Take your dog to four roadside stops on foot. Get close to each ring; driving will not count. No timer.',reward:350,drive:false,auto:true,stops:[{x:center(85)+7,z:85,name:'Dog walk  -  first sniff stop'},{x:center(150)+7,z:150,name:'Dog walk  -  shady shoulder'},{x:center(225)+7,z:225,name:'Dog walk  -  hilltop sniff'},home]},
   {id:'scout',title:'Coastal scouting',description:'Visit three roadside viewpoints, press E for scouting notes, then return to base. Fictional opportunities.',reward:450,drive:null,stops:[{x:center(105)+7,z:105,name:'Scouting  -  cottage block'},{x:13,z:5,name:'Scouting  -  Melba corner'},{x:center(255)+7,z:255,name:'Scouting  -  upper Golden'},home]}
  ];
  const milestones=[['first','First chapter',()=>progress.firstDrive],['local','Local connection',()=>progress.completed>=3],['crew','Good crew',()=>progress.walks>=1||progress.fetches>=3],['wave','Wave rider',()=>progress.bestSurf>=6000],['wind','Wind reader',()=>progress.bestSail>=6000],['explorer','Neighborhood explorer',()=>progress.postcards.length===12],['dream','Dream builder',()=>progress.fund>=2500],['garage','Garage regular',()=>progress.upgrades.length===3]];
- function checkBadges(){for(let [id,title,condition] of milestones)if(condition()&&!progress.badges.includes(id)){progress.badges.push(id);earn(150,'Milestone unlocked - '+title)}}
- let active=null,lastStep=state.step,boostCharge=100,boostReady=true,impactCooldown=0,celebrate=0;
+ function awardBadges(){
+  const awarded=[];
+  for(const [id,title,condition] of milestones){
+   if(condition()&&!progress.badges.includes(id)){
+    progress.badges.push(id);
+    progress.cash+=150;
+    awarded.push(title);
+   }
+  }
+  return awarded;
+ }
+ function checkBadges(){
+  const awarded=awardBadges();
+  if(!awarded.length)return;
+  save();
+  notify('Milestone unlocked · '+awarded.join(' + ')+'  +$'+awarded.length*150);
+ }
+ let active=null,boostCharge=100,boostReady=true,impactCooldown=0,celebrate=0;
  const postcardLocations=[
   [center(73)+7,73],[center(122)+7,122],[center(176)+7,176],[center(248)+7,248],
   [13,5],[51,11],[-92,18],[-96,89],[-97,191],[34,392],[64,396],[498,395]
@@ -34,32 +55,123 @@ export function createGameplay(A){
  function notify(text){if(!state.message.startsWith('Loop complete'))state.message=text;tone(660,.16,.025);celebrate=4;pulse.textContent=text;pulse.style.display='block';hud()}
  function earn(amount,text){progress.cash+=amount;save();notify(text+'  -  +$'+amount+' game cash')}
  function summary(){return `$${progress.cash.toLocaleString()} game cash  -  Dream fund $${progress.fund.toLocaleString()} / $2,500<br>${progress.completed} jobs  -  ${progress.postcards.length}/12 postcards  -  ${progress.walks} dog walks<br>Surf best ${progress.bestSurf} - Sail best ${progress.bestSail}`}
- function renderPanel(){panel.querySelector('#progress-summary').innerHTML=summary();panel.querySelector('#milestones').innerHTML=milestones.map(([id,title])=>'<span style="padding:5px 8px;border:1px solid #ffffff30;border-radius:15px;font-size:11px;color:'+(progress.badges.includes(id)?'#f1d6a0':'#90a9a2')+'">'+(progress.badges.includes(id)?'* ':'')+title+'</span>').join('');panel.querySelector('#job-list').innerHTML=jobs.map(job=>`<div class="job-card"><strong>${job.title}</strong><p>${job.description}</p><span class="muted">$${job.reward} + bonuses${job.limit?'  -  '+job.limit+' seconds':''}</span><br><button data-job="${job.id}" style="margin-top:9px">Start job</button></div>`).join('')+(active?'<button id="cancel-job" class="quiet">Cancel current job</button>':'');panel.querySelectorAll('[data-job]').forEach(button=>button.onclick=()=>start(button.dataset.job));const upgrades=[['grip','Grip tune','$350  -  tighter steering',350],['boost','Boost kit','$600  -  Shift bursts',600],['rack','Surf rack','$250  -  carry your board',250]];panel.querySelector('#upgrade-list').innerHTML=upgrades.map(([id,title,detail,cost])=>`<div class="job-card"><strong>${title}</strong><p class="muted">${detail}</p><button data-upgrade="${id}" ${progress.upgrades.includes(id)?'disabled':''}>${progress.upgrades.includes(id)?'Installed':'Buy  -  $'+cost}</button></div>`).join('')+'<div class="job-card"><strong>Duplex dream fund</strong><p class="muted">Deposit $500 game cash. Reach $2,500 to complete this chapter.</p><button id="deposit-fund">Deposit $500</button></div>';panel.querySelector('#style-list').innerHTML='<p class="muted">Your avatar and car - free style choices</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+[['outfit','Outfit',outfitColors],['skin','Skin style',skinColors],['hair','Hair style',hairColors],['paint','Car paint',paintColors]].map(([key,label,palette])=>'<label>'+label+'<select id="'+key+'-select" style="display:block;width:100%;padding:8px;margin:6px 0">'+Object.keys(palette).map(id=>'<option value="'+id+'" '+(progress[key]===id?'selected':'')+'>'+id+'</option>').join('')+'</select></label>').join('')+'</div>';for(let key of ['outfit','skin','hair','paint'])panel.querySelector('#'+key+'-select').onchange=e=>{progress[key]=e.target.value;applyStyle();save()};panel.querySelectorAll('[data-upgrade]').forEach(button=>button.onclick=()=>buy(button.dataset.upgrade));panel.querySelector('#deposit-fund').onclick=deposit;if(active)panel.querySelector('#cancel-job').onclick=()=>{active=null;state.message='Job canceled. Choose your next adventure.';renderPanel()}}
- function open(){if(state.mode==='menu')return;state.mode='activities';audioUpdate();keys.clear();if(document.pointerLockElement)document.exitPointerLock();renderPanel();selectTab(activeTab);panel.showModal()}
+ function homeProgress(){
+  const stage=Math.floor(progress.fund/500);
+  return `<div class="job-card" style="grid-column:1/-1"><strong>Home on Golden Road</strong>
+   <ol style="list-style:none;padding:0;line-height:1.8;font-size:13px">
+    ${homeTiers.map((title,i)=>`<li style="color:${i<stage?'#96e7d7':i===stage?'#ffc56d':'#c2d6d2'}">${i<stage?'✓ ':''}$${((i+1)*500).toLocaleString('en-US')} · ${title}</li>`).join('')}
+   </ol><button id="deposit-fund" ${stage>=5?'disabled':''}>${stage>=5?'Furnished home unlocked':'Deposit $500'}</button></div>`;
+ }
+ function renderPanel(){panel.querySelector('#progress-summary').innerHTML=summary();panel.querySelector('#milestones').innerHTML=milestones.map(([id,title])=>'<span style="padding:5px 8px;border:1px solid #ffffff30;border-radius:15px;font-size:11px;color:'+(progress.badges.includes(id)?'#f1d6a0':'#90a9a2')+'">'+(progress.badges.includes(id)?'* ':'')+title+'</span>').join('');panel.querySelector('#job-list').innerHTML=jobs.map(job=>`<div class="job-card"><strong>${job.title}</strong><p>${job.description}</p><span class="muted">$${job.reward} + bonuses${job.limit?'  -  '+job.limit+' seconds':''}</span><br><button data-job="${job.id}" style="margin-top:9px">Start job</button></div>`).join('')+(active?'<button id="cancel-job" class="quiet">Cancel current job</button>':'');panel.querySelectorAll('[data-job]').forEach(button=>button.onclick=()=>start(button.dataset.job));const upgrades=[['grip','Grip tune','$350  -  tighter steering',350],['boost','Boost kit','$600  -  Shift bursts',600],['rack','Surf rack','$250  -  carry your board',250]];panel.querySelector('#upgrade-list').innerHTML=upgrades.map(([id,title,detail,cost])=>`<div class="job-card"><strong>${title}</strong><p class="muted">${detail}</p><button data-upgrade="${id}" ${progress.upgrades.includes(id)?'disabled':''}>${progress.upgrades.includes(id)?'Installed':'Buy  -  $'+cost}</button></div>`).join('')+homeProgress();panel.querySelector('#style-list').innerHTML='<p class="muted">Your avatar and car - free style choices</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+[['outfit','Outfit',outfitColors],['skin','Skin style',skinColors],['hair','Hair style',hairColors],['paint','Car paint',paintColors]].map(([key,label,palette])=>'<label>'+label+'<select id="'+key+'-select" style="display:block;width:100%;padding:8px;margin:6px 0">'+Object.keys(palette).map(id=>'<option value="'+id+'" '+(progress[key]===id?'selected':'')+'>'+id+'</option>').join('')+'</select></label>').join('')+'</div>';for(let key of ['outfit','skin','hair','paint'])panel.querySelector('#'+key+'-select').onchange=e=>{progress[key]=e.target.value;applyStyle();save()};panel.querySelectorAll('[data-upgrade]').forEach(button=>button.onclick=()=>buy(button.dataset.upgrade));panel.querySelector('#deposit-fund').onclick=()=>deposit();if(active)panel.querySelector('#cancel-job').onclick=()=>{active=null;state.message='Job canceled. Choose your next adventure.';renderPanel()}}
+ function open(){if(state.mode==='menu'||state.mode==='results')return;state.mode='activities';audioUpdate();keys.clear();if(document.pointerLockElement)document.exitPointerLock();renderPanel();selectTab(activeTab);panel.showModal()}
  function close(capture=true){if(!panel.open)return;panel.close();state.mode='play';keys.clear();if(capture)requestMouse();hud()}
- function start(id){let job=jobs.find(j=>j.id===id);if(!job)return;active={id,index:0,elapsed:0,bumps:0};state.tour=null;state.waypoint=null;state.message=job.title+'  -  follow the gold ring';close()}
+ function start(id) {
+  if(id===family.id)return startDinner();
+  const job=jobs.find(j=>j.id===id);
+  if(!job)return;
+  active={id,index:0,elapsed:0,bumps:0};
+  state.tour=null;
+  state.waypoint=null;
+  state.message=job.title+'  -  follow the gold ring';
+  close();
+ }
+ function startDinner(){
+  if(!panel.open && state.mode!=='play')return;
+  A.resetDinner();
+  active={id:family.id,index:0,elapsed:0,bumps:0,quality:null};
+  state.tour=null;
+  state.waypoint=null;
+  state.message='Dinner for two at El Nopalito. Follow the gold route.';
+  if(panel.open)close();
+  else hud();
+ }
+ function dinner(){
+  return active?.id===family.id ? dinnerInfo(active,family.stops[active.index],state,vehicle.position) : null;
+ }
+ const showResults=createDinnerResults(choice=>{
+  state.mode='play';
+  keys.clear();
+  if(choice==='garage'){
+   activeTab='garage';
+   open();
+   panel.scrollTop=0;
+   return;
+  }
+  if(choice==='deposit')deposit();
+  if(choice==='replay')startDinner();
+  hud();
+  requestMouse();
+ });
+ function finishDinner(quality,bonus){
+  // Retire the run before changing modes or crediting its reward.
+  active=null;
+  progress.completed++;
+  progress.dinners++;
+  progress.bestDinner=Math.max(progress.bestDinner,quality);
+  progress.firstDrive=true;
+  progress.cash+=family.reward+bonus;
+  const awards=awardBadges();
+  save();
+  A.exitAtHome();
+  state.mode='results';
+  state.message='Dinner delivered. Welcome home!';
+  keys.clear();
+  if(document.pointerLockElement)document.exitPointerLock();
+  celebrate=0;
+  pulse.style.display='none';
+  audioUpdate();
+  showResults({base:family.reward,quality,bonus,awards,progress,saveError});
+ }
  function buy(id){let cost={grip:350,boost:600,rack:250}[id];if(!cost||progress.upgrades.includes(id))return;if(progress.cash<cost){panel.querySelector('#progress-summary').innerHTML=summary()+'<br>Finish another job or find postcards to afford this.';return}progress.cash-=cost;progress.upgrades.push(id);rack.visible=progress.upgrades.includes('rack');save();checkBadges();renderPanel()}
- function deposit(){if(progress.fund>=2500){panel.querySelector('#progress-summary').innerHTML=summary()+'<br>Dream fund complete. Keep exploring and improving your car.';return}if(progress.cash<500){panel.querySelector('#progress-summary').innerHTML=summary()+'<br>You need $500 game cash for a deposit.';return}progress.cash-=500;progress.fund+=500;save();checkBadges();renderPanel();if(progress.fund===2500)notify('Chapter complete  -  your duplex dream fund is ready!')}
+ function deposit(){
+  if(progress.fund>=2500)return;
+  if(progress.cash<500){
+   panel.querySelector('#progress-summary').innerHTML=summary()+'<br>You need $500 game cash for a deposit.';
+   return;
+  }
+  progress.cash-=500;
+  progress.fund+=500;
+  const tier=progress.fund/500;
+  const awards=awardBadges();
+  save();
+  dispatchEvent(new CustomEvent('coastal-deposit',{detail:{fund:progress.fund,tier}}));
+  if(panel.open)renderPanel();
+  notify(homeTiers[tier-1]+' unlocked'+(awards.length?' · +$'+awards.length*150:''));
+ }
  function currentJob(){return active?jobs.find(j=>j.id===active.id):null}
- function target(){let job=currentJob();return job?job.stops[active.index]:null}
+ function target(){
+  const job=currentJob();
+  if(job===family&&!state.driving)return {x:vehicle.position.x,z:vehicle.position.z,name:'Your car'};
+  return job?job.stops[active.index]:null;
+ }
  function advance(){let job=currentJob();active.index++;if(active.index===job.stops.length){let bonus=(active.bumps===0?100:0)+(job.limit&&active.elapsed<job.limit*.7?100:0),amount=job.reward+bonus;progress.completed++;if(job.id==='career')progress.career++;if(job.id==='sailor')progress.walks++;active=null;earn(amount,job.title+' complete')}else notify('Stop complete  -  next: '+target().name)}
- function interact(){let job=currentJob(),goal=target();if(!job||job.auto||Math.hypot(state.x-goal.x,state.z-goal.z)>18)return false;if(Math.hypot(state.x-goal.x,state.z-goal.z)>12){state.message="Get closer to the gold ring, then press E.";return true;}if(job.drive===true&&!state.driving){if(Math.hypot(state.x-vehicle.position.x,state.z-vehicle.position.z)<4.5)return false;state.message='Bring your car to this stop, then press E.';return true}if(Math.abs(state.speed)>1){state.message='Stop in the ring before handing over the supplies.';return true}advance();return true}
- function impact(){if(impactCooldown>0)return;impactCooldown=1;if(active)active.bumps++;tone(75,.15,.06)}
- function update(dt){impactCooldown=Math.max(0,impactCooldown-dt);celebrate=Math.max(0,celebrate-dt);if(!celebrate)pulse.style.display='none';if(!progress.firstDrive&&lastStep<4&&state.step===4){progress.firstDrive=true;earn(250,'First drive complete')}lastStep=state.step;
+ function interact(){let job=currentJob(),goal=target();
+  if(job===family)return dinnerInteraction(active,goal,state,A.sunset,finishDinner);
+  if(!job||job.auto||Math.hypot(state.x-goal.x,state.z-goal.z)>18)return false;if(Math.hypot(state.x-goal.x,state.z-goal.z)>12){state.message="Get closer to the gold ring, then press E.";return true;}if(job.drive===true&&!state.driving){if(Math.hypot(state.x-vehicle.position.x,state.z-vehicle.position.z)<4.5)return false;state.message='Bring your car to this stop, then press E.';return true}if(Math.abs(state.speed)>1){state.message='Stop in the ring before handing over the supplies.';return true}advance();return true}
+ function impact(){if(impactCooldown>0)return;impactCooldown=1;if(active)active.bumps++;if(active?.id===family.id)dinnerImpact(active,state);audio.impact()}
+ function update(dt){impactCooldown=Math.max(0,impactCooldown-dt);celebrate=Math.max(0,celebrate-dt);if(!celebrate)pulse.style.display='none';
   rack.visible=progress.upgrades.includes('rack');
-  const job=currentJob();if(job){active.elapsed+=dt;if(job.limit&&active.elapsed>job.limit){active=null;notify('Time ran out. Open J to retry the job.')}else if(job.auto&&!state.driving&&Math.hypot(state.x-target().x,state.z-target().z)<5){advance()}}
+  const job=currentJob();if(job){active.elapsed+=dt;if(job===family)updateDinner(active,job,state,dt);else if(job.limit&&active.elapsed>job.limit){active=null;notify('Time ran out. Open J to retry the job.')}else if(job.auto&&!state.driving&&Math.hypot(state.x-target().x,state.z-target().z)<5){advance()}}
   for(let item of collectibles){let found=progress.postcards.includes(item.id);item.group.visible=!found;item.map.style.display=found?'none':'';if(found)continue;item.group.rotation.y+=dt*.9;item.group.position.y=heightAt(item.x,item.z)+1+Math.sin(state.time*2+item.id)*.12;if(!state.driving&&Math.hypot(state.x-item.x,state.z-item.z)<1.5){progress.postcards.push(item.id);earn(75,'Coastal postcard '+progress.postcards.length+'/12');if(progress.postcards.length===12)earn(400,'All twelve postcards found')}}
-  const boosting=state.driving&&keys.has('Shift')&&progress.upgrades.includes('boost')&&boostReady&&boostCharge>0&&state.speed>2;if(boosting){boostCharge=Math.max(0,boostCharge-dt*28);state.speed=Math.min(30,state.speed+dt*13)}else boostCharge=Math.min(100,boostCharge+dt*8);if(boostCharge===0)boostReady=false;if(boostCharge>30)boostReady=true;
+  const boosting=state.driving&&!state.braking&&keys.has('Shift')&&progress.upgrades.includes('boost')&&boostReady&&boostCharge>0&&state.speed>2;if(boosting){boostCharge=Math.max(0,boostCharge-dt*28);state.speed=Math.min(30,state.speed+dt*13)}else boostCharge=Math.min(100,boostCharge+dt*8);if(boostCharge===0)boostReady=false;if(boostCharge>30)boostReady=true;
   let statusText=summary()+(progress.upgrades.includes('boost')?'<br>Boost '+Math.round(boostCharge)+'%  -  Shift':'')+(saveError?'<br>Browser save unavailable':'');if(stats.innerHTML!==statusText)stats.innerHTML=statusText;
   checkBadges();audioUpdate();
  }
- function objective(){let job=currentJob();return job?job.title+'  -  '+(active.index+1)+'/'+job.stops.length+'  -  '+target().name+(job.auto?'':'  -  stop + E'):null}
- function timer(){let job=currentJob();return job?job.limit?Math.max(0,Math.ceil(job.limit-active.elapsed))+' s remaining  -  '+(active.bumps===0?'clean-drive bonus available':'finish the route'):'Enjoy the walk  -  no timer':null}
- let audio=null,audioEnabled=false,engine=null,engineGain=null,breezeGain=null;
- function ensureAudio(){if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=new C();engine=audio.createOscillator();engine.type='triangle';engineGain=audio.createGain();engineGain.gain.value=0;engine.connect(engineGain).connect(audio.destination);engine.start();let buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;let noise=audio.createBufferSource();noise.buffer=buffer;noise.loop=true;let filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=750;breezeGain=audio.createGain();breezeGain.gain.value=0;noise.connect(filter).connect(breezeGain).connect(audio.destination);noise.start()}audio.resume().catch(()=>{})}
- function tone(freq,duration=.2,gain=.04){if(!audioEnabled||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}
- function audioUpdate(){if(!audio)return;breezeGain.gain.setTargetAtTime(audioEnabled?state.mode==='surf'||state.mode==='sail'?.045:state.mode==='play'?.006:0:0,audio.currentTime,.15);engine.frequency.setTargetAtTime(38+Math.abs(state.speed)*4.5,audio.currentTime,.08);engineGain.gain.setTargetAtTime(audioEnabled&&state.mode==='play'&&state.driving?.025:0,audio.currentTime,.08)}
- function key(k){if(k==='j'){if(panel.open)close();else open();return true}if(k==='m'){audioEnabled=!audioEnabled;if(audioEnabled)ensureAudio();state.message='Sound '+(audioEnabled?'on':'off');audioUpdate();return true}if(k==='c'&&state.driving){ensureAudio();tone(330,.25,.06);state.message='A friendly beep for the neighborhood.';return true}return false}
- openButton.onclick=open;panel.querySelector('#close-activities').onclick=close;panel.addEventListener('cancel',e=>{e.preventDefault();close()});panel.querySelector('#erase-progress').onclick=()=>panel.querySelector('#erase-confirm').hidden=false;panel.querySelector('#erase-no').onclick=()=>panel.querySelector('#erase-confirm').hidden=true;panel.querySelector('#erase-yes').onclick=()=>{progress={...defaults,postcards:[],upgrades:[],badges:[]};save();panel.querySelector('#erase-confirm').hidden=true;renderPanel();rack.visible=false;dispatchEvent(new Event('coastal-progress-reset'));applyStyle();lastStep=state.step};
- return {firstDriveDone:()=>progress.firstDrive,fund:()=>progress.fund,update,interact,key,impact,returnToStreet:close,reward:earn,recordFetch:()=>{progress.fetches++;save();checkBadges()},recordCourse:(kind,score)=>{let key=kind==='sail'?'bestSail':'bestSurf';progress[key]=Math.max(progress[key],Math.floor(score));save();checkBadges();return progress[key]},syncAudio:audioUpdate,target,objective,timer,active:()=>!!active,cancel:()=>{active=null},steering:()=>progress.upgrades.includes('grip')?1.2:1,maxSpeed:()=>progress.upgrades.includes('boost')&&keys.has('Shift')&&boostReady&&boostCharge>0?30:22,tourReward:seconds=>earn(250+(seconds<100?100:0),'Neighborhood loop complete'),snapshot:()=>({progress:{...progress},job:active?{...active,title:currentJob().title,target:target()}:null,boost:Math.round(boostCharge),sound:audioEnabled,nearbyPostcards:collectibles.filter(i=>!progress.postcards.includes(i.id)&&Math.hypot(state.x-i.x,state.z-i.z)<80).map(({id,x,z})=>({id,x,z}))})};
+ function objective(){let job=currentJob();if(job===family)return dinner().objective;return job?job.title+'  -  '+(active.index+1)+'/'+job.stops.length+'  -  '+target().name+(job.auto?'':'  -  stop + E'):null}
+ function timer(){let job=currentJob();if(job===family)return dinner().timer;return job?job.limit?Math.max(0,Math.ceil(job.limit-active.elapsed))+' s remaining  -  '+(active.bumps===0?'clean-drive bonus available':'finish the route'):'Enjoy the walk  -  no timer':null}
+ function key(k) {
+  if(k==='j'){if(panel.open)close();else open();return true}
+  if(k==='m'){
+   state.message=audio.toggle()?'Sound on':'Sound off';
+   return true;
+  }
+  if(k==='c'&&state.driving){
+   audio.horn();
+   state.message='A friendly beep for the neighborhood.';
+   return true;
+  }
+  return false;
+ }
+ openButton.onclick=open;panel.querySelector('#close-activities').onclick=close;panel.addEventListener('cancel',e=>{e.preventDefault();close()});panel.querySelector('#erase-progress').onclick=()=>panel.querySelector('#erase-confirm').hidden=false;panel.querySelector('#erase-no').onclick=()=>panel.querySelector('#erase-confirm').hidden=true;panel.querySelector('#erase-yes').onclick=()=>{progress={...defaults,postcards:[],upgrades:[],badges:[]};save();panel.querySelector('#erase-confirm').hidden=true;renderPanel();rack.visible=false;dispatchEvent(new Event('coastal-progress-reset'));applyStyle()};
+ return {startDinner,dinner,prompt:()=>dinner()?.prompt??null,firstDriveDone:()=>progress.firstDrive,fund:()=>progress.fund,update,interact,key,impact,returnToStreet:close,reward:earn,recordFetch:()=>{progress.fetches++;save();checkBadges()},recordCourse:(kind,score)=>{let key=kind==='sail'?'bestSail':'bestSurf';progress[key]=Math.max(progress[key],Math.floor(score));save();checkBadges();return progress[key]},syncAudio:audioUpdate,target,objective,timer,active:()=>!!active,cancel:()=>{active=null},steering:()=>progress.upgrades.includes('grip')?1.2:1,maxSpeed:()=>progress.upgrades.includes('boost')&&keys.has('Shift')&&boostReady&&boostCharge>0?30:22,tourReward:seconds=>earn(250+(seconds<100?100:0),'Neighborhood loop complete'),snapshot:()=>({progress:{...progress},dinner:dinner(),job:active?{...active,title:currentJob().title,target:target()}:null,boost:Math.round(boostCharge),sound:audio.enabled(),nearbyPostcards:collectibles.filter(i=>!progress.postcards.includes(i.id)&&Math.hypot(state.x-i.x,state.z-i.z)<80).map(({id,x,z})=>({id,x,z}))})};
 }

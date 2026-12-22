@@ -1,1 +1,147 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Golden Road  -  Coastal Dreams 3D</title><style>*{box-sizing:border-box}body{margin:0;background:#111;color:white;font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#brand{position:absolute;left:30px;top:26px;text-shadow:0 2px 10px #000}h1{font-size:27px;margin:0;letter-spacing:4px}small{color:#e6d6bd}#hud{position:absolute;right:25px;top:25px;width:290px;background:#142224d9;border:1px solid #ffffff35;border-radius:9px;padding:20px}#hud b{color:#efd09b}#objective{line-height:1.6}button:disabled{opacity:.45;cursor:default}button{background:#f0d1a0;border:0;border-radius:5px;padding:10px 15px;font:inherit;color:#273035;cursor:pointer}#minimap{position:absolute;left:30px;bottom:150px;padding:10px;background:#18292dd9;border-radius:8px}#help{position:absolute;bottom:27px;left:30px;padding:12px 17px;background:#152526c9;border-radius:7px;line-height:1.8}#source{position:absolute;bottom:5px;right:12px;font-size:10px;color:#deddd4}a{color:inherit}dialog{color:#eee;background:#172c30;border:1px solid #9eada6;border-radius:15px;width:520px;padding:32px}dialog::backdrop{background:#1118}dialog p{line-height:1.6}#toast{color:#ead8b8;min-height:36px}#speed{font-size:28px;letter-spacing:2px}#crosshair{position:absolute;top:50%;left:50%;font-size:18px;opacity:.3}#error{display:none;position:absolute;inset:25%;background:#273b40;padding:30px}</style><canvas id="game"></canvas><div id="brand"><h1>GOLDEN ROAD</h1><small>COASTAL DREAMS  -  3D STREET PROTOTYPE</small></div><div id="hud"><div id="district" style="color:#c4d5d1;margin-bottom:12px">Golden Road</div><b id="chapter-title">YOUR FIRST DRIVE</b><p id="objective">Loading the street---</p><p id="goal-distance" style="font-size:12px;color:#f0d1a0"></p><p id="elevation" style="font-size:12px;color:#aac6bd"></p><div id="speed">ON FOOT</div><p id="toast"></p><details style="margin:12px 0"><summary>Explore destinations</summary><label for="destination" style="font-size:12px">Explore a destination</label><select id="destination" style="display:block;width:100%;margin:6px 0;padding:6px"><option value="0">Santa Fe Shell</option><option value="1">Shops / 7-Eleven</option><option value="2">San Dieguito Academy</option><option value="3">Vons / Santa Fe Plaza</option></select><button id="waypoint-btn" style="font-size:12px">Set gold waypoint</button></details><p id="tour-time" style="color:#afd2c2"></p><button id="tour-btn" style="margin-bottom:10px">T  -  Neighborhood loop</button> <button id="interact">E  -  Interact</button> <button id="restart">Reset</button></div><div id="minimap"><svg id="mini" viewBox="-340 -140 1120 800" width="170" height="160"></svg><div style="font-size:10px">N ---  -  Neighborhood / shops / academy</div></div><div id="help"><span id="mouse-state">Move mouse over the scene to look  -  no dragging</span><br>WASD  -  move &nbsp; Shift  -  run / boost &nbsp; E  -  interact &nbsp; J  -  jobs<details><summary>All controls</summary>Mouse  -  look &nbsp; Space  -  jump / brake &nbsp; A/D  -  steer<br>T  -  tour &nbsp; M  -  sound &nbsp; C  -  horn &nbsp; P  -  pause<br>O  -  exterior view &nbsp; H  -  home &nbsp; F  -  fullscreen &nbsp; Q/R  -  camera</details></div><div id="source">-(c) <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>  -  ODbL  -  approximate buildings / USGS terrain</div><div id="crosshair"> - </div><div id="photo-note" style="display:none;position:absolute;bottom:26px;left:30px;background:#152526a0;padding:8px 12px;border-radius:6px">Exterior view  -  O to return</div><div id="error"></div><dialog id="welcome"><h1>A STREET. A START.</h1><p>Mouse looks around. WASD moves; Shift runs; E enters your nearby car. Esc releases the cursor. Explore the neighborhood with your dog, complete driving jobs, find postcards, or try surfing and sailing. Press J for activities and upgrades, and Tab for the map.</p><p>A mapped Encinitas neighborhood with original, approximate scenery. Build your fictional dream fund and unlock a place to call home.</p><button id="start-btn">Explore Golden Road</button></dialog><script type="module" src="scene.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d32">
+  <title>Coastal Dreams · Encinitas</title>
+  <link rel="stylesheet" href="./coastal.css?v=golden1">
+</head>
+<body data-mode="menu">
+  <canvas id="game" aria-label="Golden Road, Encinitas"></canvas>
+  <div id="error" role="alert"></div>
+  <div id="loading" role="status"><b>Coastal <em>Dreams</em></b>Loading Golden Road…</div>
+  <noscript>Turn on JavaScript to explore Golden Road.</noscript>
+
+  <dialog id="welcome" aria-labelledby="game-title">
+    <div class="opening">
+      <div class="locality">
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="sunset" x2="0" y2="1">
+              <stop stop-color="#ffe59c"/><stop offset="1" stop-color="#ff936b"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#sunset)" d="M9 25a23 23 0 0 1 46 0Z"/>
+          <path fill="none" stroke="#ffeac2" stroke-width="2.5" stroke-linecap="round" d="M2 29q7.5-3 15 0t15 0 15 0 15 0M9 35q4-2.5 10 0t13 0 13 0 10 0"/>
+          <path fill="none" stroke="#16393d" stroke-width="1.8" stroke-linecap="round" d="M21 14q5 0 8 4 2-5 8-6"/>
+        </svg>
+        Encinitas<span></span>California
+      </div>
+      <h1 id="game-title">Coastal<br><em>Dreams</em></h1>
+      <div class="choices">
+        <button id="start-btn" autofocus>
+          <span><small>Story drive</small>Dinner Before Sunset</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button id="free-btn">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 16 2-6 6-2-2 6z"/></svg>
+          Free roam
+        </button>
+      </div>
+    </div>
+    <div class="splash-controls">
+      <span><kbd>WASD</kbd> Move</span><span><kbd>E</kbd> Interact</span>
+      <span><kbd>P</kbd> Menu</span><span><kbd>F</kbd> Fullscreen</span>
+    </div>
+    <div class="postmark" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs><path id="arc" d="M60,60m-45,0a45,45 0 1,1 90,0a45,45 0 1,1 -90,0"/></defs>
+        <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/>
+        <text><textPath href="#arc" startOffset="25%">GOLDEN ROAD</textPath></text>
+        <text><textPath href="#arc" startOffset="75%">SAN DIEGO COUNTY</textPath></text>
+        <path stroke-width="2.2" d="M15 56v8m-4-4h8m86-4v8m-4-4h8M37 77q19-6 47 0M42 82q15-2 30 0m-20-8q15-18 9-35M39 48q8-18 22-9-12-1-15 15m15-15q-8-11-16-9m16 9q10-13 18-6m-18 6q13-5 21 8m-21-8q11 0 12 14M37 59l4 3 5-5"/>
+        <circle cx="76" cy="63" r="7" fill="currentColor"/>
+      </svg>
+    </div>
+  </dialog>
+
+  <div id="brand">
+    <span id="wallet"></span>
+    <button id="pause-btn" aria-label="Pause and open menu" title="Pause (P)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12m8-12v12"/></svg><kbd>P</kbd>
+    </button>
+  </div>
+
+  <div id="hud">
+    <section class="mission">
+      <b id="chapter-title">Golden Road</b>
+      <p id="objective">Loading the street…</p><p id="guidance"></p>
+      <div class="telemetry"><span id="goal-distance"></span><span id="tour-time"></span><span id="trip-quality" hidden></span></div>
+    </section>
+    <div id="speedometer">
+      <svg viewBox="0 0 144 144" aria-hidden="true">
+        <path class="scale" d="M26 118a65 65 0 1 1 92 0" pathLength="100"/>
+        <path class="velocity" d="M26 118a65 65 0 1 1 92 0" pathLength="100"/>
+        <path class="ticks" d="M32 112a56.57 56.57 0 1 1 80 0" pathLength="100"/>
+      </svg>
+      <span id="speed"></span>
+      <strong id="mph" aria-hidden="true"></strong>
+      <div aria-hidden="true" class="units">MPH</div>
+      <span id="gear"></span>
+    </div>
+    <div class="guidance">
+      <p id="toast"></p>
+      <button id="interact">E · Interact</button>
+    </div>
+  </div>
+
+  <div id="minimap">
+    <div class="gps">
+      <svg id="mini" viewBox="-340 -140 1120 800" aria-hidden="true"></svg>
+      <span aria-hidden="true">N</span>
+    </div>
+    <div id="district">Golden Road</div>
+  </div>
+  <div id="help"><span><kbd>Tab</kbd> Map</span><span><kbd>J</kbd> Jobs</span></div>
+  <div id="source"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · ODbL · USGS terrain</div>
+  <div id="crosshair" hidden></div>
+  <div id="photo-note" style="display:none"><kbd>O</kbd> Return to street view</div>
+
+  <dialog id="pause-menu" aria-labelledby="pause-heading">
+    <header><h2 id="pause-heading">Paused</h2><button id="resume-btn" autofocus>Resume <kbd>P</kbd></button></header>
+    <div id="pause-info"></div>
+    <div id="pause-actions">
+      <button id="tour-btn">Neighborhood loop <kbd>T</kbd></button>
+      <button id="settings-btn">View & controls</button>
+      <button id="restart">Return to Golden Road <kbd>H</kbd></button>
+    </div>
+    <details class="controls">
+      <summary>Keyboard shortcuts</summary>
+      <dl>
+        <div><dt>Move or drive</dt><dd>WASD</dd></div>
+        <div><dt>Look around</dt><dd>Mouse · Q / R</dd></div>
+        <div><dt>Interact</dt><dd>E</dd></div>
+        <div><dt>Run or boost</dt><dd>Shift</dd></div>
+        <div><dt>Jump or brake</dt><dd>Space</dd></div>
+        <div><dt>Play fetch</dt><dd>G</dd></div>
+        <div><dt>Rear view</dt><dd>Hold B</dd></div>
+        <div><dt>Horn</dt><dd>C</dd></div>
+        <div><dt>Headlights</dt><dd>L</dd></div>
+        <div><dt>Day or dusk</dt><dd>N</dd></div>
+        <div><dt>Exterior view</dt><dd>O</dd></div>
+        <div><dt>Sound</dt><dd>M</dd></div>
+        <div><dt>Fullscreen</dt><dd>F</dd></div>
+        <div><dt>Release cursor</dt><dd>Esc</dd></div>
+      </dl>
+      <p id="mouse-state">Move the mouse over the scene to look around.</p>
+    </details>
+    <details>
+      <summary>Quick destination</summary>
+      <div class="route-choice">
+        <select id="destination" aria-label="Destination">
+          <option value="0">Santa Fe Shell</option>
+          <option value="1">Shops / 7-Eleven</option>
+          <option value="2">San Dieguito Academy</option>
+          <option value="3">Vons / Santa Fe Plaza</option>
+        </select>
+        <button id="waypoint-btn">Set waypoint</button>
+      </div>
+    </details>
+    <p id="elevation"></p>
+  </dialog>
+  <script type="module" src="./scene.js?v=golden1" onerror="document.getElementById('loading').textContent='The game could not load. Check your connection and reload this page.'"></script>
+</body>
+</html>
+
+

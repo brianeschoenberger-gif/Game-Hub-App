@@ -1,0 +1,380 @@
+import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+
+// The other cars keep their lightweight traffic geometry. Only the player's
+// vehicle has suspension, an articulated wheel set and separately lit lenses.
+function buildWagon(T, vehicle, mat) {
+  const original = vehicle.children.filter(part => part.isMesh);
+  const paint = original[0].material; // Already tracked by the garage palette.
+  for (const part of original) {
+    part.removeFromParent();
+    part.traverse(child => child.geometry?.dispose());
+  }
+  const beams = vehicle.children.find(group => group.children.some(o => o.isSpotLight));
+  const rack = vehicle.children.find(group => group.isGroup && group.children.some(o => o.isMesh));
+  const body = new T.Group();
+  vehicle.add(body);
+  if (rack) {
+    rack.position.set(0, .23, .54);
+    body.add(rack);
+  }
+  if (beams) beams.position.set(0, .07, -.21);
+
+  // Bake the details together by material. No per-frame geometry rebuilding.
+  const batches = new Map();
+  function add(material, shape, x, y, z, rx = 0, ry = 0, rz = 0) {
+    if (shape.index) shape = shape.toNonIndexed();
+    shape.deleteAttribute('uv');
+    shape.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z);
+    if (!batches.has(material)) batches.set(material, []);
+    batches.get(material).push(shape);
+  }
+  function box(material, w, h, d, ...transform) {
+    add(material, new T.BoxGeometry(w, h, d), ...transform);
+  }
+  function bake(parent) {
+    for (const [material, parts] of batches) {
+      const mesh = new T.Mesh(mergeGeometries(parts), material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      parent.add(mesh);
+      for (const part of parts) part.dispose();
+    }
+    batches.clear();
+  }
+
+  // Tapered sections, clockwise looking down the car's Y axis. Beveled
+  // corners catch the sun along the beltline, fenders and roof edge.
+  function shell(material, ...sections) {
+    const rings = sections.map(([y, w, nose, tail, r]) => [
+      [-w + r, y, nose], [w - r, y, nose], [w, y, nose + r], [w, y, tail - r],
+      [w - r, y, tail], [-w + r, y, tail], [-w, y, tail - r], [-w, y, nose + r]
+    ]);
+    const vertices = [];
+    for (let k = 1; k < rings.length; k++) {
+      const a = rings[k - 1], b = rings[k];
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        vertices.push(...a[i], ...b[i], ...b[j], ...a[i], ...b[j], ...a[j]);
+      }
+    }
+    for (let i = 2; i < 8; i++) {
+      const top = rings.at(-1), bottom = rings[0];
+      vertices.push(...top[0], ...top[i], ...top[i - 1]);
+      vertices.push(...bottom[0], ...bottom[i - 1], ...bottom[i]);
+    }
+    const shape = new T.BufferGeometry();
+    shape.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+    shape.computeVertexNormals();
+    add(material, shape, 0, 0, 0);
+  }
+  const rubber = mat('#15191c', { roughness: .91 });
+  const trim = mat('#222a2d', { roughness: .46, metalness: .3 });
+  const satin = mat('#bbc1bb', { metalness: .58, roughness: .35 });
+  const cream = mat('#eee3c7', { roughness: .36 });
+  const amber = mat('#f2a94e', { emissive: '#f68e13', emissiveIntensity: .15 });
+  const coral = mat('#d85634', { roughness: .48 });
+  const glass = mat('#263b43', { roughness: .12, metalness: .45, envMapIntensity: 1.25 });
+  const lens = (color, emissive) => new T.MeshStandardMaterial({
+    color, emissive, roughness: .19, emissiveIntensity: 0
+  });
+  const head = lens('#efeada', '#ffefbb');
+  const brake = lens('#b41611', '#ff1306');
+  const reverse = lens('#babcbf', '#fffdfa');
+
+  shell(trim, [.31, .76, -2.08, 2.08, .15], [.55, .95, -2.23, 2.22, .1]);
+  shell(paint, [.49, .92, -2.2, 2.18, .12], [.59, .97, -2.22, 2.2, .10],
+    [1.07, .97, -2.22, 2.2, .10], [1.145, .91, -2.12, 2.16, .09]);
+  shell(glass, [1.14, .9, -1.18, 2.14, .09], [1.715, .806, -.68, 2.015, .10]);
+  shell(cream, [1.69, .85, -.72, 2.065, .1], [1.78, .84, -.69, 2.05, .1],
+    [1.816, .77, -.6, 1.98, .1]);
+  // Roof rails and sun visor.
+  box(trim, 1.58, .055, .23, 0, 1.692, 2.09);
+  box(brake, .68, .051, .035, 0, 1.666, 2.2);
+  for (const x of [-.44, -.22, 0, .22, .44]) box(cream, .067, .018, 2, x, 1.82, .67);
+  for (const side of [-1, 1]) {
+    box(trim, .052, .055, 2.48, side * .7, 1.891, .69);
+    for (const z of [-.42, .67, 1.8]) box(trim, .065, .08, .2, side * .7, 1.852, z);
+    // Raked A pillar, window dividers, D pillar.
+    box(paint, .094, .766, .096, side * .834, 1.414, -.855, .709, 0, side * .12);
+    for (const z of [.045, 1.07]) box(trim, .048, .57, .103, side * .852, 1.415, z, 0, 0, side * .16);
+    box(paint, .132, .591, .168, side * .799, 1.424, 1.985, -.2, 0, side * .15);
+    box(satin, .034, .031, 3.05, side * .912, 1.144, .487);
+    for (const z of [.03, 1.062]) {
+      box(trim, .018, .483, .012, side * .97, .833, z);
+      box(satin, .048, .044, .202, side * .981, 1.035, z - .15);
+    }
+    // Three narrow west-coast livery stripes, continuing around the hatch.
+    for (const [j, color] of [coral, amber, cream].entries()) {
+      box(color, .012, .042, 2.94, side * .971, .827 + j * .047, -.655);
+      box(color, .012, .042, 1.28, side * .971, .912 + j * .047, 1.45, -.133);
+    }
+    box(trim, .24, .075, .103, side * .98, 1.196, -.78);
+    box(paint, .215, .15, .14, side * 1.071, 1.268, -.774);
+    box(satin, .177, .114, .015, side * 1.071, 1.268, -.696);
+    box(trim, .21, .085, 1.81, side * .956, .396, 0);
+    box(satin, .035, .036, 1.77, side * 1.057, .412, 0);
+    for (const z of [-1.392, 1.392]) {
+      // Half cylinder wheel wells with raised tire flares.
+      add(rubber, new T.CylinderGeometry(.481, .481, .119, 30, 1, false, 0, Math.PI),
+        side * .971, .416, z, 0, 0, Math.PI / 2);
+      add(trim, new T.TorusGeometry(.485, .038, 6, 22, Math.PI),
+        side * 1.023, .415, z, 0, Math.PI / 2);
+    }
+    // Vertical split tail lights and wraparound front markers.
+    box(trim, .226, .54, .093, side * .841, .855, 2.17);
+    box(brake, .174, .22, .029, side * .84, .984, 2.228);
+    box(brake, .181, .097, .029, side * .84, .679, 2.228);
+    box(reverse, .171, .076, .029, side * .84, .799, 2.228);
+    box(brake, .04, .21, .189, side * .965, .972, 2.041);
+    box(head, .406, .177, .045, side * .692, .919, -2.241);
+    box(amber, .065, .178, .047, side * .929, .916, -2.195);
+    box(head, .168, .062, .054, side * .704, .505, -2.301);
+    box(coral, .093, .074, .12, side * .493, .32, -2.15);
+  }
+  box(trim, 1.867, .172, .139, 0, .508, -2.241);
+  box(satin, 1.02, .133, .102, 0, .369, -2.218);
+  box(rubber, 1.012, .325, .085, 0, .882, -2.22);
+  for (let i = 0; i < 4; i++) box(trim, 1.012, .025, .057, 0, .765 + .077 * i, -2.259);
+  box(cream, .23, .087, .046, 0, .894, -2.296);
+  box(trim, 1.895, .163, .174, 0, .517, 2.195);
+  box(satin, 1.11, .081, .127, 0, .404, 2.214);
+  box(trim, 1.394, .142, .031, 0, 1.009, 2.211);
+  box(trim, .674, .025, .03, -.201, 1.218, 2.138, 0, 0, -.057);
+  box(trim, .486, .225, .035, 0, .762, 2.208);
+  box(cream, .445, .191, .029, 0, .762, 2.235);
+  box(rubber, .138, .107, .165, 0, .302, 2.162);
+  bake(body);
+
+  if (typeof document !== 'undefined') {
+    function lettering(label, size, width, height, y, z, color) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 256, 69, 490);
+      const map = new T.CanvasTexture(canvas);
+      map.colorSpace = T.SRGBColorSpace;
+      map.anisotropy = 4;
+      const badge = new T.Mesh(new T.PlaneGeometry(width, height),
+        new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+      badge.position.set(0, y, z);
+      body.add(badge);
+    }
+    lettering('C O A S T', 91, .94, .118, 1.009, 2.23, '#f8ebcf');
+    lettering('ENC  101', 110, .421, .16, .762, 2.251, '#152f40');
+
+    // Soft ambient occlusion beneath the tires survives the low detail mode.
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const shadow = ctx.createRadialGradient(64, 64, 12, 64, 64, 64);
+    shadow.addColorStop(0, '#020304c7');
+    shadow.addColorStop(.65, '#020304a2');
+    shadow.addColorStop(1, '#02030400');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(0, 0, 128, 128);
+    const shade = new T.Mesh(new T.PlaneGeometry(3.39, 5.84),
+      new T.MeshBasicMaterial({ map: new T.CanvasTexture(canvas), transparent: true, depthWrite: false }));
+    shade.material.map.colorSpace = T.SRGBColorSpace;
+    shade.rotation.x = -Math.PI / 2;
+    shade.position.y = .026;
+    vehicle.add(shade);
+  }
+
+  // Assemble one wheel, then instance the same geometry on the four hubs.
+  function disc(material, radius, depth, x) {
+    add(material, new T.CylinderGeometry(radius, radius, depth, 32), x, 0, 0, 0, 0, Math.PI / 2);
+  }
+  disc(rubber, .399, .298, 0);
+  disc(satin, .251, .021, .155);
+  disc(trim, .224, .025, .161);
+  disc(satin, .076, .045, .176);
+  for (let i = 0; i < 24; i++) {
+    const turn = i * Math.PI / 12;
+    const spoke = (m, w, h, d, x, radius) =>
+      box(m, w, h, d, x, Math.cos(turn) * radius, Math.sin(turn) * radius, turn);
+    spoke(rubber, .299, .027, .065, 0, .399);
+    if (i % 4 === 0) spoke(satin, .02, .182, .041, .178, .142);
+  }
+  const wheel = new T.Group(), wheels = [];
+  bake(wheel);
+  for (const side of [-1, 1]) {
+    for (const z of [-1.392, 1.392]) {
+      const hub = new T.Group(), spinner = wheel.clone();
+      hub.position.set(.922 * side, .412, z);
+      if (side < 0) spinner.scale.x = -1;
+      hub.add(spinner);
+      vehicle.add(hub);
+      wheels.push({ hub, spinner, side, z });
+    }
+  }
+  vehicle.userData.wheels = wheels;
+  function lights(braking, reversing) {
+    brake.emissiveIntensity = braking ? 3.2 : beams?.visible ? .92 : .15;
+    reverse.emissiveIntensity = reversing ? 2.2 : 0;
+    head.emissiveIntensity = beams?.visible ? 3 : .06;
+  }
+  return { body, wheels, lights };
+}
+
+const decay = (value, target, rate, dt) => target + (value - target) * Math.exp(-rate * dt);
+const nearZero = (speed, delta) => Math.abs(speed) <= delta ? 0 : speed - Math.sign(speed) * delta;
+const shortest = delta => Math.atan2(Math.sin(delta), Math.cos(delta));
+
+export function createDriving({ T, vehicle, state, keys, gameplay, blocked, heightAt, mat }) {
+  const { body, wheels, lights } = buildWagon(T, vehicle, mat);
+  const clamp = T.MathUtils.clamp;
+  let pitchRate, rollRate, bumpRate, hitPause, cameraSpeed;
+  const look = new T.Vector3(), position = new T.Vector3();
+  vehicle.rotation.order = 'YXZ';
+
+  function syncLights() {
+    lights(state.driving && state.braking, state.driving && state.speed < -.08);
+  }
+
+  // Sample all four patches, fitting a plane underneath the unsprung chassis.
+  // The sprung body can then squat/dive without lifting the wheels off the road.
+  function suspension(dt, snap = false) {
+    const c = Math.cos(vehicle.rotation.y), s = Math.sin(vehicle.rotation.y);
+    const { x, z } = vehicle.position;
+    let mean = 0, slope = 0, camber = 0;
+    for (const wheel of wheels) {
+      const local = wheel.hub.position;
+      const h = heightAt(x + local.x * c + local.z * s, z - local.x * s + local.z * c);
+      wheel.h = h;
+      mean += h / 4;
+      slope -= h / (4 * local.z);
+      camber += h / (4 * local.x);
+    }
+    vehicle.position.y = mean + .102;
+    vehicle.rotation.x = clamp(Math.atan(slope), -.25, .25);
+    vehicle.rotation.z = clamp(Math.atan(camber), -.24, .24);
+    for (const { hub, h, spinner, z: axle } of wheels) {
+      const residual = h - mean - hub.position.x * camber + axle * slope;
+      hub.position.y = .412 + clamp(residual, -.072, .074);
+      hub.rotation.y = axle < 0 ? state.steer * .48 : 0;
+      spinner.rotation.x -= dt * state.speed / .412;
+    }
+    if (snap) return;
+    const squat = clamp(state.accel * .0038, -.06, .035);
+    const lean = clamp(-state.lateral * .0045, -.078, .078);
+    pitchRate += ((squat - body.rotation.x) * 132 - pitchRate * 15) * dt;
+    rollRate += ((lean - body.rotation.z) * 112 - rollRate * 13) * dt;
+    bumpRate += ((-body.position.y - Math.abs(state.lateral) * .00056) * 184 - bumpRate * 13) * dt;
+    body.rotation.x += pitchRate * dt;
+    body.rotation.z += rollRate * dt;
+    body.position.y += bumpRate * dt;
+  }
+
+  function reset() {
+    pitchRate = rollRate = bumpRate = hitPause = cameraSpeed = 0;
+    state.accel = state.lateral = state.steer = state.slip = state.impactSpeed = 0;
+    state.braking = false;
+    body.rotation.set(0, 0, 0);
+    body.position.y = 0;
+    suspension(0, true);
+    syncLights();
+  }
+
+  function update(dt) {
+    if (!(dt > 0)) return;
+    const forward = keys.has('w') || keys.has('ArrowUp');
+    const reverse = keys.has('s') || keys.has('ArrowDown');
+    const left = keys.has('a') || keys.has('ArrowLeft');
+    const right = keys.has('d') || keys.has('ArrowRight');
+    const pedal = Number(forward) - Number(reverse);
+    const steer = Number(left) - Number(right);
+    const brake = keys.has(' ');
+    const grip = gameplay.steering();
+    const v = state.speed, speed = Math.abs(v), direction = Math.sign(v);
+    const handbrake = brake && speed > 4 && steer !== 0;
+    state.braking = brake || (pedal * v < -.1);
+    state.impactSpeed = 0;
+    hitPause = Math.max(0, hitPause - dt);
+    state.steer = decay(state.steer, steer, steer ? 12 : 19, dt);
+
+    // Opposite pedal first brakes to rest, then engages the other gear.
+    // Space always stops without crossing zero, even on a hill.
+    let next = v;
+    if (brake || (forward && reverse)) {
+      next = nearZero(v, (handbrake ? 12 : 15 + speed * .17) * dt);
+    } else if (hitPause > 0) {
+      next = nearZero(v, 3 * dt);
+    } else if (pedal * v < 0) {
+      next = nearZero(v, 10.5 * dt);
+    } else {
+      if (pedal) next += dt * (pedal > 0 ? 8.5 - .22 * speed : -5.5 + .29 * speed);
+      else next = nearZero(v, (2.1 + speed * .16) * dt);
+      if (Math.abs(next) > .25) next -= dt * 6 * Math.sin(vehicle.rotation.x);
+    }
+    const limit = gameplay.maxSpeed();
+    // Ease back to cruise speed after a boost rather than dropping 8 m/s in one tick.
+    state.speed = clamp(next, -7, Math.max(limit, speed - dt * 6));
+    state.accel = (state.speed - v) / dt;
+
+    const yawRate = state.steer * direction * Math.min(1.59, speed * .193)
+      * grip * (handbrake ? 1.24 : 1) / (1 + Math.max(0, speed - 9) * .039);
+    state.lateral = v * yawRate;
+    state.slip = decay(state.slip, handbrake ? state.steer * speed * .27 : 0,
+      handbrake ? 5 : 7 * grip, dt);
+    if (Math.abs(state.speed) < .15) state.slip = 0;
+    const heading = state.heading + yawRate * dt;
+    const s = Math.sin(heading), c = Math.cos(heading);
+    const nx = state.x + (-s * state.speed + c * state.slip) * dt;
+    const nz = state.z + (-c * state.speed - s * state.slip) * dt;
+    // Check the leading end as well as the midpoint. Leave the trailing end
+    // free to separate from an obstacle when reversing out of a tight spot.
+    const lead = Math.sign(state.speed) * 1.31;
+    if (lead && (blocked(nx - s * lead, nz - c * lead, .98) || blocked(nx, nz, .98))) {
+      if (!hitPause && speed > .7) {
+        state.impactSpeed = speed;
+        gameplay.impact();
+        hitPause = .16;
+        pitchRate -= clamp(v * .039, -.52, .82);
+        bumpRate = Math.min(.48, speed * .042);
+        state.message = v > 0 ? 'Path blocked. Back up and steer clear.' : 'Path blocked. Pull forward.';
+      }
+      state.speed = -direction * Math.min(2.05, speed * .14);
+      state.slip = 0;
+      state.accel = 0;
+    } else {
+      state.x = nx;
+      state.z = nz;
+      state.heading = heading;
+    }
+    vehicle.position.x = state.x;
+    vehicle.position.z = state.z;
+    vehicle.rotation.y = state.heading;
+    suspension(dt);
+    syncLights();
+
+    // Time based follow, leaving manual look untouched for a beat. Yaw also
+    // drives the player's compass and must advance during deterministic steps.
+    if (!state.photo && state.time - (state.lastLook ?? -10) > 1.2) {
+      const follow = 1 - Math.exp(-dt * (speed > 2 ? 6.8 : 4.6));
+      state.yaw += shortest(state.heading - state.yaw) * follow;
+      state.pitch = decay(state.pitch, .267, 3.6, dt);
+    }
+    cameraSpeed = decay(cameraSpeed, Math.abs(state.speed), 3.1, dt);
+  }
+
+  function camera() {
+    const rearView = keys.has('b');
+    const yaw = rearView ? state.heading + Math.PI : state.yaw;
+    const pitch = rearView ? .28 : state.pitch;
+    const distance = 7.55 + cameraSpeed * .046;
+    const lead = rearView ? 0 : .68 + cameraSpeed * .064;
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const ground = vehicle.position.y;
+    const boom = distance * Math.cos(pitch);
+    look.set(state.x - s * lead, ground + 1.34, state.z - c * lead);
+    position.set(state.x + s * boom, ground + 1.7 + distance * Math.sin(pitch), state.z + c * boom);
+    return { position, look, fov: 56 + cameraSpeed * .32 };
+  }
+
+  reset();
+  return { update, camera, reset, syncLights };
+}

@@ -38,3 +38,12 @@ Original prompt: Build a playable browser game prototype inspired by classic top
 - Added the extracted standalone runtime under `games/Combat-Lab/`, a gameplay thumbnail, published Game Hub metadata, and a cache-version bump.
 - Added a non-visual diagnostics hook and a Playwright integration test for the Game Hub iframe.
 - Validated standalone rendering, pointer lock, movement, light attack, block, jump, two active enemies, and console output. The full 11-test Game Hub suite passes.
+
+## 2026-12-21 — Coastal Dreams, Golden Road update
+
+- Requested scope: upgrade the UI, driving, scenery, sound, mission and persistent home improvements. Test in the Game Hub and publish through Pages.
+- Added a cinematic title, free roam, compact HUD, pause controls and road guidance. The SUV now has suspension, a chase camera, lights, collision response and local procedural audio.
+- Dinner Before Sunset links the Santa Fe shops to Golden Road. A smooth delivery earns a bonus. Five saved $500 contributions improve the property and unlock the furnished home.
+- Inspected game captures and verified keyboard driving, pause, map, dusk, delivery scoring, replay, saved balances, legacy saves, home unlocks, surf and sail in Chromium. Run tests/coastal-dreams.spec.ts for the two integrated Playwright scenarios.
+- Corrected the shop driveway grade, GPS label, and duplicate reward text. The optional 61 MB close-up tree loads only near the tree in exterior view.
+- Future testing: physical mobile controls are outside this keyboard/mouse release. Check close-up detail and GPU frame time on more devices.
